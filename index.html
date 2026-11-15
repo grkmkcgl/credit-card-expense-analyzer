@@ -491,6 +491,27 @@ body[data-tab=trend] #out [data-screen]:not([data-screen~=trend]),body[data-tab=
 #tabs button[aria-selected=true] svg{stroke-width:2.4}
 body.has-nav{padding-bottom:92px}
 body.has-nav #toast{bottom:100px}
+/* Yeni ekstre ekle kartı (Özet'in üstü): kart başına son ekstre ve eklenmemiş dönemler, iki ekleme düğmesi */
+.addcard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0 0}
+.addcard.fresh{background:color-mix(in srgb,var(--good) 5%,var(--paper))}
+.achead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.achead b{font-size:1.05rem}
+.aclist{list-style:none;margin:8px 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
+.aclist li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0;overflow-wrap:anywhere}
+.acname{font-weight:600}
+.acbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acbtns button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0;min-width:0;text-align:left;white-space:normal;padding:10px 14px}
+.acbtns button small{font-weight:400;color:inherit;opacity:.9}
+/* Özet'te ekleme düğmeleri kartta; üst çubuktaki "+ Ekstre ekle" yalnızca Daha fazla ekranında kalır (iki ayrı düğme kafa karıştırmasın) */
+@media screen{body.has-data[data-tab=spend] #tbAdd{display:none}}
+.addcard.fresh .aclist{font-size:.92rem}
+@media (max-width:520px){.acbtns{grid-template-columns:1fr}}
+.nextstep{margin:8px 0 0}
+.nextstep button{margin:4px 0 0}
+.bankhint{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;background:var(--warnBg);border:1px solid var(--warnLine);color:var(--warnInk);border-radius:10px;padding:10px 14px;margin:10px 0}
+.bankhint span{flex:1 1 16em;min-width:0}
+.bankhint.hide{display:none}
+@media print{#addCard,.bankhint{display:none}}
 .morecard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0}
 .morecard h2{margin:0 0 10px;font-size:1.1rem}
 .vrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -734,6 +755,8 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <span class="tbact"><button id="tbAdd">+ Ekstre ekle</button><button class="ghost" id="tbPrint" title="Sayfayı yazdır ya da PDF olarak kaydet">Yazdır</button><button class="ghost" id="tbSwitch">Klasör değiştir</button></span>
 </div>
 
+<div id="addCard"></div>
+
 <div id="saveBar" class="hide" style="position:sticky;top:0;z-index:5;background:var(--warnBg);border:1px solid var(--warnLine);color:var(--warnInk);border-radius:10px;padding:10px 14px;margin-top:14px;display:none;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
 <span>Kaydedilmemiş değişiklikler var.</span><button id="dl" style="margin:0">Kaydet (dosyayı indir)</button>
 </div>
@@ -758,7 +781,8 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <div id="msg"></div>
 
 <section id="setup" class="panel hide">
-<div class="setuptop"><p><b>Okunan işlemleri kontrol edin.</b> Sütunları otomatik tahmin ettim; yanlışsa aşağıdan düzeltin.</p><button id="runTop">Ekle ve göster</button></div>
+<div class="setuptop"><p><b>Okunan işlemleri kontrol edin.</b> Sütunları otomatik tahmin ettim; yanlışsa aşağıdan düzeltin.<br><small id="setupLast">Son adım: kontrol edip "Ekle ve göster"e basın; basmadan hiçbir şey kaydedilmez.</small></p><button id="runTop">Ekle ve göster</button></div>
+<p id="bankHint" class="bankhint hide"><span><b>Bu dosya vadesiz hesap özeti gibi görünüyor</b> (Bakiye sütunu var, dönem borcu yok). Maaş, kira gibi sabit gelir ve giderleri bulmak için hesap özeti olarak okuyun; kart harcaması olarak eklemek istiyorsanız devam edin.</span><button class="ghost" id="asBank">Hesap özeti olarak oku</button></p>
 <div class="grid">
 <div><label for="hdr">Başlık satırı</label><input type="number" id="hdr" min="1"></div>
 <div><label for="cDate">Tarih</label><select id="cDate"></select></div>
@@ -1092,7 +1116,7 @@ function dateFromMatch(m){
   if(!(d>=1&&d<=31&&mo>=1&&mo<=12))return null;
   return `${String(d).padStart(2,"0")}.${String(mo).padStart(2,"0")}.${y}`;
 }
-let pdfMissed=[], pdfStmt={date:"",src:""}, pdfSummary={}, pdfCard="";
+let pdfMissed=[], pdfStmt={date:"",src:""}, pdfSummary={}, pdfCard="", pdfBankLike=false;
 /* Ekstre özetindeki tutarlar (etiketin sağında ya da altındaki satırda aynı sütunda) */
 const DUE_KW=["DONEMBORCU","HESAPOZETIBORCU","EKSTREBORCU","DONEMSONUBORCU","HESAPOZETITUTARI","EKSTRETUTARI","TOPLAMBORCUNUZ","TOPLAMBORC"];
 const PREV_KW=["ONCEKIDONEMBORCU","GECENDONEMBORCU","ONCEKIEKSTREBORCU","DEVREDENBORC","DEVREDENBAKIYE","ONCEKIDONEMBAKIYE","ONCEKIBAKIYE","ONCEKIHESAPOZETIBORCU"];
@@ -1294,6 +1318,8 @@ async function pdfToRows(buf,bank){
   if(!bank)settleRowsByCutoff(rows,pdfStmt);
   pdfSummary={due:findLabeledAmount(lineObjs,DUE_KW,true),prev:findLabeledAmount(lineObjs,PREV_KW,false)};
   pdfCard=findCard(allLines);
+  /* Vadesiz hesap özeti gibi mi: "Tarih … Bakiye" başlıklı tablo ya da başta VADESİZ/MEVDUAT (kart akışında uyarı için) */
+  pdfBankLike=allLines.some(t=>{const n=norm(t);return /\bTARIH\b/.test(n)&&/\bBAKIYE\b/.test(n)})||allLines.slice(0,15).some(t=>/VADESIZ|MEVDUAT/.test(norm(t)));
   return rows;
 }
 
@@ -1497,6 +1523,7 @@ function parseDate(v){
 }
 
 /* Bir dosyayı oku ve ayarları (sütunlar, işaret, kesim tarihi) otomatik doldur */
+let lastLoaded=null;
 async function loadFile(f){
   await window.libsReady;
   currentFileName=f.name;
@@ -1525,6 +1552,9 @@ async function loadFile(f){
   let h=raw.findIndex(r=>{const t=norm(r.join(" "));return t.includes("TARIH")&&(t.includes("TUTAR")||t.includes("ACIKLAMA")||t.includes("ISLEM"))});
   if(h<0)h=0;
   $("hdr").value=h+1; fillCols();
+  /* Kart akışına vadesiz hesap özeti yüklendiyse uyar (karar kullanıcının): dönem borcu yok ve Bakiye sütunu var */
+  lastLoaded=f; st.bankLike=isPdfFile?pdfBankLike&&pdfSummary.due==null:(raw[h]||[]).some(c=>norm(String(c)).includes("BAKIYE"));
+  $("bankHint").classList.toggle("hide",!st.bankLike);
   return st;
 }
 const fileErr=err=>err&&err.name==="PasswordException"?"PDF şifresi girilmedi veya hatalı."
@@ -1543,6 +1573,19 @@ function reconDiff(stmt){
 }
 
 $("file").addEventListener("change",e=>{const files=[...e.target.files]; e.target.value=""; handleFiles(files)});
+/* Yüklenen bir dosyanın sonuç satırı (tek ve çoklu yüklemede aynı): kesim tarihi, yeni/kayıtlı sayısı, ekstre kontrolü */
+function fileRow(r){
+  if(!r.ok)return `<div class="frow fbad"><span class="fst" aria-hidden="true">!</span><div><b>${esc(r.name)}</b></div><div class="err" style="white-space:normal;text-align:right">${esc(r.err)}</div></div>`;
+  const d=r.stmt?reconDiff(r.stmt):null;
+  const check=d==null?"<small>dönem borcu yok</small>":Math.abs(d)<1?'<span class="ok">✓ Tutuyor</span>':`<span class="err">Fark ${fmt2(d)}</span>`;
+  const st=d!=null&&Math.abs(d)>=1||r.warn||r.bank?"fwarn":r.added?"fok":"fsame";
+  return `<div class="frow ${st}"><span class="fst" aria-hidden="true">${st==="fwarn"?"!":"✓"}</span><div><b>${esc(r.name)}</b><br><small>${r.stmt?`Kesim ${toDate(r.stmt).toLocaleDateString("tr-TR")}`:"Kesim tarihi yok"}${r.warn?' <span class="err">(tahmini, kontrol edin)</span>':""} · ${r.added} yeni${r.dup?`, ${r.dup} zaten kayıtlı`:""}</small>${r.bank?'<br><small class="err">Vadesiz hesap özeti gibi görünüyor; sabit gelir/gider için Birikim → "Hesap özeti ekle"yi kullanın.</small>':""}</div><div class="fchk">${check}</div></div>`;
+}
+/* Ekledikten sonra: sırada hangi dönemler var, telefonda kaydetmeyi hatırlat */
+function afterAdd(){
+  return `<p class="nextstep" id="nextStep">${esc(nextHint())}${MOBILE?' <b>Bitirince kaydedin:</b> <button class="ghost" data-dl>Kaydet (dosyayı indir)</button>':""}</p>`;
+}
+function bindAfterAdd(){const b=$("msg").querySelector("[data-dl]");if(b)b.addEventListener("click",downloadData)}
 async function handleFiles(files){
   if(!files.length)return;
   if(MOBILE&&!mobileReady)freshMobile("Yeni kayıt başlatıldı. Daha önce kaydettiğiniz bir kayıt dosyası varsa önce onu açın; yoksa işiniz bitince Kaydet'e basın.");
@@ -1569,22 +1612,15 @@ async function handleFiles(files){
     try{
       const st=await loadFile(f);
       const r=importRows();
-      results.push({name:f.name,ok:true,stmt:$("stmtWrap").classList.contains("hide")?"":$("stmtDate").value,warn:/kontrol|bulunamad/i.test(st.src),...r});
+      results.push({name:f.name,ok:true,stmt:$("stmtWrap").classList.contains("hide")?"":$("stmtDate").value,warn:/kontrol|bulunamad/i.test(st.src),bank:st.bankLike,...r});
     }catch(err){results.push({name:f.name,ok:false,err:fileErr(err)})}
   }
   save(); render();
   const tot=k=>results.filter(r=>r.ok).reduce((s,r)=>s+(r[k]||0),0);
-  const rowsHtml=results.map(r=>{
-    if(!r.ok)return `<div class="frow fbad"><span class="fst" aria-hidden="true">!</span><div><b>${esc(r.name)}</b></div><div class="err" style="white-space:normal;text-align:right">${esc(r.err)}</div></div>`;
-    const d=r.stmt?reconDiff(r.stmt):null;
-    const check=d==null?"<small>dönem borcu yok</small>":Math.abs(d)<1?'<span class="ok">✓ Tutuyor</span>':`<span class="err">Fark ${fmt2(d)}</span>`;
-    const st=d!=null&&Math.abs(d)>=1||r.warn?"fwarn":r.added?"fok":"fsame";
-    return `<div class="frow ${st}"><span class="fst" aria-hidden="true">${st==="fwarn"?"!":"✓"}</span><div><b>${esc(r.name)}</b><br><small>${r.stmt?`Kesim ${toDate(r.stmt).toLocaleDateString("tr-TR")}`:"Kesim tarihi yok"}${r.warn?' <span class="err">(tahmini, kontrol edin)</span>':""} · ${r.added} yeni${r.dup?`, ${r.dup} zaten kayıtlı`:""}</small></div><div class="fchk">${check}</div></div>`;
-  }).join("");
   $("msg").innerHTML=`<span class="ok">${results.filter(r=>r.ok).length}/${files.length} dosya işlendi, ${tot("added")} yeni kayıt eklendi.</span>
-    <div class="flist">${rowsHtml}</div>
-    <small>Kesim tarihi tahmini olan ya da fark çıkan bir ekstreyi tek başına yükleyip önizlemede kontrol edebilirsiniz; kayıtlı işlemler tekrar eklenmez.</small>`;
-  $("msg").scrollIntoView({behavior:"smooth"});
+    <div class="flist">${results.map(fileRow).join("")}</div>
+    <small>Kesim tarihi tahmini olan ya da fark çıkan bir ekstreyi tek başına yükleyip önizlemede kontrol edebilirsiniz; kayıtlı işlemler tekrar eklenmez.</small>${afterAdd()}`;
+  bindAfterAdd(); $("msg").scrollIntoView({behavior:"smooth"});
 }
 $("hdr").addEventListener("change",fillCols);
 
@@ -2337,7 +2373,8 @@ function normBudget(b){
     .map(i=>i.every==null&&i.seen&&i.seen.length>1?{...i,every:inferEvery(i.seen.map(x=>x.d))||1}:i);
   const assets=(Array.isArray(b.assets)?b.assets:[]).filter(a=>a&&ASSET_TYPES[a.type]).map(a=>({id:String(a.id||uid()),name:String(a.name||"").trim()||ASSET_TYPES[a.type].l,type:a.type,qty:num(a.qty),upd:typeof a.upd==="string"?a.upd:""}));
   const rates={}; for(const k of Object.keys(ASSET_TYPES)){const r=b.rates&&b.rates[k];if(k!=="TRY"&&r&&num(r.v)>0)rates[k]={v:num(r.v),date:typeof r.date==="string"?r.date:"",...(r.auto===true?{auto:true}:{})}}
-  return {items,assets,rates};
+  /* bankLast: hesap özetinin en son okunduğu gün (yalnızca tarih; hareketler kaydedilmez) */
+  return {items,assets,rates,...(/^\d{4}-\d{2}-\d{2}$/.test(b.bankLast)?{bankLast:b.bankLast}:{})};
 }
 /* Türkçe yazılmış tutar: "45.000" (binlik nokta), "1.234,56", "41,5", "₺15000" */
 function parseMoney(v){
@@ -2855,17 +2892,26 @@ async function readBankFiles(files){
   }
   const seen=new Set(), rows=all.filter(({k,n})=>{const id=k+"#"+n;if(seen.has(id))return false;seen.add(id);return true}).map(o=>o.x);
   const det=detectFixedFromBank(rows), ms=[...new Set([...det.sugs,...det.rest].flatMap(s=>s.rows.map(r=>r.p)))].sort();
-  bView.bank={...det,n:rows.length,unk,errs,files:files.map(f=>f.name),ms};
+  bView.bank={...det,n:rows.length,unk,errs,files:files.map(f=>f.name),ms,last:rows.map(r=>r.date).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().at(-1)||""};
   renderBudget();
 }
 /* Kalemi oluşturan hesap hareketleri (yalnızca bu kalemin; tarih, dönem, açıklama, tutar), son 36'sı */
 const seenOf=s=>s.rows.filter(r=>!r.off).map(r=>({d:r.date,p:r.p||r.date.slice(0,7),desc:r.desc,v:Math.round(r.amt*100)/100}));
 function mergeSeen(a,b){const m=new Map();[...(a||[]),...(b||[])].forEach(x=>m.set(`${x.d}|${x.desc}|${x.v}`,x));return [...m.values()].sort((x,y)=>x.d.localeCompare(y.d)).slice(-36)}
+/* Hesap özeti okundu: en yeni hareketin günü kayda yazılır ("Yeni ekstre ekle" kartı ne zamana kadar okunduğunu gösterir) */
+const newerBank=B=>B&&B.last&&B.last>(budget.bankLast||"");
+function markBankRead(B,msg){
+  bView.bank=null;
+  if(!newerBank(B)){bView.bankMsg=msg;renderBudget();return}
+  bView.bankMsg=`${msg} Hesap özetinin ${dTR(B.last)} tarihine kadar okunduğu not edildi.`;
+  undoable("Hesap özeti okundu",()=>{budget.bankLast=B.last});
+}
 function applyBank(){
   const B=bView.bank, sel=B.sugs.filter(s=>s.on&&s.type!=="same"&&s.months.length&&bfSug(s));
-  if(!sel.length){bView.bank=null;bView.bankMsg="Hiçbir öneri seçilmedi, hiçbir şey değişmedi.";renderBudget();return}
+  if(!sel.length)return markBankRead(B,"Hiçbir öneri seçilmedi, sabit gelir ve giderler değişmedi.");
   bView.bank=null; bView.bankMsg=`Hesap özetinden ${sel.length} kalem eklendi/güncellendi; aşağıdaki sabit gelir ve gider listelerinde. Hesap hareketleri kaydedilmedi.`;
   undoable(`Hesap özetinden ${sel.length} kalem`,()=>{
+    if(newerBank(B))budget.bankLast=B.last;
     for(const s of sel){
       const v=parseMoney(s.amt), last=s.amts.at(-1);
       if(s.type==="change"){
@@ -2909,7 +2955,7 @@ function BankImport(){
   const group=(title,all)=>{const list=all.filter(bfSug);return list.length?hx`<h3>${title} (${list.length<all.length?`${list.length} / ${all.length}`:list.length})</h3>${list.map(s=>hx`<${BankSug} key=${s.kind+"|"+s.key} s=${s}/>`)}`:null};
   const hiddenOn=B&&B.sugs?B.sugs.filter(s=>s.on&&!bfSug(s)).length:0;
   return hx`<div class="panel bankbox" id="bankBox">
-    <div class="bankhead"><span><b>Hesap özetinden bul</b><br/><small>Vadesiz hesap özetinden düzenli gelir ve giderleri bulun.</small></span>
+    <div class="bankhead"><span><b>Hesap özetinden bul</b><br/><small>Vadesiz hesap özetinden düzenli gelir ve giderleri bulun.</small>${bankSeen()?hx`<br/><small id="bankLastInfo">En son ${dTR(bankSeen())} tarihine kadar okundu; sonrasını ekleyin.</small>`:null}</span>
       <label class="btn ghost">Hesap özeti seç<input type="file" id="bankFile" accept=".pdf,.xlsx,.xls,.csv" multiple style="display:none" onChange=${e=>{const fs=[...e.target.files];e.target.value="";readBankFiles(fs)}}/></label></div>
     <details class="bhelp"><summary><small>Nasıl çalışır?</small></summary><small>Vadesiz hesap özetinizi (PDF, Excel ya da CSV; birden çok ayı aynı anda seçebilirsiniz) yükleyin; düzenli gelen ve giden paralar (maaş, kira, aidat) önerilir, diğer hareketler ayrıca listelenir. Hareketler kaydedilmez, yalnızca onayladıklarınız aşağıdaki sabit gelir/gider listelerine eklenir. Kredi kartı ödemeleri ekstrede zaten olduğu için önerilmez.</small></details>
     ${bView.bankMsg?hx`<p class="rmsg ok" id="bankMsg">${bView.bankMsg}</p>`:null}
@@ -2926,7 +2972,7 @@ function BankImport(){
         <${RestList} rest=${B.rest}/>
         ${hiddenOn?hx`<p class="rmsg"><small class="bwarn" id="bankHidden">Süzgeçle gizlenen ${hiddenOn} işaretli öneri eklenmez.</small></p>`:null}
         <button id="bankApply" onClick=${applyBank}>Ekle</button> <button class="ghost" id="bankCancel" onClick=${()=>{bView.bank=null;bView.bankMsg="Vazgeçildi, hiçbir şey değişmedi.";renderBudget()}}>Vazgeç</button>`
-      :hx`<${RestList} rest=${B.rest}/><p class="empty"><small>Yeni düzenli gelir ya da gider bulunamadı${budget.items.length?"; kayıtlı kalemleriniz güncel":""}.</small></p><button class="ghost" id="bankCancel" onClick=${()=>{bView.bank=null;renderBudget()}}>Kapat</button>`}
+      :hx`<${RestList} rest=${B.rest}/><p class="empty"><small>Yeni düzenli gelir ya da gider bulunamadı${budget.items.length?"; kayıtlı kalemleriniz güncel":""}.</small></p><button class="ghost" id="bankCancel" onClick=${()=>markBankRead(B,"Yeni bir şey yok.")}>Kapat</button>`}
     </div>`:null}
   </div>`;
 }
@@ -3214,6 +3260,61 @@ function RulesEditor(){
 }
 function addNew(){if(addCat(rulesEd.newCat,rulesEd.newKey)!==false){rulesEd.newCat="";rulesEd.newKey=""}}
 function renderRulesEd(){preact.render(hx`<${RulesEditor}/>`,$("rulesEd"))}
+/* ---------- Yeni ekstre ekle ----------
+   Uzun aradan sonra dönen kullanıcıya: her kartın son ekstresi ve o günden bu yana gelmiş olması gereken (eklenmemiş) dönemler,
+   ilk ile son ekstre arasındaki boşluklar, hesap özetinin en son okunduğu tarih; ve iki ayrı ekleme düğmesi. */
+const plus2=d=>{const t=toDate(d);t.setDate(t.getDate()+2);return iso(t)};
+function cardStatus(){
+  const today=iso(new Date()), by={};
+  for(const [s,S] of Object.entries(statements)){if(/^\d{4}-\d{2}-\d{2}$/.test(s))(by[S&&S.card||""]=by[S&&S.card||""]||[]).push(s)}
+  return Object.entries(by).map(([card,ss])=>{
+    ss.sort(); const last=ss.at(-1), have=new Set(ss.map(stmtMonth));
+    /* olağan kesim günü: kesim günlerinin ortancası; 1–5 arası kesim bir sonraki ayın başında olur (stmtMonth) */
+    const days=ss.map(s=>+s.slice(8,10)).sort((a,b)=>a-b), d=days[Math.floor((days.length-1)/2)], missing=[];
+    for(let k=1;k<=24;k++){
+      const P=shiftMonth(stmtMonth(last)+"-01",k), t=toDate(d<=5?shiftMonth(P,1):P), y=t.getFullYear(), m=t.getMonth()+1;
+      const e=`${y}-${String(m).padStart(2,"0")}-${String(Math.min(d,new Date(y,m,0).getDate())).padStart(2,"0")}`;
+      if(plus2(e)>today)break;
+      if(!have.has(P.slice(0,7)))missing.push(P.slice(0,7));
+    }
+    const gaps=monthSpan(stmtMonth(ss[0]),stmtMonth(last)).filter(p=>!have.has(p));
+    return {card,last,missing,gaps};
+  }).sort((a,b)=>(a.card===""?1:0)-(b.card===""?1:0)||a.card.localeCompare(b.card));
+}
+const cardName=(c,all)=>c.card?`Kart •${c.card}`:all.length>1?"Numarası okunamayan kart":"Kredi kartı";
+const plist=ps=>{const y=iso(new Date()).slice(0,4);return ps.map(p=>pMonth(p)+(p.slice(0,4)!==y?" "+p.slice(0,4):"")).join(", ")};
+/* Hesap özetinin en son okunduğu gün: "Ekle"de yazılan tarih ya da hesap özetinden eklenen kalemlerin en yeni ödemesi */
+const bankSeen=()=>[budget.bankLast||"",...budget.items.flatMap(i=>(i.seen||[]).map(x=>x.d))].filter(Boolean).sort().at(-1)||"";
+function nextHint(){
+  const cs=cardStatus(), m=cs.filter(c=>c.missing.length||c.gaps.length);
+  return m.length?"Sırada: "+m.map(c=>`${cardName(c,cs)} → ${plist([...c.gaps,...c.missing].sort())} dönemi`).join(" · ")+".":"✓ Tüm kart ekstreleri güncel.";
+}
+const dTR=d=>toDate(d).toLocaleDateString("tr-TR");
+function AddCard(){
+  const cs=cardStatus(), bl=bankSeen(), today=iso(new Date());
+  const noSt=history.filter(t=>!t.stmt&&!t.est).map(t=>t.date).filter(Boolean).sort().at(-1);
+  const miss=cs.reduce((n,c)=>n+c.missing.length+c.gaps.length,0);
+  const bankOld=bl&&(toDate(today)-toDate(bl))/864e5>35;
+  const addCardFile=()=>{if(tab!=="spend")setTab("spend");$("file").click()};
+  const addBank=()=>{setTab("budget");const i=$("bankFile");if(i)i.click()};
+  return hx`<section class=${"addcard"+(miss?"":" fresh")} id="addBox" aria-label="Yeni ekstre ekle">
+    <div class="achead"><b>${miss?"Yeni ekstre ekle":"✓ Tüm ekstreler güncel"}</b>${miss?hx`<span class="pill bad" id="acMissN">${miss} dönem eklenmedi</span>`:null}</div>
+    <ul class="aclist">
+      ${cs.map(c=>hx`<li key=${c.card} data-card=${c.card}><span class="acname">${cardName(c,cs)}</span>
+        <small>son ekstre ${dTR(c.last)}</small>
+        ${c.missing.length?hx`<small class="err" data-miss>${plist(c.missing)} dönemi eklenmedi</small>`:hx`<small class="ok">✓ güncel</small>`}
+        ${c.gaps.length?hx`<small class="err" data-gap>arada eksik: ${plist(c.gaps)}</small>`:null}</li>`)}
+      ${noSt?hx`<li key="xls"><span class="acname">Excel/CSV dökümleri</span><small>son işlem ${dTR(noSt)}</small></li>`:null}
+      <li key="bank" data-bank><span class="acname">Hesap özeti</span>
+        <small>${bl?`en son ${dTR(bl)} tarihine kadar okundu`:"henüz eklenmedi (isteğe bağlı: maaş, kira gibi sabitleri bulur)"}</small>
+        ${bankOld?hx`<small class="err">sonrası eklenmedi</small>`:null}</li>
+    </ul>
+    <div class="acbtns">
+      <button id="acCard" onClick=${addCardFile}><b>Kart ekstresi ekle</b><small>Kredi kartının PDF ekstresi</small></button>
+      <button class="ghost" id="acBank" onClick=${addBank}><b>Hesap özeti ekle</b><small>Vadesiz hesap dökümü: maaş, kira, aidat bulunur</small></button>
+    </div>
+  </section>`;
+}
 function render(){
   parseRules(); updateHistInfo();
   document.body.classList.toggle("has-data",history.length>0);
@@ -3226,6 +3327,7 @@ function render(){
   $("pageTitle").textContent=srcOpen?{spend:"Özet",tx:"İşlemler",trend:"Aylar",budget:"Birikim",more:"Daha fazla"}[tab]:"Harcama analizi";
   document.querySelectorAll("#tabs [data-tab]").forEach(b=>{b.setAttribute("aria-selected",String(b.dataset.tab===tab));if(b.dataset.tab!=="spend"&&b.dataset.tab!=="budget")b.classList.toggle("hide",!history.length)});
   renderBudget();
+  if(window.preact)preact.render(history.length&&tab==="spend"?hx`<${AddCard}/>`:null,$("addCard"));   /* kütüphaneler açılmadan da render() çağrılabilir */
   if(!history.length){$("out").classList.add("hide");return}
   fillPeriods();
   const p=$("period").value;
@@ -3360,10 +3462,14 @@ function render(){
 }
 
 $("runTop").addEventListener("click",()=>$("run").click());
+/* Kart akışına yüklenen hesap özeti: aynı dosya Birikim'deki "Hesap özetinden bul"a verilir, kart harcaması olarak eklenmez */
+$("asBank").addEventListener("click",()=>{const f=lastLoaded;$("setup").classList.add("hide");$("bankHint").classList.add("hide");$("msg").textContent="";if(MOBILE&&!mobileReady)mobileReady=true;setTab("budget");if(f)readBankFiles([f])});
 $("run").addEventListener("click",()=>{
-  const {added,dup,skipped,ex,pays,refunds}=importRows(); save(); $("setup").classList.add("hide");
-  $("msg").innerHTML=`<span class="ok">${added} yeni harcama eklendi.</span> `+(added&&ex.past?`Özette olmayan önceki aylara ${ex.past} taksit hesaplandı. `:"")+(added&&ex.future?`Henüz özeti gelmemiş aylara ${ex.future} taksit planlandı. `:"")+(dup?`${dup} tanesi zaten kayıtlıydı. `:"")+(refunds?`${refunds} iade/indirim harcamalardan düşüldü. `:"")+(pays?`${pays} ödemeniz kaydedildi (harcama sayılmaz, ekstre kontrolünde kullanılır). `:"")+(skipped?`${skipped} satır (gelen para) harcama sayılmadı.`:"");
-  tab="spend"; render(); $("out").scrollIntoView({behavior:"smooth"});
+  const stmt=$("stmtWrap").classList.contains("hide")?"":$("stmtDate").value, warn=$("stmtSrc").className==="err", bank=!$("bankHint").classList.contains("hide");
+  const {added,dup,skipped,ex,pays,refunds}=importRows(); save(); $("setup").classList.add("hide"); $("bankHint").classList.add("hide");
+  const row=fileRow({name:currentFileName||"Dosya",ok:true,stmt:statements[stmt]?stmt:"",warn,bank,added,dup});
+  $("msg").innerHTML=`<div class="flist">${row}</div><span class="ok">${added} yeni harcama eklendi.</span> `+(added&&ex.past?`Özette olmayan önceki aylara ${ex.past} taksit hesaplandı. `:"")+(added&&ex.future?`Henüz özeti gelmemiş aylara ${ex.future} taksit planlandı. `:"")+(dup?`${dup} tanesi zaten kayıtlıydı. `:"")+(refunds?`${refunds} iade/indirim harcamalardan düşüldü. `:"")+(pays?`${pays} ödemeniz kaydedildi (harcama sayılmaz, ekstre kontrolünde kullanılır). `:"")+(skipped?`${skipped} satır (gelen para) harcama sayılmadı.`:"")+afterAdd();
+  bindAfterAdd(); tab="spend"; render(); $("out").scrollIntoView({behavior:"smooth"});
 });
 $("period").addEventListener("change",render);
 $("pPrev").addEventListener("click",()=>stepPeriod(-1));

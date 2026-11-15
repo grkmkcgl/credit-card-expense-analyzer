@@ -1919,7 +1919,7 @@ def birikim_suzgec(b, info):
     assert "gizlenen 1 işaretli öneri" in a.text("#bankHidden"), a.text("#bankBox")
     a.pg.click("#bankApply"); a.pg.wait_for_timeout(150)
     eq(a.ev("budget.items.length"), 5, "gizli BES eklenmedi")
-    eq(sorted(json.loads(a.ev("snapshot()"))["budget"].keys()), ["assets", "items", "rates"], "süzgeç dosyaya yazılmaz")
+    eq(sorted(json.loads(a.ev("snapshot()"))["budget"].keys()), ["assets", "bankLast", "items", "rates"], "süzgeç dosyaya yazılmaz (yalnızca okunma tarihi)")
     a.close()
 
 
@@ -2234,6 +2234,127 @@ def birikim_kurlar_hata_ayrintisi(b, info):
             except Exception: pass   # tarayıcı isteği zaten iptal etmiş olabilir
         hang.clear()
         a.close()
+
+# ---------------------------------------------------------------- Yeni ekstre ekle kartı
+def _choose(a, btn, name):
+    """Karttaki düğmeye basar, açılan dosya seçicide dosyayı seçer."""
+    with a.pg.expect_file_chooser() as fc:
+        a.pg.click(btn)
+    fc.value.set_files(f(name))
+
+
+@test
+def ekstre_ekle_karti_eksik_donemler(b, info):
+    a = App(b)
+    a.upload_many(["e_mayis.pdf", "e_temmuz.pdf"])
+    row = "#addCard li[data-card='4321']"
+    t = a.text(row); assert "Kart •4321" in t and "son ekstre 26.07.2026" in t, t
+    # 28.09: Ağustos (26.08) ve Eylül (26.09 + 2 gün) gelmiş olmalı; Haziran ilk ile son ekstre arasında eksik
+    eq(a.text(row + " [data-miss]"), "Ağustos, Eylül dönemi eklenmedi")
+    eq(a.text(row + " [data-gap]"), "arada eksik: Haziran")
+    eq(a.text("#acMissN"), "3 dönem eklenmedi")
+    assert "henüz eklenmedi" in a.text("#addCard li[data-bank]")
+    assert "Sırada: Kart •4321 → Haziran, Ağustos, Eylül dönemi" in a.text("#nextStep"), a.text("#msg")
+    # Özet'te tek ekleme yeri kart; üst çubuktaki düğme Daha fazla'da kalır; kart başka ekranda görünmez
+    assert not a.pg.is_visible("#tbAdd")
+    a.screen("tx"); eq(a.pg.locator("#addBox").count(), 0, "İşlemler ekranında kart yok")
+    a.screen("more"); assert a.pg.is_visible("#tbAdd")
+    a.screen("spend")
+    # karttan tek dosya: önizleme (son adım uyarısı) → Ekle ve göster → sonuç kartı ve sıradaki dönem
+    _choose(a, "#acCard", "e_eylul.pdf")
+    a.pg.wait_for_function("!document.getElementById('setup').classList.contains('hide')", timeout=20000)
+    assert "basmadan hiçbir şey kaydedilmez" in a.text("#setupLast")
+    assert not a.pg.is_visible("#bankHint"), "kart ekstresinde hesap özeti uyarısı yok"
+    a.pg.click("#run"); a.pg.wait_for_timeout(150)
+    t = a.text("#msg .flist"); assert "e_eylul.pdf" in t and "Kesim 26.09.2026 · 1 yeni" in t and "✓ Tutuyor" in t, t
+    assert "Sırada: Kart •4321 → Haziran, Ağustos dönemi" in a.text("#nextStep"), a.text("#nextStep")
+    eq(a.pg.locator(row + " [data-miss]").count(), 0, "son dönemden sonra eksik yok")
+    assert "✓ güncel" in a.text(row)
+    eq(a.text(row + " [data-gap]"), "arada eksik: Haziran, Ağustos")
+    a.close()
+
+
+@test
+def ekstre_ekle_karti_iki_kart_ve_guncel(b, info):
+    a = App(b)
+    a.upload_many(["kart_a.pdf", "kart_b.pdf"])
+    eq(a.ev("[...document.querySelectorAll('#addCard li[data-card]')].map(l=>l.dataset.card)"), ["1234", "5678"], "kart başına bir satır")
+    assert "son ekstre 26.08.2026" in a.text("#addCard li[data-card='1234']")
+    assert "son ekstre 20.08.2026" in a.text("#addCard li[data-card='5678']")
+    eq(a.text("#addCard li[data-card='5678'] [data-miss]"), "Eylül dönemi eklenmedi")
+    a.close()
+    a = App(b)
+    a.import_("e_eylul.pdf")
+    assert "✓ Tüm ekstreler güncel" in a.text("#addBox .achead"), a.text("#addBox")
+    assert a.ev("$('addBox').classList.contains('fresh')")
+    assert "✓ Tüm kart ekstreleri güncel" in a.text("#nextStep")
+    a.close()
+
+
+@test
+def ekstre_ekle_karti_hesap_ozeti(b, info):
+    a = _butce_app(b, budget=False)
+    hist = a.ev("JSON.stringify(history)")
+    assert "henüz eklenmedi" in a.text("#addCard li[data-bank]")
+    # "Hesap özeti ekle": Birikim'e geçer ve hesap özeti seçicisini açar
+    _choose(a, "#acBank", "hesap_isaretli.pdf")
+    eq(a.ev("tab"), "budget")
+    a.pg.wait_for_function("bView.bank&&!bView.bank.busy", timeout=20000); a.pg.wait_for_timeout(100)
+    a.pg.click("#bankApply"); a.pg.wait_for_timeout(150)
+    eq(a.ev("budget.bankLast"), "2026-09-22", "okunan en yeni hareketin günü")
+    assert "En son 22.09.2026 tarihine kadar okundu" in a.text("#bankLastInfo")
+    snap = json.loads(a.ev("snapshot()"))
+    eq(snap["budget"]["bankLast"], "2026-09-22", "kayıt dosyasına yazılır")
+    assert "KREDI KARTI ODEMESI" not in json.dumps(snap) and "ATM PARA" not in json.dumps(snap), "hareketler yazılmaz"
+    eq(a.ev("JSON.stringify(history)"), hist, "kart geçmişi değişmez")
+    a.screen("spend")
+    assert "en son 22.09.2026 tarihine kadar okundu" in a.text("#addCard li[data-bank]")
+    # dosyadan yeniden açılınca korunur; geri al ile silinir
+    a.ev("s=>{applyData(JSON.parse(s));render()}", json.dumps(snap))
+    eq(a.ev("budget.bankLast"), "2026-09-22", "yeniden açılınca")
+    a.close()
+    a = _butce_app(b, budget=False)
+    a.pg.click("#tabBudget"); a.pg.wait_for_timeout(100)
+    _bank(a, "hesap_isaretli.pdf")
+    a.pg.click("#bankApply"); a.pg.wait_for_timeout(150)
+    a.pg.click("#undoBtn"); a.pg.wait_for_timeout(150)
+    eq(a.ev("budget.bankLast===undefined&&budget.items.length"), 0, "geri al")
+    # hiçbir öneri seçilmese de okunduğu not edilir; "Vazgeç" hiçbir şeyi değiştirmez
+    _bank(a, "hesap_isaretli.pdf")
+    a.pg.click("#bankCancel"); a.pg.wait_for_timeout(100)
+    eq(a.ev("budget.bankLast===undefined"), True, "vazgeç")
+    _bank(a, "hesap_isaretli.pdf")
+    for c in a.pg.locator("#bankBox [data-on]").all():
+        c.uncheck()
+    a.pg.click("#bankApply"); a.pg.wait_for_timeout(150)
+    eq([a.ev("budget.bankLast"), a.ev("budget.items.length")], ["2026-09-22", 0], "seçilmese de okundu")
+    assert "22.09.2026 tarihine kadar okunduğu not edildi" in a.text("#bankMsg"), a.text("#bankMsg")
+    a.close()
+
+
+@test
+def hesap_ozeti_kart_akisinda_uyari(b, info):
+    a = App(b, width=360, mobile=True)
+    a.load("k_temmuz.pdf")
+    assert not a.pg.is_visible("#bankHint"), "kart ekstresinde uyarı yok"
+    for name in ["hesap_borc_alacak.csv", "hesap_isaretli.pdf"]:
+        a.load(name)
+        assert a.pg.is_visible("#bankHint"), name
+        assert "vadesiz hesap özeti gibi görünüyor" in a.text("#bankHint"), name
+    # "Hesap özeti olarak oku": aynı dosya Birikim'deki önerilere gider, kart geçmişine bir şey eklenmez
+    a.pg.click("#asBank")
+    a.pg.wait_for_function("bView.bank&&!bView.bank.busy", timeout=20000); a.pg.wait_for_timeout(100)
+    eq(a.ev("tab"), "budget")
+    assert a.ev("bView.bank.sugs.length") > 0
+    eq(a.ev("history.length"), 0, "kart geçmişi boş kalır")
+    assert not a.pg.is_visible("#setup") and not a.pg.is_visible("#bankHint")
+    a.close()
+    # çoklu yüklemede satır uyarılı olur
+    a = App(b)
+    a.upload_many(["kart_a.pdf", "hesap_isaretli.pdf"])
+    t = a.text("#msg .frow.fwarn"); assert "hesap_isaretli.pdf" in t and "Vadesiz hesap özeti gibi görünüyor" in t, t
+    a.close()
+
 
 # ----------------------------------------------------------------
 def main():

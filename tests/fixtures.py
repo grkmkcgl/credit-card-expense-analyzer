@@ -411,6 +411,14 @@ def bank_statements():
             f.write(f"{d},{desc},{q(-a) if a < 0 else ''},{q(a) if a > 0 else ''},{q(bal)}\n")
 
 
+# 8e) Uzun aradan sonra eklenecekler: aynı kartın Mayıs ve Temmuz ekstresi var (Haziran arada eksik), Eylül sonradan eklenir
+def missing_periods():
+    for name, cut, day in [("e_mayis.pdf", "26 Mayıs 2026", "10 Mayıs 2026"), ("e_temmuz.pdf", "26 Temmuz 2026", "10 Temmuz 2026"),
+                           ("e_eylul.pdf", "26 Eylül 2026", "10 Eylül 2026")]:
+        rows_pdf(name, [(day, "ORNEK MARKET ANKARA TR", "250,00")],
+                 header=f"Kart No: 4543 12** **** 4321   Hesap Kesim Tarihi {cut}   Dönem Borcu 250,00 TL")
+
+
 def build_all():
     info = {"big": big()}
     installments_and_vertical()
@@ -425,6 +433,7 @@ def build_all():
     pdf_edge_cases()
     encrypted_and_broken()
     bank_statements()
+    missing_periods()
     return info
 
 

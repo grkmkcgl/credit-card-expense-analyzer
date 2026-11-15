@@ -20,6 +20,7 @@ Files are never uploaded anywhere; parsing and calculations run in the browser, 
 - **Telefon (iOS/Android):** Canlı sayfayı açın; ilk kez kullanıyorsanız doğrudan "Dosya seç" ile ekstrenizi ekleyin. Daha önce kaydettiyseniz önce "Kayıt dosyasını aç" ile `harcama-verisi.json` dosyanızı açın; değişiklikler "Kaydet" ile indirilir. iOS 16.4+ gerekir.
 - **Telefona uygulama olarak kurma (internetsiz çalışır):** Canlı sayfayı bir kez açın ve ana ekrana ekleyin: iPhone'da Safari → *Paylaş → Ana Ekrana Ekle*, Android'de Chrome → *⋮ → Uygulamayı yükle / Ana ekrana ekle*. Bundan sonra ikondan açılır, uçak modunda da çalışır. İnternet varken açıldığında yeni sürüm kendiliğinden alınır; dosya paylaşmaya gerek yoktur.
 - Dosyaya iPhone'daki Dosyalar uygulamasından dokunmak önizleme açar ve sayfa çalışmaz; canlı adresi kullanın.
+- **Yeni ekstre eklemek (uzun aradan sonra):** Kayıt klasörünü (telefonda kayıt dosyasını) açın. Özet ekranının üstündeki **"Yeni ekstre ekle"** kartı her kartın son ekstresini ve o günden bu yana eklenmemiş dönemleri ("Ağustos, Eylül dönemi eklenmedi"), hesap özetinin en son hangi tarihe kadar okunduğunu gösterir. Kredi kartı ekstresi için **"Kart ekstresi ekle"**, vadesiz hesap dökümü (maaş, kira, aidat) için **"Hesap özeti ekle"**. Ekledikten sonra ekstrenin tutup tutmadığı ve sıradaki dönem yazar; telefonda en sonda "Kaydet". Hesap özeti yanlışlıkla kart ekstresi olarak yüklenirse uyarı çıkar.
 - **Dönemler:** İşlemler takvim ayına değil, göründükleri **ekstrenin dönemine** yazılır (banka bir harcamayı geç işlerse sonraki ekstrede görünür). Ayın 1–5'inde kesilen bir ekstre önceki ayın dönemi sayılır; ay sonunda kesen kartlarda kesim 31 Ocak → 1 Mart → 31 Mart diye kaysa da her ay tek ekstre görünür.
 - **Rapor:** Araç çubuğundaki "Yazdır" sade, beyaz zeminli bir baskı görünümü açar; tarayıcıdan "PDF olarak kaydet" ile rapor alınabilir.
 
@@ -52,7 +53,7 @@ Files are never uploaded anywhere; parsing and calculations run in the browser, 
 - Her ay için gelir − sabit giderler − o ayın ekstresi = kalan; aylara göre tablo, gelecek aylar planlı taksitlerle tahmini; kartla ödenen sabit gider iki kez düşülmez
 - Vadesiz hesap özetinden (PDF, Excel, CSV) düzenli gelir ve giderleri (maaş, kira, aidat) bulma; öneriler onaylanınca eklenir, hesap hareketleri kaydedilmez, kart ödemeleri atlanır, kira artışı tutar değişikliği olarak önerilir; önerilmeyen hareketler de nedeniyle listelenir ve oradan eklenebilir, yön yanlış okunduysa elle çevrilir
 - Süzgeç: gelir/gider, ay aralığı, tutar aralığı ve türe göre (kartla ödenen, hesap özetinden eklenen, tek seferlik, kart ödemesi…) listeleri daraltma; özet rakamlar değişmez
-- TL, dolar, euro, gram/çeyrek altın birikimleri; kurlar elle girilir (internete bağlanılmaz), toplam TL karşılığı ve birikimin kaç aylık gidere yettiği
+- TL, dolar, euro, gram (24/22 ayar)/çeyrek altın birikimleri; kurlar internetten okunur ya da elle girilir (yukarıdaki istisna), toplam TL karşılığı ve birikimin kaç aylık gidere yettiği
 
 **Kategoriler**
 - Otomatik kategori; kuralları kartlar ve anahtar kelime çipleriyle düzenleme, "Kural dene"
@@ -73,7 +74,7 @@ The whole app is `index.html`. SheetJS, PDF.js and Preact + htm are embedded (gz
 `index.html` içinde iki `<script>` bloğu vardır: ilki gömülü kütüphaneleri açar (ve service worker'ı kaydeder), ikincisi uygulama kodudur. Kod yapısı, kurallar ve dikkat edilecek noktalar `CLAUDE.md` içindedir.
 
 **Testler / Tests:** `pip install -r tests/requirements.txt && python -m playwright install chromium && python tests/run_tests.py`
-Sentetik ekstre PDF'leri üretip aracı Chromium'da uçtan uca test eder (53 senaryo, yaklaşık 1,5–3 dakika). `python tests/run_tests.py taksit` yalnızca adında "taksit" geçenleri çalıştırır; `BROWSER=webkit` Safari motorunda çalıştırır. Ayrıntılar `CLAUDE.md` içinde.
+Sentetik ekstre PDF'leri üretip aracı Chromium'da uçtan uca test eder (94 senaryo, yaklaşık 3–4 dakika). `python tests/run_tests.py taksit` yalnızca adında "taksit" geçenleri çalıştırır; `BROWSER=webkit` Safari motorunda çalıştırır. Ayrıntılar `CLAUDE.md` içinde.
 
 ## Canlı sayfa / Live page
 
