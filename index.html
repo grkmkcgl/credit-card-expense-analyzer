@@ -517,7 +517,17 @@ body.has-nav #toast{bottom:100px}
 .bankhint{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;background:var(--warnBg);border:1px solid var(--warnLine);color:var(--warnInk);border-radius:10px;padding:10px 14px;margin:10px 0}
 .bankhint span{flex:1 1 16em;min-width:0}
 .bankhint.hide{display:none}
-@media print{#addCard,.bankhint{display:none}}
+@media print{#addCard,#memBox,.bankhint{display:none}}
+/* Kaydı/klasörü hatırlama: öneri, yedek hatırlatması ve Daha fazla'daki "Kayıt" kartı */
+.membox{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:14px 0 0;overflow-wrap:anywhere}
+.membox.warn{background:var(--warnBg);border-color:var(--warnLine);color:var(--warnInk)}
+.membox p{margin:0 0 4px}
+.membtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.membtns button{margin:0}
+#booting{display:none;padding:40px 0;text-align:center;color:var(--muted)}
+.booting #booting{display:block;animation:bootin .2s .3s both}
+@keyframes bootin{from{opacity:0}}
+.booting .intro,.booting #folderPanel,.booting #mobilePanel,.booting #drop,.booting #how{display:none!important}
 .morecard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0}
 .morecard h2{margin:0 0 10px;font-size:1.1rem}
 .vrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -733,23 +743,26 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <small>Seçim kayıt dosyanıza yazılır.</small>
 </div></details></span>
 </header>
+<p id="booting" role="status">Kaydınız açılıyor…</p>
 <div class="intro">
 <div class="welcome"><span class="wlogo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></span><p class="wtitle">Harcamalarınızı kolayca görün</p></div>
 <p class="lead">Kredi kartı ekstrenizi (PDF) ya da bankanızdan indirdiğiniz Excel/CSV dökümünü seçin; harcamalar otomatik kategorilere ayrılsın, siz sadece tanınmayanları düzeltin.</p>
 
 <div class="lock" role="note">
 <span aria-hidden="true">🔒</span>
-<span><b>Ekstreleriniz cihazınızdan çıkmaz, tarayıcıda hiçbir şey saklanmaz.</b> Tüm kayıtlar sadece sizin <code>harcama-verisi.json</code> dosyanızda tutulur. (Tek istisna: birikimlerinizde döviz/altın varsa, internet açıkken günlük kurlar bir kur servisinden okunur; bu isteğe hiçbir veriniz eklenmez.) Bilgisayarda Chrome veya Edge ile açın; telefonda da çalışır.</span>
+<span><b>Ekstreleriniz cihazınızdan çıkmaz.</b> Kayıtlar sizin <code>harcama-verisi.json</code> dosyanızda tutulur; telefonda isterseniz bu telefonun tarayıcısında da saklanır, bunu siz açarsınız. (Tek istisna: birikimlerinizde döviz/altın varsa, internet açıkken günlük kurlar bir kur servisinden okunur; bu isteğe hiçbir veriniz eklenmez.) Bilgisayarda Chrome veya Edge ile açın; telefonda da çalışır.</span>
 </div>
 </div>
 
 <section class="panel step" id="folderPanel">
-<div class="stephead"><span class="num" aria-hidden="true">1</span><p><b>Veri klasörünü seçin</b><br><small id="folderInfo">Her açılışta bir kez seçmeniz gerekir (ör. Masaüstü/harcamalar). Tarayıcı izni hatırlamaz, çünkü hiçbir şey saklamıyor.</small></p></div>
+<div class="stephead"><span class="num" aria-hidden="true">1</span><p><b>Veri klasörünü seçin</b><br><small id="folderInfo">Ör. Masaüstü/harcamalar. Harcama veriniz yalnızca bu klasörde durur; tarayıcı bir dahaki sefere sormamak için klasörün yerini hatırlar.</small></p></div>
+<button id="resume" class="hide"></button>
 <button id="pick">Klasör seç</button>
+<button id="forgetHere" class="ghost hide">Klasörü unut</button>
 </section>
 
 <section class="panel step hide" id="mobilePanel">
-<div class="stephead"><span class="num" aria-hidden="true">1</span><p><b>Kayıt dosyanız varsa açın</b><br><small>İlk kez kullanıyorsanız bu adımı atlayıp aşağıdan ekstrenizi ekleyin. Telefon tarayıcıları bir klasöre doğrudan yazamaz. Bu yüzden kayıtlar <code>harcama-verisi.json</code> dosyasında tutulur: açılışta dosyayı seçersiniz, değişiklikten sonra "Kaydet" ile güncel halini indirirsiniz. İlk kez kullanıyorsanız "Yeni başla"ya basın.</small></p></div>
+<div class="stephead"><span class="num" aria-hidden="true">1</span><p><b>Kayıt dosyanız varsa açın</b><br><small>İlk kez kullanıyorsanız bu adımı atlayıp aşağıdan ekstrenizi ekleyin. Daha önce kaydettiyseniz <code>harcama-verisi.json</code> dosyanızı açın. Sonra "Bu telefonda hatırla"ya basarsanız bir dahaki sefere dosya seçmezsiniz.</small></p></div>
 <label class="btn ghost">Kayıt dosyasını aç<input type="file" id="openData" accept=".json,application/json" style="display:none"></label>
 <button class="ghost" id="fresh">Yeni başla</button>
 <p id="mobileInfo" style="margin-top:10px"><small></small></p>
@@ -760,10 +773,11 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <span class="tbact"><button id="tbAdd">+ Ekstre ekle</button><button class="ghost" id="tbPrint" title="Sayfayı yazdır ya da PDF olarak kaydet">Yazdır</button><button class="ghost" id="tbSwitch">Klasör değiştir</button></span>
 </div>
 
+<div id="memBox"></div>
 <div id="addCard"></div>
 
 <div id="saveBar" class="hide" style="position:sticky;top:0;z-index:5;background:var(--warnBg);border:1px solid var(--warnLine);color:var(--warnInk);border-radius:10px;padding:10px 14px;margin-top:14px;display:none;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
-<span>Kaydedilmemiş değişiklikler var.</span><button id="dl" style="margin:0">Kaydet (dosyayı indir)</button>
+<span id="saveTxt" style="flex:1 1 14em;min-width:0">Kaydedilmemiş değişiklikler var.</span><button id="dl" style="margin:0">Kaydet (dosyayı indir)</button>
 </div>
 
 <nav class="tabs hide" id="tabs" role="tablist" aria-label="Bölümler"><button role="tab" id="tabSpend" data-tab="spend" aria-selected="true" aria-controls="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Özet</span></button><button role="tab" id="tabTx" data-tab="tx" aria-selected="false" aria-controls="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg><span>İşlemler</span></button><button role="tab" id="tabTrend" data-tab="trend" aria-selected="false" aria-controls="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg><span>Aylar</span></button><button role="tab" id="tabBudget" data-tab="budget" aria-selected="false" aria-controls="budget"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1z"/><path d="M4 7l11-4 1 4"/><path d="M16 13h.01"/></svg><span>Birikim</span></button><button role="tab" id="tabMore" data-tab="more" aria-selected="false" aria-controls="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>Daha fazla</span></button></nav>
@@ -878,6 +892,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <div class="vrow"><small>Tema</small><div class="seg" role="group" aria-label="Tema"><button data-theme-set="light">Açık</button><button data-theme-set="dark">Koyu</button><button data-theme-set="auto">Oto</button><button data-theme-set="naruto">Naruto</button></div></div>
 <div class="vrow"><small>Yazı boyutu</small><div class="seg" role="group" aria-label="Yazı boyutu"><button data-size-set="s" aria-label="Küçük yazı" style="font-size:15px">A</button><button data-size-set="m" aria-label="Normal yazı" style="font-size:18px">A</button><button data-size-set="l" aria-label="Büyük yazı" style="font-size:22px">A</button></div></div>
 <small>Seçim kayıt dosyanıza yazılır.</small></div>
+<div class="morecard" data-screen="more" id="recCard"></div>
 <details class="fold" data-screen="more" id="rulesFold" style="--tint:#5b6b8a"><summary><span class="chev" aria-hidden="true">▶</span><h2>Kategori kuralları <small id="rulesCount"></small></h2></summary>
 <p><small>Bir kategoriye tıklayıp anahtar kelime ekleyin ya da silin. Açıklamada anahtar kelime geçerse işlem o kategoriye atanır; birden çok kelime eşleşirse en uzunu kazanır.</small></p>
 <div id="rulesEd"></div>
@@ -929,6 +944,7 @@ Eğitim: OKUL, KURS, UDEMY, KIRTASIYE, D&R, KITAP`;
    Dönemin en büyük 6 kategorisi renk alır, "Diğer" ve kalanlar gri (pasta grafikte tek dilim). */
 const PAL=["#3987e5","#d95926","#199e70","#c98500","#d55181","#008300"], GRAY="#6b7370";
 const $=id=>document.getElementById(id);
+document.body.classList.add("booting");   /* burada eklenir: bu betik hiç çalışmazsa giriş ekranı görünür kalsın; bootReady kaldırır */
 const KEY="harcama-analizi-v1";
 let raw=[], history=[], rules=[], overrides={}, lastMap=null;
 
@@ -938,7 +954,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const iso=d=>d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`:"";
 const toDate=s=>{if(!s)return null;const [y,m,d]=s.split("-");return new Date(+y,m-1,+d)};
 
-/* ---------- kayıt: sadece seçilen klasöre ---------- */
+/* ---------- kayıt: seçilen klasöre; telefonda dosyaya ve (kullanıcı açarsa) bu telefonun tarayıcısına ---------- */
 const DATA_FILE="harcama-verisi.json", PREV_FILE="harcama-verisi.onceki.json";
 let dir=null; const openCats=new Set();
 let statements={};
@@ -958,25 +974,136 @@ function applyPrefs(){
   document.querySelectorAll("[data-theme-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeSet===prefs.theme));
   document.querySelectorAll("[data-size-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sizeSet===prefs.size));
 }
-function setPref(k,v){if(prefs[k]===v)return;prefs[k]=v;applyPrefs();if(history.length)save()}
+function setPref(k,v){if(prefs[k]===v)return;prefs[k]=v;applyPrefs();if(history.length||mem.on)save()}
 function snapshot(){return JSON.stringify({version:1,updated:new Date().toISOString(),prefs,history,statements,overrides,excluded:[...excluded],viewMode,rules:$("rules").value,lastMap,notes,dismissed:[...dismissed],removedDefaults:[...removedDefaults],budget,...(Object.keys(closedCards).length?{closedCards}:{})},null,1)}
 async function writeFile(name,text){const fh=await dir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(text);await w.close()}
 const MOBILE=!window.showDirectoryPicker;
 let mobileReady=false;
+function saveBar(text){   /* text yoksa çubuk kalkar */
+  if(text)$("saveTxt").textContent=text;
+  $("saveBar").classList.toggle("hide",!text); $("saveBar").style.display=text?"flex":"none";
+}
+const UNSAVED="Kaydedilmemiş değişiklikler var.";
 function downloadData(){
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([snapshot()],{type:"application/json"}));
+  const text=snapshot(), a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));
   a.download=DATA_FILE; document.body.appendChild(a); a.click(); a.remove();
-  $("saveBar").classList.add("hide"); $("saveBar").style.display="none";
+  fileAt=JSON.parse(text).updated; saveBar("");
+  if(mem.on)storeRecord({text,backupAt:fileAt,dirty:false});
+}
+/* ---------- tarayıcı deposu (IndexedDB) ----------
+   Yalnızca iki şey durabilir: telefonda, kullanıcı "Bu telefonda hatırla"ya basarsa kaydın kendisi ("record");
+   bilgisayarda klasörün yeri ("dir", harcama verisi değil). Adı sayfanın adresini içerir: önizleme canlı kaydı ezmez.
+   Okuma, depo yoksa oluşturmaz; bağlantı her işlemden sonra kapanır. */
+const DB_NAME="harcama-app:"+location.href.split(/[?#]/)[0].replace(/index\.html$/,"");
+function dbOp(mode,fn){
+  return new Promise((res,rej)=>{
+    let rq,out; try{rq=indexedDB.open(DB_NAME,1)}catch(e){rej(e);return}
+    let none=false;
+    rq.onupgradeneeded=()=>{if(mode==="readonly"){none=true;rq.transaction.abort()}else rq.result.createObjectStore("kv")};
+    rq.onerror=e=>{e.preventDefault();none?res(undefined):rej(rq.error)};
+    rq.onsuccess=()=>{
+      const db=rq.result; db.onversionchange=()=>db.close();
+      try{
+        const tx=db.transaction("kv",mode); let bad=null;
+        tx.oncomplete=()=>{db.close();res(out)}; tx.onabort=()=>{db.close();rej(bad||tx.error||new Error("abort"))};
+        fn(tx.objectStore("kv"),v=>{out=v},e=>{bad=e;tx.abort()});
+      }catch(e){db.close();rej(e)}
+    };
+  });
+}
+const dbGet=k=>dbOp("readonly",(s,set)=>{const r=s.get(k);r.onsuccess=()=>set(r.result)});
+const dbDrop=()=>new Promise((res,rej)=>{let r;try{r=indexedDB.deleteDatabase(DB_NAME)}catch(e){rej(e);return}r.onsuccess=()=>res();r.onerror=()=>rej(r.error)});
+const dbErr=e=>e&&e.name==="QuotaExceededError"?"telefonda yer kalmadı":e&&(e.name==="SecurityError"||e.name==="InvalidStateError")||typeof indexedDB==="undefined"?"tarayıcı saklamaya izin vermiyor (gizli sekme olabilir)":"tarayıcı deposu yanıt vermedi";
+/* Telefonda hatırlanan kayıt. rev: depodaki sürüm (başka sekme değiştirdiyse üzerine yazılmaz); dirty: son yedekten beri değişti */
+const mem={on:false,rev:null,savedAt:"",backupAt:"",dirty:false,pending:0,note:"",later:false,noAsk:false};
+let fileAt="";   /* açılan ya da indirilen son kayıt dosyasının tarihi */
+let memQ=Promise.resolve();
+function memIdle(){return memQ}
+function storeRecord(o={}){
+  const text=o.text||snapshot(), savedAt=JSON.parse(text).updated;
+  mem.pending++;
+  return memQ=memQ.then(async()=>{
+    if(!mem.on)return false;
+    const rec={rev:savedAt+"-"+Math.random().toString(36).slice(2),text,savedAt,backupAt:o.backupAt??mem.backupAt,dirty:o.dirty??true};
+    try{
+      const r=await dbOp("readwrite",(s,set,fail)=>{const g=s.get("record");g.onsuccess=()=>{
+        const cur=g.result; if((cur?cur.rev:null)!==mem.rev){set(cur?"changed":"gone");return}
+        try{s.put(rec,"record");set("ok")}catch(e){fail(e)}}});
+      if(r==="ok"){Object.assign(mem,{rev:rec.rev,savedAt,backupAt:rec.backupAt,dirty:rec.dirty});saveBar("");return true}
+      mem.on=false;
+      saveBar(r==="gone"?"Kayıt başka bir sekmede bu telefondan silindi; buradaki veriler artık saklanmıyor. Tutmak için dosyayı indirin."
+        :"Kayıt başka bir sekmede değişti; buradaki son değişiklik telefona yazılmadı. Sayfayı yenileyin ya da buradaki hali dosya olarak indirin.");
+    }catch(e){saveBar(`Telefona kaydedilemedi: ${dbErr(e)}. ${mem.rev?"Telefondaki kayıt eski halinde kaldı; kaybetmemek":"Kaybetmemek"} için dosyayı indirin.`)}
+    return false;
+  }).finally(()=>{mem.pending--;renderMem();updateHistInfo()});
+}
+const dt=x=>x?new Date(x).toLocaleString("tr-TR",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
+async function memEnable(){
+  mem.note="";
+  let cur; try{cur=await dbGet("record")}catch(e){mem.note=`Açılamadı: ${dbErr(e)}. Kayıtlarınız dosyada kalmaya devam ediyor.`;renderMem();return}
+  if(cur){
+    let ok=true; try{readRecord(cur.text)}catch(e){ok=false}
+    if(!confirm(ok?`Bu telefonda zaten hatırlanan bir kayıt var (son değişiklik: ${dt(cur.savedAt)}). Silinip yerine şu an açık olan kayıt yazılsın mı?`
+      :"Bu telefonda açılamayan eski bir kayıt var. Silinip yerine şu an açık olan kayıt yazılsın mı?"))return;
+  }
+  const dirty=!$("saveBar").classList.contains("hide")||!fileAt;
+  Object.assign(mem,{on:true,rev:cur?cur.rev:null,later:false});
+  if(!await storeRecord({dirty,backupAt:fileAt})){mem.on=false;mem.note=$("saveTxt").textContent;renderMem();return}
+  try{navigator.storage?.persist?.()?.catch?.(()=>{})}catch(e){}   /* tarayıcı reddedebilir; bu yüzden yedek hatırlatması var */
+}
+async function memForget(){
+  if(!confirm("Hatırlanan kayıt bu telefondan silinsin mi? "+(mem.dirty?"Son yedeğinizden sonra değişiklik var: önce yedek indirmeniz önerilir.":"Yedek dosyanız duruyorsa sonra ondan açabilirsiniz.")))return;
+  await memQ; mem.on=false;
+  try{await dbDrop()}catch(e){mem.on=true;mem.note="Silinemedi: "+dbErr(e)+".";renderMem();return}
+  Object.assign(mem,{rev:null,dirty:false,backupAt:"",savedAt:"",noAsk:true,note:""});
+  saveBar("Kayıt artık bu telefonda saklanmıyor. Tutmak için dosyayı indirin."); updateHistInfo(); renderMem();
+}
+async function dirForget(){
+  try{await dbDrop()}catch(e){$("msg").innerHTML='<span class="err">Klasörün yeri silinemedi; yeniden deneyin.</span>';return}
+  dirSaved=false; $("resume").classList.add("hide"); $("forgetHere").classList.add("hide"); $("pick").classList.remove("ghost"); renderMem();
+}
+let dirSaved=false;   /* klasörün yeri tarayıcıda duruyor mu */
+const needBackup=()=>mem.on&&mem.dirty&&(!mem.backupAt||Date.now()-new Date(mem.backupAt)>=30*864e5);
+function MemButtons(){return hx`<div class="membtns"><button id="memBackup" class="ghost" onClick=${downloadData}>Yedek indir</button><button id="memOff" class="ghost danger" onClick=${memForget}>Bu telefondan sil</button></div>`}
+function RecordInfo(){
+  if(!MOBILE)return hx`<p>Harcama veriniz seçtiğiniz klasörde durur${dir?hx`: <b>${dir.name}</b>`:""}.</p>
+    <small>${dirSaved?"Tarayıcı yalnızca bu klasörün yerini hatırlıyor, harcama verinizi değil.":"Tarayıcı bu klasörün yerini hatırlamıyor; bir dahaki açılışta yeniden seçersiniz."}</small>
+    ${dirSaved?hx`<div class="membtns"><button id="forgetDir" class="ghost" onClick=${dirForget}>Klasörü unut</button></div>`:null}`;
+  if(!mem.on)return hx`<p>Kayıt yalnızca indirdiğiniz <code>harcama-verisi.json</code> dosyasında durur; her açılışta dosyayı seçersiniz.</p><${MemAsk}/>`;
+  return hx`<p><b>Bu telefonda hatırlanıyor.</b> Sayfayı açınca dosya seçmezsiniz; veriniz hiçbir yere gönderilmez.</p>
+    <small>${mem.backupAt?`Son yedek: ${dt(mem.backupAt)}.`:"Henüz yedek indirilmedi."} Tarayıcı verisini temizlerseniz ya da telefon değişirse kayıt yalnızca yedek dosyasından geri gelir.</small><${MemButtons}/>`;
+}
+function MemAsk({later}){
+  return hx`<div><small>Bu telefonu ve tarayıcıyı kullanan herkes harcamalarınızı görebilir.${/iPhone|iPad/.test(navigator.userAgent)?" Safari ile ana ekrandaki uygulama ayrı kayıt tutabilir; hangisini kullanıyorsanız orada açın.":""}</small>
+    ${mem.note?hx`<p class="err">${mem.note}</p>`:null}
+    <div class="membtns"><button id=${later?"memOn":"memOn2"} onClick=${memEnable}>Bu telefonda hatırla</button>${later?hx`<button id="memLater" class="ghost" onClick=${()=>{mem.noAsk=true;renderMem()}}>Şimdi değil</button>`:null}</div></div>`;
+}
+function MemBox(){
+  if(!MOBILE||!mobileReady||tab!=="spend")return null;
+  if(needBackup()&&!mem.later)return hx`<div class="membox warn"><p><b>Yedek indirme zamanı.</b> ${mem.backupAt?`Son yedek: ${dt(mem.backupAt)}.`:"Bu kaydın henüz yedeği yok."}</p>
+    <small>Tarayıcı verisi silinirse kayıt yalnızca yedek dosyasından geri gelir.</small>
+    <div class="membtns"><button id="backupNow" onClick=${downloadData}>Yedek indir</button><button id="backupLater" class="ghost" onClick=${()=>{mem.later=true;renderMem()}}>Sonra</button></div></div>`;
+  if(mem.on)return history.length?null:hx`<div class="membox"><${RecordInfo}/></div>`;   /* ekstre yokken Daha fazla ekranı da yok */
+  if(mem.noAsk||!(history.length||budget.items.length||budget.assets.length))return null;
+  return hx`<div class="membox"><p><b>Her seferinde dosya seçmeyin.</b> Kaydınız bu telefonun tarayıcısında dursun, sayfayı açınca hazır gelsin.</p><${MemAsk} later=${true}/></div>`;
+}
+function renderMem(){
+  if(!window.preact)return;
+  preact.render(hx`<${MemBox}/>`,$("memBox")); preact.render(hx`<h2>Kayıt</h2><${RecordInfo}/>`,$("recCard"));
 }
 async function save(){
   updateHistInfo();
-  if(MOBILE){if(mobileReady){$("saveBar").classList.remove("hide");$("saveBar").style.display="flex"}return}
+  if(MOBILE){if(mem.on)return storeRecord();if(mobileReady)saveBar(UNSAVED);return}
   if(!dir)return;
   try{
     try{const old=await (await (await dir.getFileHandle(DATA_FILE)).getFile()).text();await writeFile(PREV_FILE,old)}catch(e){}
     await writeFile(DATA_FILE,snapshot());
   }catch(e){$("msg").innerHTML='<span class="err">Klasöre yazılamadı. Klasörü yeniden seçip yazma iznini onaylayın.</span>'}
+}
+/* Kayıt metnini okur; bu aracın kaydı değilse (bozuk, kategori paylaşım dosyası…) hata verir, hiçbir şeyi değiştirmez */
+function readRecord(text){
+  const d=JSON.parse(text); if(!d||!Array.isArray(d.history))throw new Error("kayıt değil"); return d;
 }
 function applyData(d){
   history=d.history||[];statements=d.statements||{};excluded=new Set(d.excluded||[]);viewMode=d.viewMode||"bar";overrides=d.overrides||{};lastMap=d.lastMap||null;
@@ -1037,7 +1164,7 @@ function applyImport(plan,sel){
 }
 let dataName="";
 function updateHistInfo(){
-  $("tbWhere").textContent=MOBILE?`📄 ${dataName||DATA_FILE}`:dir?`📁 ${dir.name}`:"";
+  $("tbWhere").textContent=MOBILE?(mem.on?"📱 Bu telefonda kayıtlı":`📄 ${dataName||DATA_FILE}`):dir?`📁 ${dir.name}`:"";
   $("tbSwitch").textContent=MOBILE?"Başka dosya aç":"Klasör değiştir";
   $("tbCount").textContent=`${history.filter(t=>!t.est).length} işlem kayıtlı · ${Object.keys(statements).length} ekstre`;
   if(!history.length){$("histInfo").textContent="Henüz kayıt yok. İlk dökümünüzü yükleyin.";return}
@@ -1046,25 +1173,44 @@ function updateHistInfo(){
 }
 /* Başka klasör ya da boş kayıt: önceki dosyadan hiçbir şey (ekstre listesi dahil) yenisine taşınmasın */
 function resetData(){history=[];statements={};closedCards={};overrides={};lastMap=null;notes={};dismissed=new Set();removedDefaults=new Set();budget=normBudget();$("rules").value=DEFAULT_RULES}
+/* Klasörü açar. Kayıt dosyası yalnızca gerçekten yoksa "boş klasör" sayılır; okunamıyorsa klasör açılmaz ki sonraki kayıt üzerine yazmasın */
+async function openDir(h){
+  let d=null;
+  try{for await(const _ of h.keys())break}catch(e){throw Object.assign(new Error("yok"),{why:e.name==="NotFoundError"?`"${h.name}" klasörü bulunamadı; taşınmış ya da silinmiş olabilir. Klasörü yeniden seçin.`:""})}
+  let text=null;
+  try{text=await (await (await h.getFileHandle(DATA_FILE)).getFile()).text()}catch(e){if(e.name!=="NotFoundError")throw Object.assign(e,{why:badFile(h)})}
+  if(text!==null)try{d=readRecord(text)}catch(e){throw Object.assign(new Error("bozuk"),{why:badFile(h)})}
+  dir=h; resetData(); if(d)applyData(d);
+  rateFetch={state:""};
+  $("folderInfo").textContent=`Seçili klasör: ${dir.name}. `+(d?"Kayıtlı veriler yüklendi.":"Burada henüz kayıt yok; ilk dökümle oluşturulacak.");
+  $("pick").textContent="Başka klasör seç"; $("pick").classList.remove("ghost"); $("resume").classList.add("hide"); $("forgetHere").classList.add("hide");
+  ["drop","hist"].forEach(id=>$(id).classList.remove("hide"));
+  $("msg").textContent=""; render();
+}
+const badFile=h=>`"${h.name}" klasöründeki ${DATA_FILE} okunamadı; dosyaya dokunulmadı. Başka bir program açık tutuyorsa kapatıp yeniden deneyin. Dosya bozulduysa adını değiştirin ve önceki yedek olan "${PREV_FILE}" dosyasının adını "${DATA_FILE}" yapın.`;
+const dirFail=e=>{if(e.name!=="AbortError")$("msg").innerHTML=`<span class="err">${esc(e.why||"Klasör açılamadı. Masaüstü gibi kişisel bir klasör seçmeyi deneyin.")}</span>`};
 $("pick").addEventListener("click",async()=>{
   if(!window.showDirectoryPicker){$("msg").innerHTML='<span class="err">Bu tarayıcı klasöre kaydetmeyi desteklemiyor. Dosyayı bilgisayarda Chrome veya Edge ile açın.</span>';return}
   try{
-    dir=await window.showDirectoryPicker({id:"harcamalar",mode:"readwrite",startIn:"desktop"});
-    resetData();
-    let found=false;
-    try{applyData(JSON.parse(await (await (await dir.getFileHandle(DATA_FILE)).getFile()).text()));found=true}catch(e){}
-    rateFetch={state:""};
-    $("folderInfo").textContent=`Seçili klasör: ${dir.name}. `+(found?"Kayıtlı veriler yüklendi.":"Burada henüz kayıt yok; ilk dökümle oluşturulacak.");
-    $("pick").textContent="Başka klasör seç";
-    ["drop","hist"].forEach(id=>$(id).classList.remove("hide"));
-    $("msg").textContent=""; render();
-  }catch(e){if(e.name!=="AbortError")$("msg").innerHTML='<span class="err">Klasör açılamadı. Masaüstü gibi kişisel bir klasör seçmeyi deneyin.</span>'}
+    const h=await window.showDirectoryPicker({id:"harcamalar",mode:"readwrite",startIn:"desktop"});
+    await openDir(h);
+    try{await dbOp("readwrite",s=>s.put({handle:h},"dir"));dirSaved=true}catch(e){dirSaved=false}   /* yalnızca yeri; hatırlanamazsa klasör yine çalışır */
+    renderMem();
+  }catch(e){dirFail(e)}
 });
+let savedDir=null;
+$("resume").addEventListener("click",async()=>{
+  try{
+    if(await savedDir.requestPermission({mode:"readwrite"})!=="granted"){$("msg").innerHTML='<span class="err">Klasöre erişim izni verilmedi. "Devam et"e basıp tarayıcının sorusunda izin verin ya da klasörü yeniden seçin.</span>';return}
+    await openDir(savedDir);
+  }catch(e){dirFail(e)}
+});
+$("forgetHere").addEventListener("click",dirForget);
 $("clr").addEventListener("click",async()=>{
-  if(!confirm(`Kayıtlı tüm işlemler silinsin mi? Kategori seçimleriniz, kurallarınız, bütçe ve birikimleriniz korunur.`+(MOBILE?"":` Önceki hali "${PREV_FILE}" olarak kalır.`)))return;
+  if(!confirm(`Kayıtlı tüm işlemler silinsin mi? Kategori seçimleriniz, kurallarınız, bütçe ve birikimleriniz korunur.`+(mem.on?" Telefonda önceki hal tutulmaz: önce yedek indirmeniz önerilir.":MOBILE?"":` Önceki hali "${PREV_FILE}" olarak kalır.`)))return;
   history=[];statements={};await save();render();$("msg").textContent="İşlemler silindi. Özetleri yeniden yükleyebilirsiniz; kategori seçimleriniz korundu.";
 });
-function freshMobile(info){dataName="";resetData();startMobile(info)}
+function freshMobile(info){dataName="";fileAt="";resetData();startMobile(info)}
 function startMobile(info){
   mobileReady=true; rateFetch={state:""};   /* yeni kayıt dosyası: kurlar yeniden denenir */
   $("mobileInfo").innerHTML=`<small>${info}</small>`;
@@ -1073,17 +1219,30 @@ function startMobile(info){
 }
 if(MOBILE){
   $("folderPanel").classList.add("hide"); $("mobilePanel").classList.remove("hide");
-  $("saveBar").style.display="none";
+  saveBar("");
   $("openData").addEventListener("change",async e=>{
     const f=e.target.files[0]; if(!f)return;
-    try{applyData(JSON.parse(await f.text()));dataName=f.name;startMobile(`${f.name} açıldı.`)}
+    try{
+      const d=readRecord(await f.text());
+      if(mem.on){   /* açılan dosya hatırlanan kaydın yerine geçer */
+        await memQ; const at=typeof d.updated==="string"?d.updated:"", why=[];
+        if(mem.dirty)why.push("Telefondaki kayıtta yedeklenmemiş değişiklikler var.");
+        if(!at||at<mem.savedAt)why.push(at?`Seçtiğiniz dosya daha eski (dosya: ${dt(at)}, telefondaki: ${dt(mem.savedAt)}).`:"Seçtiğiniz dosyanın tarihi okunamadı, daha eski olabilir.");
+        if(why.length&&!confirm(why.join(" ")+" Yine de telefondaki kaydın yerine bu dosya geçsin mi?")){e.target.value="";return}
+      }
+      resetData(); applyData(d); dataName=f.name; fileAt=typeof d.updated==="string"?d.updated:""; saveBar(""); startMobile(`${f.name} açıldı.`);
+      if(mem.on){mem.later=false;await storeRecord({dirty:false,backupAt:fileAt})}
+    }
     catch(err){$("msg").innerHTML='<span class="err">Bu dosya okunamadı. Bu araçla kaydedilmiş harcama-verisi.json dosyasını seçin.</span>'}
     e.target.value="";
   });
-  $("fresh").addEventListener("click",()=>freshMobile("Boş kayıtla başlandı. İşiniz bitince Kaydet'e basmayı unutmayın."));
+  $("fresh").addEventListener("click",()=>{
+    if(mem.on&&!confirm("Bu telefonda hatırlanan kayıt silinip boş kayıtla başlansın mı?"+(mem.dirty?" Yedeklenmemiş değişiklikler var.":"")))return;
+    freshMobile(mem.on?"Boş kayıtla başlandı.":"Boş kayıtla başlandı. İşiniz bitince Kaydet'e basmayı unutmayın."); if(mem.on)storeRecord({dirty:false,backupAt:""});
+  });
   $("drop").classList.remove("hide");   /* kayıt dosyası açmadan da ekstre eklenebilir; ilk dosyada boş kayıt başlar */
   $("dl").addEventListener("click",downloadData);
-  window.addEventListener("beforeunload",e=>{if(!$("saveBar").classList.contains("hide")){e.preventDefault();e.returnValue=""}});
+  window.addEventListener("beforeunload",e=>{if(mem.pending||!$("saveBar").classList.contains("hide")){e.preventDefault();e.returnValue=""}});
 }
 
 
@@ -1617,6 +1776,7 @@ let bankFiles=[];
 function openAsBank(files){$("setup").classList.add("hide");$("bankHint").classList.add("hide");$("msg").textContent="";setTab("budget");readBankFiles(files)}
 async function handleFiles(files){
   if(!files.length)return;
+  await window.bootReady;   /* hatırlanan kayıt açılmadan boş kayıt başlamasın */
   if(MOBILE&&!mobileReady)freshMobile("Yeni kayıt başlatıldı. Daha önce kaydettiğiniz bir kayıt dosyası varsa önce onu açın; yoksa işiniz bitince Kaydet'e basın.");
   if(tab!=="spend")setTab("spend");
   $("msg").textContent="";
@@ -3383,7 +3543,7 @@ function render(){
   document.body.classList.toggle("tab-budget",tab==="budget"); document.body.dataset.tab=tab;
   $("pageTitle").textContent=srcOpen?{spend:"Özet",tx:"İşlemler",trend:"Aylar",budget:"Birikim",more:"Daha fazla"}[tab]:"Harcama analizi";
   document.querySelectorAll("#tabs [data-tab]").forEach(b=>{b.setAttribute("aria-selected",String(b.dataset.tab===tab));if(b.dataset.tab!=="spend"&&b.dataset.tab!=="budget")b.classList.toggle("hide",!history.length)});
-  renderBudget();
+  renderBudget(); renderMem();
   if(window.preact)preact.render(history.length&&tab==="spend"?hx`<${AddCard}/>`:null,$("addCard"));   /* kütüphaneler açılmadan da render() çağrılabilir */
   if(!history.length){$("out").classList.add("hide");return}
   fillPeriods();
@@ -3598,6 +3758,33 @@ function closeSharePreview(){const pv=$("sharePreview");pv.innerHTML="";pv.class
 
 $("rules").value=DEFAULT_RULES;
 render();
+/* Açılış: telefonda hatırlanan kayıt, bilgisayarda klasörün yeri. Depo boşsa ya da okunamazsa sayfa her zamanki gibi başlar */
+window.bootReady=(async()=>{
+  let got, t; const wait=new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error("zaman aşımı")),4000)});
+  try{
+    got=await Promise.race([dbGet(MOBILE?"record":"dir"),wait]);
+    if(got)await window.libsReady;
+  }catch(e){
+    if(MOBILE)$("mobileInfo").innerHTML=`<small>Bu telefondaki depo okunamadı: ${dbErr(e)}. Daha önce "Bu telefonda hatırla"yı açtıysanız sayfayı yenileyin ya da yedek dosyanızı açın.</small>`;
+  }finally{clearTimeout(t)}
+  try{
+    if(got&&MOBILE){
+      try{
+        applyData(readRecord(got.text));
+        Object.assign(mem,{on:true,rev:got.rev,savedAt:got.savedAt,backupAt:got.backupAt,dirty:got.dirty}); startMobile("Bu telefonda hatırlanan kayıt açıldı.");
+      }catch(e){
+        mem.on=false; mobileReady=false; resetData(); render();
+        $("msg").innerHTML='<span class="err">Bu telefonda hatırlanan kayıt açılamadı. Kayıt silinmedi; yedek dosyanız varsa "Kayıt dosyasını aç" ile devam edin.</span>';
+      }
+    }else if(got&&got.handle){
+      savedDir=got.handle; dirSaved=true;
+      $("resume").textContent=`Devam et: ${savedDir.name}`; $("resume").classList.remove("hide"); $("forgetHere").classList.remove("hide");
+      $("pick").textContent="Başka klasör seç"; $("pick").classList.add("ghost");
+      if(await savedDir.queryPermission({mode:"readwrite"})==="granted")await openDir(savedDir);
+    }
+  }catch(e){dirFail(e)}
+  document.body.classList.remove("booting"); renderMem();
+})();
 </script>
 </body>
 </html>
