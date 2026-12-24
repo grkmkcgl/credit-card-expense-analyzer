@@ -17,7 +17,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<title>Harcama Analizi (çevrimdışı)</title>
+<title>Harcama Analizi</title>
 <style>
 /* Renkler tek yerde: açık tema varsayılan; koyu tema ve "Oto" (cihazın ayarı) aşağıda. Yazı boyutu html'in font-size'ı. */
 :root{--bg:#f6f5f2;--ink:#1d1f1e;--muted:#5b625f;--line:#dcdad4;--acc:#1f6fd1;--accInk:#fff;--good:#13804f;--mustard:#9a6200;--red:#c2410c;--paper:#fff;--field:#f0efeb;
@@ -79,7 +79,6 @@ button.danger{color:var(--red);border-color:var(--red)}
 .vpanel small{display:block;margin-bottom:4px}
 .vpanel .seg button{min-width:52px;min-height:42px;padding:6px 10px}
 @media (max-width:640px){.vpanel{right:auto;left:0}}
-.badge{display:none;font-size:.8rem;color:var(--okInk);background:var(--okBg);border:1px solid var(--okLine);border-radius:999px;padding:3px 10px;white-space:nowrap}
 .stephead{display:flex;gap:12px;align-items:flex-start}
 .stephead p{margin:0}
 .step>button,.step>.btn{margin-left:40px}
@@ -96,7 +95,6 @@ button.danger{color:var(--red);border-color:var(--red)}
 .tbact button{margin:0;padding:7px 14px;font-size:.9rem}
 .has-data .intro,.has-data #folderPanel,.has-data #mobilePanel,.has-data #drop,.has-data #how{display:none!important}
 .has-data .toolbar{display:flex}
-.has-data .badge{display:inline-block}
 body.dragging::after{content:"Dosyaları bırakın";position:fixed;inset:12px;z-index:20;display:flex;align-items:center;justify-content:center;border:3px dashed var(--acc);border-radius:16px;background:color-mix(in srgb,var(--bg) 90%,transparent);color:var(--ink);font-size:1.4rem;font-weight:700;pointer-events:none}
 #msg:not(:empty){margin:14px 0 0}
 .flist{border:1px solid var(--line);border-radius:10px;margin:8px 0 6px;overflow:hidden}
@@ -304,7 +302,7 @@ html{color-scheme:light}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important}
 body{background:#fff;color:#111;font-size:12px}
 main{max-width:none;padding:0}
-#msg,.toolbar,#saveBar,.viewopt,#toast,.lock,.badge,#how,#tabs,#bankBox,.bform,.bchk,.intro,.seg,.presets,.txbar,.notebtn,.noteedit,#hist,#unkFold,#rulesFold,#qOut,#q,#qClear,button.x,#exclInfo button,.anom button,input,.kwsug,.catlist select,.catlist .catbtn,.bfilter,.ratesum button{display:none!important}
+#msg,.toolbar,#saveBar,.viewopt,#toast,.lock,#how,#tabs,#bankBox,.bform,.bchk,.intro,.seg,.presets,.txbar,.notebtn,.noteedit,#hist,#unkFold,#rulesFold,#qOut,#q,#qClear,button.x,#exclInfo button,.anom button,input,.kwsug,.catlist select,.catlist .catbtn,.bfilter,.ratesum button{display:none!important}
 .periodbar select{border:0;background:none;color:#111;font-weight:600;appearance:none;padding:0;width:auto}
 .periodbar label{display:none}
 .hero,.panel,.kpi,.qcard{background:#fff;border-color:#cfd4d2}
@@ -504,10 +502,18 @@ body.has-nav #toast{bottom:100px}
 .acbtns button small{font-weight:400;color:inherit;opacity:.9}
 /* Özet'te ekleme düğmeleri kartta; üst çubuktaki "+ Ekstre ekle" yalnızca Daha fazla ekranında kalır (iki ayrı düğme kafa karıştırmasın) */
 @media screen{body.has-data[data-tab=spend] #tbAdd{display:none}}
-.addcard.fresh .aclist{font-size:.92rem}
-@media (max-width:520px){.acbtns{grid-template-columns:1fr}}
+.addcard.fresh{padding:12px 16px}
+.addcard.fresh .acbtns{margin-top:10px}
+.addcard.fresh .acbtns button{align-items:center;padding:8px 4px;text-align:center}
+.addcard.fresh .acbtns b{font-size:.95rem;font-weight:600}
+#acMore,.acclosed{margin-top:8px}
+#acMore summary,.acclosed summary{cursor:pointer}
+.acclosed{margin-bottom:10px}
+.aclink{margin:0;padding:4px 2px;border:0;background:none;color:var(--muted);font-size:.85rem;font-weight:500;text-decoration:underline;text-underline-offset:2px}
+@media (max-width:520px){.addcard:not(.fresh) .acbtns{grid-template-columns:1fr}}
 .nextstep{margin:8px 0 0}
-.nextstep button{margin:4px 0 0}
+.nextstep{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.nextstep button{margin:0}
 .bankhint{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;background:var(--warnBg);border:1px solid var(--warnLine);color:var(--warnInk);border-radius:10px;padding:10px 14px;margin:10px 0}
 .bankhint span{flex:1 1 16em;min-width:0}
 .bankhint.hide{display:none}
@@ -720,8 +726,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <main>
 <header class="head">
 <h1 id="pageTitle">Harcama analizi</h1>
-<span class="hright"><span class="badge" title="Ekstreler ve kayıtlar hiçbir yere gönderilmez, tarayıcıda hiçbir şey saklanmaz; kayıtlar yalnızca harcama-verisi.json dosyanızda. Tek bağlantı: birikimlerinizde döviz/altın varsa günlük kurlar bir kur servisinden okunur (isteğe veri eklenmez).">🔒 Çevrimdışı</span>
-<details class="viewopt" id="viewOpt"><summary title="Görünüm: tema ve yazı boyutu"><span aria-hidden="true">Aa</span> Görünüm</summary>
+<span class="hright"><details class="viewopt" id="viewOpt"><summary title="Görünüm: tema ve yazı boyutu"><span aria-hidden="true">Aa</span> Görünüm</summary>
 <div class="vpanel">
 <div><small>Tema</small><div class="seg" role="group" aria-label="Tema"><button data-theme-set="light">Açık</button><button data-theme-set="dark">Koyu</button><button data-theme-set="auto" title="Cihazın açık/koyu ayarını izler">Oto</button><button data-theme-set="naruto" title="Turuncu-lacivert anime renkleri">Naruto</button></div></div>
 <div><small>Yazı boyutu</small><div class="seg" role="group" aria-label="Yazı boyutu"><button data-size-set="s" aria-label="Küçük yazı" style="font-size:15px">A</button><button data-size-set="m" aria-label="Normal yazı" style="font-size:18px">A</button><button data-size-set="l" aria-label="Büyük yazı" style="font-size:22px">A</button></div></div>
@@ -734,7 +739,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 
 <div class="lock" role="note">
 <span aria-hidden="true">🔒</span>
-<span><b>İnternet bağlantısı gerekmez, tarayıcıda hiçbir şey saklanmaz.</b> Tüm kayıtlar sadece sizin <code>harcama-verisi.json</code> dosyanızda tutulur. (Tek istisna: birikimlerinizde döviz/altın varsa, internet açıkken günlük kurlar bir kur servisinden okunur; bu isteğe hiçbir veriniz eklenmez.) Bilgisayarda Chrome veya Edge ile açın; telefonda da çalışır.</span>
+<span><b>Ekstreleriniz cihazınızdan çıkmaz, tarayıcıda hiçbir şey saklanmaz.</b> Tüm kayıtlar sadece sizin <code>harcama-verisi.json</code> dosyanızda tutulur. (Tek istisna: birikimlerinizde döviz/altın varsa, internet açıkken günlük kurlar bir kur servisinden okunur; bu isteğe hiçbir veriniz eklenmez.) Bilgisayarda Chrome veya Edge ile açın; telefonda da çalışır.</span>
 </div>
 </div>
 
@@ -937,6 +942,7 @@ const toDate=s=>{if(!s)return null;const [y,m,d]=s.split("-");return new Date(+y
 const DATA_FILE="harcama-verisi.json", PREV_FILE="harcama-verisi.onceki.json";
 let dir=null; const openCats=new Set();
 let statements={};
+let closedCards={};   /* "Artık kullanmıyorum": {kart: o andaki son kesim}; sonrasında yeni ekstre gelirse kart yeniden takip edilir */
 let excluded=new Set(), viewMode="bar";
 /* İsteğe bağlı dosya alanları (eski dosyalarda yok): işlem notları, gizlenen uyarılar */
 let notes={}, dismissed=new Set(), removedDefaults=new Set();
@@ -953,7 +959,7 @@ function applyPrefs(){
   document.querySelectorAll("[data-size-set]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sizeSet===prefs.size));
 }
 function setPref(k,v){if(prefs[k]===v)return;prefs[k]=v;applyPrefs();if(history.length)save()}
-function snapshot(){return JSON.stringify({version:1,updated:new Date().toISOString(),prefs,history,statements,overrides,excluded:[...excluded],viewMode,rules:$("rules").value,lastMap,notes,dismissed:[...dismissed],removedDefaults:[...removedDefaults],budget},null,1)}
+function snapshot(){return JSON.stringify({version:1,updated:new Date().toISOString(),prefs,history,statements,overrides,excluded:[...excluded],viewMode,rules:$("rules").value,lastMap,notes,dismissed:[...dismissed],removedDefaults:[...removedDefaults],budget,...(Object.keys(closedCards).length?{closedCards}:{})},null,1)}
 async function writeFile(name,text){const fh=await dir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(text);await w.close()}
 const MOBILE=!window.showDirectoryPicker;
 let mobileReady=false;
@@ -975,6 +981,7 @@ async function save(){
 function applyData(d){
   history=d.history||[];statements=d.statements||{};excluded=new Set(d.excluded||[]);viewMode=d.viewMode||"bar";overrides=d.overrides||{};lastMap=d.lastMap||null;
   notes=d.notes||{};dismissed=new Set(d.dismissed||[]);removedDefaults=new Set(d.removedDefaults||[]);budget=normBudget(d.budget);
+  closedCards=Object.fromEntries(Object.entries(d.closedCards&&typeof d.closedCards==="object"?d.closedCards:{}).filter(([,v])=>typeof v==="string"));
   if(d.prefs){prefs={...prefs,...d.prefs};applyPrefs()}
   /* Kayıtlı kurallara, yeni sürümde eklenen kategori ve anahtar kelimeleri ekle */
   $("rules").value=mergeRules(d.rules||DEFAULT_RULES,defaultsText()).text;
@@ -1037,11 +1044,13 @@ function updateHistInfo(){
   const ds=history.map(t=>t.date).filter(Boolean).sort();
   $("histInfo").textContent=`${history.length} işlem kayıtlı`+(ds.length?`, ${toDate(ds[0]).toLocaleDateString("tr-TR")} – ${toDate(ds.at(-1)).toLocaleDateString("tr-TR")}`:"")+". Yeni dökümleri yükledikçe sadece yeni işlemler eklenir.";
 }
+/* Başka klasör ya da boş kayıt: önceki dosyadan hiçbir şey (ekstre listesi dahil) yenisine taşınmasın */
+function resetData(){history=[];statements={};closedCards={};overrides={};lastMap=null;notes={};dismissed=new Set();removedDefaults=new Set();budget=normBudget();$("rules").value=DEFAULT_RULES}
 $("pick").addEventListener("click",async()=>{
   if(!window.showDirectoryPicker){$("msg").innerHTML='<span class="err">Bu tarayıcı klasöre kaydetmeyi desteklemiyor. Dosyayı bilgisayarda Chrome veya Edge ile açın.</span>';return}
   try{
     dir=await window.showDirectoryPicker({id:"harcamalar",mode:"readwrite",startIn:"desktop"});
-    history=[];overrides={};lastMap=null;notes={};dismissed=new Set();removedDefaults=new Set();budget=normBudget();$("rules").value=DEFAULT_RULES;
+    resetData();
     let found=false;
     try{applyData(JSON.parse(await (await (await dir.getFileHandle(DATA_FILE)).getFile()).text()));found=true}catch(e){}
     rateFetch={state:""};
@@ -1053,9 +1062,9 @@ $("pick").addEventListener("click",async()=>{
 });
 $("clr").addEventListener("click",async()=>{
   if(!confirm(`Kayıtlı tüm işlemler silinsin mi? Kategori seçimleriniz, kurallarınız, bütçe ve birikimleriniz korunur.`+(MOBILE?"":` Önceki hali "${PREV_FILE}" olarak kalır.`)))return;
-  history=[];await save();render();$("msg").textContent="İşlemler silindi. Özetleri yeniden yükleyebilirsiniz; kategori seçimleriniz korundu.";
+  history=[];statements={};await save();render();$("msg").textContent="İşlemler silindi. Özetleri yeniden yükleyebilirsiniz; kategori seçimleriniz korundu.";
 });
-function freshMobile(info){dataName="";history=[];overrides={};lastMap=null;notes={};dismissed=new Set();removedDefaults=new Set();budget=normBudget();$("rules").value=DEFAULT_RULES;startMobile(info)}
+function freshMobile(info){dataName="";resetData();startMobile(info)}
 function startMobile(info){
   mobileReady=true; rateFetch={state:""};   /* yeni kayıt dosyası: kurlar yeniden denenir */
   $("mobileInfo").innerHTML=`<small>${info}</small>`;
@@ -1576,16 +1585,36 @@ $("file").addEventListener("change",e=>{const files=[...e.target.files]; e.targe
 /* Yüklenen bir dosyanın sonuç satırı (tek ve çoklu yüklemede aynı): kesim tarihi, yeni/kayıtlı sayısı, ekstre kontrolü */
 function fileRow(r){
   if(!r.ok)return `<div class="frow fbad"><span class="fst" aria-hidden="true">!</span><div><b>${esc(r.name)}</b></div><div class="err" style="white-space:normal;text-align:right">${esc(r.err)}</div></div>`;
+  if(r.skipped)return `<div class="frow fwarn"><span class="fst" aria-hidden="true">!</span><div><b>${esc(r.name)}</b><br><small class="err">Eklenmedi: vadesiz hesap özeti gibi görünüyor.</small> <small>Kart dökümüyse tek başına yükleyin.</small></div></div>`;
   const d=r.stmt?reconDiff(r.stmt):null;
   const check=d==null?"<small>dönem borcu yok</small>":Math.abs(d)<1?'<span class="ok">✓ Tutuyor</span>':`<span class="err">Fark ${fmt2(d)}</span>`;
   const st=d!=null&&Math.abs(d)>=1||r.warn||r.bank?"fwarn":r.added?"fok":"fsame";
   return `<div class="frow ${st}"><span class="fst" aria-hidden="true">${st==="fwarn"?"!":"✓"}</span><div><b>${esc(r.name)}</b><br><small>${r.stmt?`Kesim ${toDate(r.stmt).toLocaleDateString("tr-TR")}`:"Kesim tarihi yok"}${r.warn?' <span class="err">(tahmini, kontrol edin)</span>':""} · ${r.added} yeni${r.dup?`, ${r.dup} zaten kayıtlı`:""}</small>${r.bank?'<br><small class="err">Vadesiz hesap özeti gibi görünüyor; sabit gelir/gider için Birikim → "Hesap özeti ekle"yi kullanın.</small>':""}</div><div class="fchk">${check}</div></div>`;
 }
-/* Ekledikten sonra: sırada hangi dönemler var, telefonda kaydetmeyi hatırlat */
-function afterAdd(){
-  return `<p class="nextstep" id="nextStep">${esc(nextHint())}${MOBILE?' <b>Bitirince kaydedin:</b> <button class="ghost" data-dl>Kaydet (dosyayı indir)</button>':""}</p>`;
+/* Yüklemeyi geri al: yükleme öncesi işlemler ve ekstre listesi bellekte durur; sonraki bir değişiklikte düğme kalkar
+   (geri alma o değişikliği de silmesin). */
+let importPrev=null;
+const importState=()=>JSON.stringify({history,statements,lastMap});
+function dropImportUndo(){importPrev=null;const b=$("undoImport");if(b)b.remove()}
+function undoImport(){
+  if(!importPrev)return;
+  ({history,statements,lastMap}=JSON.parse(importPrev)); importPrev=null;
+  save(); render(); $("msg").innerHTML='<span class="ok">Yükleme geri alındı; kayıtlar önceki halinde.</span>';
 }
-function bindAfterAdd(){const b=$("msg").querySelector("[data-dl]");if(b)b.addEventListener("click",downloadData)}
+/* Ekledikten sonra: sırada hangi dönemler var, geri alma; sonuç ekranda görünür (yapışkan Kaydet çubuğu üstünü kapatmaz) */
+function afterAdd(){
+  const h=nextHint();
+  return `<p class="nextstep">${h?`<span id="nextStep">${esc(h)}</span>`:""}${importPrev?'<button class="ghost" id="undoImport">Bu yüklemeyi geri al</button>':""}</p>`;
+}
+function showResult(){
+  const m=$("msg"), u=$("undoImport"), b=$("msgBank");
+  if(u)u.addEventListener("click",undoImport);
+  if(b)b.addEventListener("click",()=>openAsBank(bankFiles));
+  m.style.scrollMarginTop=(MOBILE?$("saveBar").offsetHeight:0)+12+"px"; m.scrollIntoView({behavior:"smooth",block:"start"});
+}
+/* Kart akışına yüklenen hesap özetleri: aynı dosyalar Birikim'deki "Hesap özetinden bul"a verilir, harcama olarak eklenmez */
+let bankFiles=[];
+function openAsBank(files){$("setup").classList.add("hide");$("bankHint").classList.add("hide");$("msg").textContent="";setTab("budget");readBankFiles(files)}
 async function handleFiles(files){
   if(!files.length)return;
   if(MOBILE&&!mobileReady)freshMobile("Yeni kayıt başlatıldı. Daha önce kaydettiğiniz bir kayıt dosyası varsa önce onu açın; yoksa işiniz bitince Kaydet'e basın.");
@@ -1605,22 +1634,25 @@ async function handleFiles(files){
   }
   /* Çoklu dosya: her birini otomatik ayarlarla oku ve kaydet */
   $("setup").classList.add("hide");
-  const results=[];
+  const results=[], before=importState(); bankFiles=[];
   for(let i=0;i<files.length;i++){
     const f=files[i];
     $("msg").textContent=`${i+1}/${files.length} okunuyor: ${f.name}…`;
     try{
       const st=await loadFile(f);
+      if(st.bankLike){bankFiles.push(f);results.push({name:f.name,ok:true,skipped:true});continue}
       const r=importRows();
-      results.push({name:f.name,ok:true,stmt:$("stmtWrap").classList.contains("hide")?"":$("stmtDate").value,warn:/kontrol|bulunamad/i.test(st.src),bank:st.bankLike,...r});
+      results.push({name:f.name,ok:true,stmt:$("stmtWrap").classList.contains("hide")?"":$("stmtDate").value,warn:/kontrol|bulunamad/i.test(st.src),...r});
     }catch(err){results.push({name:f.name,ok:false,err:fileErr(err)})}
   }
-  save(); render();
+  const done=results.filter(r=>r.ok&&!r.skipped).length;
+  importPrev=done?before:null; if(done)save(); render();
   const tot=k=>results.filter(r=>r.ok).reduce((s,r)=>s+(r[k]||0),0);
-  $("msg").innerHTML=`<span class="ok">${results.filter(r=>r.ok).length}/${files.length} dosya işlendi, ${tot("added")} yeni kayıt eklendi.</span>
+  $("msg").innerHTML=`<span class="${done?"ok":"err"}">${done}/${files.length} dosya işlendi, ${tot("added")} yeni kayıt eklendi.</span>
     <div class="flist">${results.map(fileRow).join("")}</div>
+    ${bankFiles.length?`<p class="nextstep"><button class="ghost" id="msgBank">Hesap özeti olarak oku${bankFiles.length>1?` (${bankFiles.length} dosya)`:""}</button></p>`:""}
     <small>Kesim tarihi tahmini olan ya da fark çıkan bir ekstreyi tek başına yükleyip önizlemede kontrol edebilirsiniz; kayıtlı işlemler tekrar eklenmez.</small>${afterAdd()}`;
-  bindAfterAdd(); $("msg").scrollIntoView({behavior:"smooth"});
+  showResult();
 }
 $("hdr").addEventListener("change",fillCols);
 
@@ -2316,7 +2348,7 @@ function UnkRow({d,catNames}){
 /* Geri al: değişiklikten önce dosyanın anlık görüntüsü alınır; 6 sn'lik bildirimden ya da Ctrl/Cmd+Z ile geri dönülür (yalnızca son değişiklik, bellekte) */
 let undoState=null, undoTimer=0;
 function undoable(label,fn){
-  const prev=snapshot(); fn(); save(); render();
+  dropImportUndo(); const prev=snapshot(); fn(); save(); render();
   undoState={label,prev}; clearTimeout(undoTimer); undoTimer=setTimeout(()=>{undoState=null;renderToast()},6000); renderToast();
 }
 function undo(){
@@ -2497,7 +2529,7 @@ const rateHost=u=>{try{return new URL(u).host}catch(e){return u}};
 let rateFetch={state:""};   /* "" | "queued" | "busy" | "ok" | "fail" (yalnızca bellekte); tries = çalışmayan adresler ve nedenleri */
 const needRates=()=>budget.assets.some(a=>a.type!=="TRY");
 let RATE_TIMEOUT=8000;   /* ms, adres başına (iki adres → en çok 16 sn) */
-/* Tek adresi dener: {d} ya da {why, detail, offline}. Hata nedeni görünür olsun: çevrimdışı, zaman aşımı, ağ kilidinin bir
+/* Tek adresi dener: {d} ya da {why, detail, offline}. Hata nedeni görünür olsun: internet yok, zaman aşımı, ağ kilidinin bir
    yönlendirmeyi durdurması, bağlantı kurulamaması, sunucu hatası, beklenmeyen yanıt. */
 async function rateTry(url){
   let blocked="";
@@ -2513,7 +2545,7 @@ async function rateTry(url){
       if(e&&e.name==="AbortError")return late;
       /* tarayıcı gizlilik gereği yönlendirilen adresi değil, asıl adresi bildirir; hedef bilinemez */
       if(blocked)return {why:"ağ kilidi engelledi: sunucu isteği başka bir adrese yönlendirdi"};
-      if(navigator.onLine===false)return {why:"cihaz çevrimdışı",offline:true};
+      if(navigator.onLine===false)return {why:"internet bağlantısı yok",offline:true};
       return {why:"bağlantı kurulamadı (adres bulunamadı ya da ağınız/ülke erişimi engelliyor olabilir)",detail:String(e&&e.message||e)};
     }
     const via=r.redirected?` (yönlendirilen adres: ${r.url})`:"";
@@ -3264,55 +3296,80 @@ function renderRulesEd(){preact.render(hx`<${RulesEditor}/>`,$("rulesEd"))}
    Uzun aradan sonra dönen kullanıcıya: her kartın son ekstresi ve o günden bu yana gelmiş olması gereken (eklenmemiş) dönemler,
    ilk ile son ekstre arasındaki boşluklar, hesap özetinin en son okunduğu tarih; ve iki ayrı ekleme düğmesi. */
 const plus2=d=>{const t=toDate(d);t.setDate(t.getDate()+2);return iso(t)};
+/* olağan kesim günü: kesim günlerinin ortancası */
+const usualDay=ss=>{const d=ss.map(s=>+s.slice(8,10)).sort((a,b)=>a-b);return d[Math.floor((d.length-1)/2)]};
+/* Kart → kesim tarihleri. statements kesim tarihiyle tutulduğu için aynı gün kesilen iki karttan yalnızca sonuncusunu bilir;
+   bu yüzden işlemlerin kart etiketi de sayılır. */
+function cardCutoffs(){
+  const by={}, known=new Set(), add=(c,s)=>{(by[c]=by[c]||new Set()).add(s);if(c)known.add(s)}, all=new Set();
+  for(const [s,S] of Object.entries(statements)){all.add(s);if(S&&S.card)add(S.card,s)}
+  history.forEach(t=>{if(t.stmt&&!t.est){all.add(t.stmt);if(t.card)add(t.card,t.stmt)}});
+  const ok=s=>/^\d{4}-\d{2}-\d{2}$/.test(s), out=Object.fromEntries(Object.entries(by).map(([c,x])=>[c,[...x].filter(ok)]).filter(([,x])=>x.length));
+  /* Numarası okunmamış (eski sürümle eklenmiş) ekstreler: kesim günü en çok 3 gün farkla tek bir karta uyuyorsa o karttandır */
+  const no=[...all].filter(s=>ok(s)&&!known.has(s));
+  if(no.length){
+    const d=usualDay(no), near=Object.keys(out).filter(c=>{const g=Math.abs(usualDay(out[c])-d);return Math.min(g,31-g)<=3});
+    const c=near.length===1?near[0]:""; out[c]=[...(out[c]||[]),...no];
+  }
+  return out;
+}
 function cardStatus(){
-  const today=iso(new Date()), by={};
-  for(const [s,S] of Object.entries(statements)){if(/^\d{4}-\d{2}-\d{2}$/.test(s))(by[S&&S.card||""]=by[S&&S.card||""]||[]).push(s)}
-  return Object.entries(by).map(([card,ss])=>{
-    ss.sort(); const last=ss.at(-1), have=new Set(ss.map(stmtMonth));
-    /* olağan kesim günü: kesim günlerinin ortancası; 1–5 arası kesim bir sonraki ayın başında olur (stmtMonth) */
-    const days=ss.map(s=>+s.slice(8,10)).sort((a,b)=>a-b), d=days[Math.floor((days.length-1)/2)], missing=[];
+  const today=iso(new Date());
+  return Object.entries(cardCutoffs()).map(([card,ss])=>{
+    ss.sort(); const last=ss.at(-1), have=new Set(ss.map(stmtMonth)), d=usualDay(ss), missing=[];
     for(let k=1;k<=24;k++){
+      /* 1–5 arası kesim bir sonraki ayın başında olur (stmtMonth) */
       const P=shiftMonth(stmtMonth(last)+"-01",k), t=toDate(d<=5?shiftMonth(P,1):P), y=t.getFullYear(), m=t.getMonth()+1;
       const e=`${y}-${String(m).padStart(2,"0")}-${String(Math.min(d,new Date(y,m,0).getDate())).padStart(2,"0")}`;
       if(plus2(e)>today)break;
-      if(!have.has(P.slice(0,7)))missing.push(P.slice(0,7));
+      missing.push(P.slice(0,7));
     }
     const gaps=monthSpan(stmtMonth(ss[0]),stmtMonth(last)).filter(p=>!have.has(p));
     return {card,last,missing,gaps};
   }).sort((a,b)=>(a.card===""?1:0)-(b.card===""?1:0)||a.card.localeCompare(b.card));
 }
+const isClosed=c=>c.card in closedCards&&c.last<=closedCards[c.card];
 const cardName=(c,all)=>c.card?`Kart •${c.card}`:all.length>1?"Numarası okunamayan kart":"Kredi kartı";
 const plist=ps=>{const y=iso(new Date()).slice(0,4);return ps.map(p=>pMonth(p)+(p.slice(0,4)!==y?" "+p.slice(0,4):"")).join(", ")};
 /* Hesap özetinin en son okunduğu gün: "Ekle"de yazılan tarih ya da hesap özetinden eklenen kalemlerin en yeni ödemesi */
 const bankSeen=()=>[budget.bankLast||"",...budget.items.flatMap(i=>(i.seen||[]).map(x=>x.d))].filter(Boolean).sort().at(-1)||"";
 function nextHint(){
-  const cs=cardStatus(), m=cs.filter(c=>c.missing.length||c.gaps.length);
-  return m.length?"Sırada: "+m.map(c=>`${cardName(c,cs)} → ${plist([...c.gaps,...c.missing].sort())} dönemi`).join(" · ")+".":"✓ Tüm kart ekstreleri güncel.";
+  const all=cardStatus(), cs=all.filter(c=>!isClosed(c)), m=cs.filter(c=>c.missing.length||c.gaps.length);
+  if(!cs.length)return "";   /* izlenen ekstre yok (yalnızca Excel/CSV): güncel de denmez */
+  return m.length?"Sırada: "+m.map(c=>`${cardName(c,all)} → ${plist([...c.gaps,...c.missing].sort())} dönemi`).join(" · ")+".":"✓ Kart ekstreleri güncel.";
 }
 const dTR=d=>toDate(d).toLocaleDateString("tr-TR");
 function AddCard(){
-  const cs=cardStatus(), bl=bankSeen(), today=iso(new Date());
+  const all=cardStatus(), cs=all.filter(c=>!isClosed(c)), closed=all.filter(isClosed), bl=bankSeen(), today=iso(new Date());
   const noSt=history.filter(t=>!t.stmt&&!t.est).map(t=>t.date).filter(Boolean).sort().at(-1);
-  const miss=cs.reduce((n,c)=>n+c.missing.length+c.gaps.length,0);
+  const miss=cs.reduce((n,c)=>n+c.missing.length+c.gaps.length,0), fresh=cs.length>0&&!miss;
   const bankOld=bl&&(toDate(today)-toDate(bl))/864e5>35;
   const addCardFile=()=>{if(tab!=="spend")setTab("spend");$("file").click()};
   const addBank=()=>{setTab("budget");const i=$("bankFile");if(i)i.click()};
-  return hx`<section class=${"addcard"+(miss?"":" fresh")} id="addBox" aria-label="Yeni ekstre ekle">
-    <div class="achead"><b>${miss?"Yeni ekstre ekle":"✓ Tüm ekstreler güncel"}</b>${miss?hx`<span class="pill bad" id="acMissN">${miss} dönem eklenmedi</span>`:null}</div>
-    <ul class="aclist">
-      ${cs.map(c=>hx`<li key=${c.card} data-card=${c.card}><span class="acname">${cardName(c,cs)}</span>
+  const close=c=>undoable(`${cardName(c,all)} artık takip edilmiyor`,()=>{closedCards[c.card]=c.last});
+  const reopen=c=>undoable(`${cardName(c,all)} yeniden takip ediliyor`,()=>{delete closedCards[c.card]});
+  const list=hx`<ul class="aclist">
+      ${cs.map(c=>hx`<li key=${c.card} data-card=${c.card}><span class="acname">${cardName(c,all)}</span>
         <small>son ekstre ${dTR(c.last)}</small>
-        ${c.missing.length?hx`<small class="err" data-miss>${plist(c.missing)} dönemi eklenmedi</small>`:hx`<small class="ok">✓ güncel</small>`}
-        ${c.gaps.length?hx`<small class="err" data-gap>arada eksik: ${plist(c.gaps)}</small>`:null}</li>`)}
+        ${c.missing.length?hx`<small class="err" data-miss>${plist(c.missing)} dönemi eklenmedi</small>`:c.gaps.length?null:hx`<small class="ok">✓ güncel</small>`}
+        ${c.gaps.length?hx`<small class="err" data-gap>arada eksik: ${plist(c.gaps)}</small>`:null}
+        ${c.missing.length||c.gaps.length?hx`<button class="aclink" data-close title="Bu kart için eksik dönem uyarısı çıkmaz; işlemleri silinmez" onClick=${()=>close(c)}>Artık kullanmıyorum</button>`:null}</li>`)}
       ${noSt?hx`<li key="xls"><span class="acname">Excel/CSV dökümleri</span><small>son işlem ${dTR(noSt)}</small></li>`:null}
       <li key="bank" data-bank><span class="acname">Hesap özeti</span>
         <small>${bl?`en son ${dTR(bl)} tarihine kadar okundu`:"henüz eklenmedi (isteğe bağlı: maaş, kira gibi sabitleri bulur)"}</small>
         ${bankOld?hx`<small class="err">sonrası eklenmedi</small>`:null}</li>
     </ul>
+    ${closed.length?hx`<details class="acclosed" id="acClosed"><summary><small>Kullanılmayan kartlar (${closed.length})</small></summary>
+      ${closed.map(c=>hx`<div key=${c.card}><small>${cardName(c,all)} · son ekstre ${dTR(c.last)}</small> <button class="aclink" data-reopen=${c.card} onClick=${()=>reopen(c)}>Yeniden takip et</button></div>`)}</details>`:null}`;
+  /* Eksik yokken kart küçülür: başlık, iki kısa düğme, liste kapalı "Ayrıntı"da */
+  return hx`<section class=${"addcard"+(fresh?" fresh":"")} id="addBox" aria-label="Yeni ekstre ekle">
+    <div class="achead"><b>${fresh?"✓ Kart ekstreleri güncel":"Yeni ekstre ekle"}</b>${miss?hx`<span class="pill bad" id="acMissN">${miss} dönem eklenmedi</span>`:null}</div>
+    ${fresh?null:list}
     <div class="acbtns">
-      <button id="acCard" onClick=${addCardFile}><b>Kart ekstresi ekle</b><small>Kredi kartının PDF ekstresi</small></button>
-      <button class="ghost" id="acBank" onClick=${addBank}><b>Hesap özeti ekle</b><small>Vadesiz hesap dökümü: maaş, kira, aidat bulunur</small></button>
+      <button class=${fresh?"ghost":""} id="acCard" onClick=${addCardFile}><b>${fresh?"+ Kart ekstresi":"Kart ekstresi ekle"}</b>${fresh?null:hx`<small>Kredi kartı ekstresi (PDF, Excel)</small>`}</button>
+      <button class="ghost" id="acBank" onClick=${addBank}><b>${fresh?"+ Hesap özeti":"Hesap özeti ekle"}</b>${fresh?null:hx`<small>Vadesiz hesap dökümü: maaş, kira, aidat bulunur</small>`}</button>
     </div>
+    ${fresh?hx`<details id="acMore"><summary><small>Ayrıntı</small></summary>${list}</details>`:null}
   </section>`;
 }
 function render(){
@@ -3462,14 +3519,14 @@ function render(){
 }
 
 $("runTop").addEventListener("click",()=>$("run").click());
-/* Kart akışına yüklenen hesap özeti: aynı dosya Birikim'deki "Hesap özetinden bul"a verilir, kart harcaması olarak eklenmez */
-$("asBank").addEventListener("click",()=>{const f=lastLoaded;$("setup").classList.add("hide");$("bankHint").classList.add("hide");$("msg").textContent="";if(MOBILE&&!mobileReady)mobileReady=true;setTab("budget");if(f)readBankFiles([f])});
+$("asBank").addEventListener("click",()=>{if(lastLoaded)openAsBank([lastLoaded])});
 $("run").addEventListener("click",()=>{
   const stmt=$("stmtWrap").classList.contains("hide")?"":$("stmtDate").value, warn=$("stmtSrc").className==="err", bank=!$("bankHint").classList.contains("hide");
+  importPrev=importState();
   const {added,dup,skipped,ex,pays,refunds}=importRows(); save(); $("setup").classList.add("hide"); $("bankHint").classList.add("hide");
   const row=fileRow({name:currentFileName||"Dosya",ok:true,stmt:statements[stmt]?stmt:"",warn,bank,added,dup});
   $("msg").innerHTML=`<div class="flist">${row}</div><span class="ok">${added} yeni harcama eklendi.</span> `+(added&&ex.past?`Özette olmayan önceki aylara ${ex.past} taksit hesaplandı. `:"")+(added&&ex.future?`Henüz özeti gelmemiş aylara ${ex.future} taksit planlandı. `:"")+(dup?`${dup} tanesi zaten kayıtlıydı. `:"")+(refunds?`${refunds} iade/indirim harcamalardan düşüldü. `:"")+(pays?`${pays} ödemeniz kaydedildi (harcama sayılmaz, ekstre kontrolünde kullanılır). `:"")+(skipped?`${skipped} satır (gelen para) harcama sayılmadı.`:"")+afterAdd();
-  bindAfterAdd(); tab="spend"; render(); $("out").scrollIntoView({behavior:"smooth"});
+  tab="spend"; render(); showResult();
 });
 $("period").addEventListener("change",render);
 $("pPrev").addEventListener("click",()=>stepPeriod(-1));

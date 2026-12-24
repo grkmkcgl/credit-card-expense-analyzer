@@ -419,6 +419,13 @@ def missing_periods():
                  header=f"Kart No: 4543 12** **** 4321   Hesap Kesim Tarihi {cut}   Dönem Borcu 250,00 TL")
 
 
+# 8f) Aynı gün (26 Eylül) kesilen iki ayrı kart
+def same_day_cards():
+    for name, no, desc in [("ayni_a.pdf", "1111", "ORNEK MARKET ANKARA TR"), ("ayni_b.pdf", "2222", "ORNEK KAFE ANKARA TR")]:
+        rows_pdf(name, [("10 Eylül 2026", desc, "250,00")],
+                 header=f"Kart No: 4543 12** **** {no}   Hesap Kesim Tarihi 26 Eylül 2026   Dönem Borcu 250,00 TL")
+
+
 def build_all():
     info = {"big": big()}
     installments_and_vertical()
@@ -434,6 +441,7 @@ def build_all():
     encrypted_and_broken()
     bank_statements()
     missing_periods()
+    same_day_cards()
     return info
 
 

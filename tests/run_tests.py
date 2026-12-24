@@ -2269,7 +2269,7 @@ def ekstre_ekle_karti_eksik_donemler(b, info):
     t = a.text("#msg .flist"); assert "e_eylul.pdf" in t and "Kesim 26.09.2026 · 1 yeni" in t and "✓ Tutuyor" in t, t
     assert "Sırada: Kart •4321 → Haziran, Ağustos dönemi" in a.text("#nextStep"), a.text("#nextStep")
     eq(a.pg.locator(row + " [data-miss]").count(), 0, "son dönemden sonra eksik yok")
-    assert "✓ güncel" in a.text(row)
+    assert "güncel" not in a.text(row), "arada eksik varken güncel denmez"
     eq(a.text(row + " [data-gap]"), "arada eksik: Haziran, Ağustos")
     a.close()
 
@@ -2285,9 +2285,12 @@ def ekstre_ekle_karti_iki_kart_ve_guncel(b, info):
     a.close()
     a = App(b)
     a.import_("e_eylul.pdf")
-    assert "✓ Tüm ekstreler güncel" in a.text("#addBox .achead"), a.text("#addBox")
-    assert a.ev("$('addBox').classList.contains('fresh')")
-    assert "✓ Tüm kart ekstreleri güncel" in a.text("#nextStep")
+    assert "✓ Kart ekstreleri güncel" in a.text("#addBox .achead"), a.text("#addBox")
+    # güncelken kart küçülür: liste kapalı "Ayrıntı"da, düğmeler görünür
+    assert not a.pg.is_visible("#addCard li[data-card='4321']") and a.pg.is_visible("#acCard") and a.pg.is_visible("#acBank")
+    a.pg.click("#acMore > summary"); a.pg.wait_for_timeout(100)
+    assert "son ekstre 26.09.2026" in a.text("#addCard li[data-card='4321']")
+    assert "✓ Kart ekstreleri güncel" in a.text("#nextStep")
     a.close()
 
 
@@ -2295,6 +2298,7 @@ def ekstre_ekle_karti_iki_kart_ve_guncel(b, info):
 def ekstre_ekle_karti_hesap_ozeti(b, info):
     a = _butce_app(b, budget=False)
     hist = a.ev("JSON.stringify(history)")
+    a.pg.click("#acMore > summary"); a.pg.wait_for_timeout(100)
     assert "henüz eklenmedi" in a.text("#addCard li[data-bank]")
     # "Hesap özeti ekle": Birikim'e geçer ve hesap özeti seçicisini açar
     _choose(a, "#acBank", "hesap_isaretli.pdf")
@@ -2308,6 +2312,7 @@ def ekstre_ekle_karti_hesap_ozeti(b, info):
     assert "KREDI KARTI ODEMESI" not in json.dumps(snap) and "ATM PARA" not in json.dumps(snap), "hareketler yazılmaz"
     eq(a.ev("JSON.stringify(history)"), hist, "kart geçmişi değişmez")
     a.screen("spend")
+    a.ev("$('acMore').open=true")
     assert "en son 22.09.2026 tarihine kadar okundu" in a.text("#addCard li[data-bank]")
     # dosyadan yeniden açılınca korunur; geri al ile silinir
     a.ev("s=>{applyData(JSON.parse(s));render()}", json.dumps(snap))
@@ -2349,11 +2354,136 @@ def hesap_ozeti_kart_akisinda_uyari(b, info):
     eq(a.ev("history.length"), 0, "kart geçmişi boş kalır")
     assert not a.pg.is_visible("#setup") and not a.pg.is_visible("#bankHint")
     a.close()
-    # çoklu yüklemede satır uyarılı olur
+    # çoklu yüklemede hesap özeti harcama olarak eklenmez; tek düğmeyle önerilere gider
     a = App(b)
     a.upload_many(["kart_a.pdf", "hesap_isaretli.pdf"])
-    t = a.text("#msg .frow.fwarn"); assert "hesap_isaretli.pdf" in t and "Vadesiz hesap özeti gibi görünüyor" in t, t
+    t = a.text("#msg .frow.fwarn"); assert "hesap_isaretli.pdf" in t and "Eklenmedi: vadesiz hesap özeti gibi görünüyor" in t, t
+    assert "1/2 dosya işlendi, 2 yeni kayıt" in a.text("#msg"), a.text("#msg")
+    hist = a.ev("JSON.stringify(history)")
+    eq(a.ev("history.filter(t=>!t.est).map(t=>t.desc).sort()"), ["MİGROS ANKARA TR", "SHELL ORNEK ANKARA TR"], "yalnızca kart harcamaları")
+    a.pg.click("#msgBank")
+    a.pg.wait_for_function("bView.bank&&!bView.bank.busy", timeout=20000); a.pg.wait_for_timeout(100)
+    assert a.ev("tab") == "budget" and a.ev("bView.bank.sugs.length") > 0
+    eq(a.ev("JSON.stringify(history)"), hist, "hareketler harcamalara girmez")
     a.close()
+
+
+ST = "cardStatus().map(c=>[c.card,c.last,c.missing,c.gaps])"
+
+
+@test
+def ekstre_ekle_karti_kart_eslestirme(b, info):
+    # aynı gün kesilen iki kart: ikincisi birincisini ezmez
+    a = App(b)
+    a.upload_many(["ayni_a.pdf", "ayni_b.pdf"])
+    eq(a.ev(ST), [["1111", "2026-09-26", [], []], ["2222", "2026-09-26", [], []]], "aynı gün kesilen iki kart")
+    a.close()
+    # numarasız eski ekstre (26'sı), aynı gün kesilen numaralı karta aittir; ayrı kart sayılıp hep eksik görünmez
+    a = App(b)
+    a.upload_many(["k_temmuz.pdf", "k_agustos.pdf", "e_eylul.pdf"])
+    eq(a.ev(ST), [["4321", "2026-09-26", [], []]], "numarasız ekstreler birleşir")
+    a.close()
+    # kesim günü uymuyorsa (26 / 20) ayrı satır kalır
+    a = App(b)
+    a.upload_many(["k_temmuz.pdf", "kart_b.pdf"])
+    eq(a.ev(ST), [["5678", "2026-08-20", ["2026-09"], []], ["", "2026-07-26", ["2026-08", "2026-09"], []]], "uymayan numarasız ekstre ayrı")
+    a.close()
+
+
+@test
+def ekstre_ekle_karti_ekstresiz_guncel_demez(b, info):
+    a = App(b)
+    a.ev("()=>{applyData({history:[{id:'x1',date:'2026-05-10',desc:'ORNEK MARKET',amt:100}]});render()}")
+    t = a.text("#addCard")
+    assert "güncel" not in t and "Yeni ekstre ekle" in t, t
+    assert "son işlem 10.05.2026" in t, t
+    eq(a.ev("nextHint()"), "", "ekstre yokken sıradaki dönem de güncel de denmez")
+    a.close()
+
+
+@test
+def ekstre_ekle_karti_artik_kullanmiyorum(b, info):
+    a = App(b)
+    a.upload_many(["kart_a.pdf", "kart_b.pdf"])
+    eq(a.text("#acMissN"), "2 dönem eklenmedi")
+    a.pg.click("#addCard li[data-card='5678'] [data-close]"); a.pg.wait_for_timeout(150)
+    eq(a.text("#acMissN"), "1 dönem eklenmedi")
+    assert "5678" not in a.ev("nextHint()"), a.ev("nextHint()")
+    eq(a.ev("history.filter(t=>t.card==='5678').length"), 2, "işlemler silinmez")
+    snap = a.ev("snapshot()")
+    a.pg.click("#undoBtn"); a.pg.wait_for_timeout(150)
+    eq(a.text("#acMissN"), "2 dönem eklenmedi", "geri al")
+    # dosyadan açılınca korunur, "Yeniden takip et" ile döner
+    a.ev("s=>{applyData(JSON.parse(s));render()}", snap)
+    eq(a.text("#acMissN"), "1 dönem eklenmedi", "dosyada korunur")
+    a.pg.click("#acClosed > summary"); a.pg.wait_for_timeout(100)
+    assert "•5678" in a.text("#acClosed")
+    a.pg.click("#acClosed [data-reopen='5678']"); a.pg.wait_for_timeout(150)
+    eq(a.text("#acMissN"), "2 dönem eklenmedi", "yeniden takip")
+    # kapatılan karta yeni ekstre gelirse kendiliğinden yeniden takip edilir
+    a.ev("()=>{closedCards={'5678':'2026-07-20'};render()}")
+    eq(a.text("#acMissN"), "2 dönem eklenmedi", "yeni ekstre gelince")
+    # eski dosyada alan yoksa sorunsuz açılır; kategori paylaşımına girmez
+    a.ev("()=>{const d=JSON.parse(snapshot());delete d.closedCards;applyData(d);render()}")
+    eq(a.ev("Object.keys(closedCards).length"), 0)
+    a.close()
+
+
+@test
+def ekstre_listesi_silinince_temizlenir(b, info):
+    a = App(b, mobile=True)
+    a.pg.on("dialog", lambda d: d.accept())
+    a.upload_many(["e_mayis.pdf", "e_temmuz.pdf"])
+    a.ev("$('clr').click()"); a.pg.wait_for_timeout(200)
+    eq(a.ev("[history.length,Object.keys(statements).length]"), [0, 0], "geçmişi sil")
+    a.import_("e_eylul.pdf")
+    eq(a.ev(ST), [["4321", "2026-09-26", [], []]], "silinen ekstreler eklenmiş sayılmaz")
+    # yeni boş kayda önceki dosyanın ekstreleri taşınmaz
+    a.ev("()=>{closedCards={'4321':'2026-09-26'};freshMobile('')}")
+    eq(a.ev("[history.length,Object.keys(statements).length,Object.keys(closedCards).length]"), [0, 0, 0], "yeni kayıt")
+    a.close()
+
+
+@test
+def yukleme_sonucu_ekranda_ve_geri_alinir(b, info):
+    a = App(b, width=360, mobile=True)
+    a.pg.set_viewport_size({"width": 360, "height": 740})
+    a.import_("e_temmuz.pdf"); a.pg.wait_for_timeout(1200)
+    # sonuç satırı ekranda, Kaydet çubuğunun altında kalmıyor
+    r = a.ev("(()=>{const m=document.querySelector('#msg .frow').getBoundingClientRect(),s=$('saveBar').getBoundingClientRect(),n=$('nextStep').getBoundingClientRect();return [m.top-s.bottom,innerHeight-90-n.top]})()")
+    assert r[0] >= 0 and r[1] > 0, f"sonuç görünmüyor: {r}"
+    eq(a.pg.locator("button:visible", has_text="Kaydet (dosyayı indir)").count(), 1, "tek Kaydet düğmesi")
+    K = "JSON.stringify([history,statements])"
+    one = a.ev(K)
+    # çoklu yükleme geri alınır: önceki hale birebir döner, 6 sn'lik bildirime bağlı değil
+    a.upload_many(["e_eylul.pdf", "kart_a.pdf"])
+    assert a.ev(K) != one
+    a.pg.wait_for_timeout(300)
+    a.pg.click("#undoImport"); a.pg.wait_for_timeout(200)
+    eq(a.ev(K), one, "çoklu yükleme geri alındı")
+    assert "geri alındı" in a.text("#msg"), a.text("#msg")
+    # tek yükleme geri alınır
+    a.import_("e_eylul.pdf"); assert a.ev(K) != one
+    a.pg.click("#undoImport"); a.pg.wait_for_timeout(200)
+    eq(a.ev(K), one, "tek yükleme geri alındı")
+    # sonraki değişiklikten sonra düğme kalkar (o değişikliği de silmesin)
+    a.import_("e_eylul.pdf")
+    a.ev("undoable('deneme',()=>{notes.x='y'})"); a.pg.wait_for_timeout(100)
+    eq(a.pg.locator("#undoImport").count(), 0, "başka değişiklikten sonra")
+    a.close()
+
+
+@test
+def cevrimdisi_yazisi_yok(b, info):
+    for mobile in (False, True):
+        a = App(b, mobile=mobile)
+        no = lambda: "çevrimdışı" not in a.ev("(document.title+document.body.innerText+[...document.querySelectorAll('[title]')].map(e=>e.title).join()).toLocaleLowerCase('tr')")
+        assert no(), "giriş ekranı"
+        assert "cihazınızdan çıkmaz" in a.text(".lock"), a.text(".lock")
+        a.import_("e_eylul.pdf")
+        for s in ("spend", "tx", "trend", "budget", "more"):
+            a.screen(s); assert no(), s
+        a.close()
 
 
 # ----------------------------------------------------------------
