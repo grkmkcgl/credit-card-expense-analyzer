@@ -12,6 +12,7 @@ Saat 28.09.2026'ya sabitlenir (gelecek/geçmiş taksit ayrımı buna bağlıdır
 """
 import json
 import os
+import re
 import sys
 import traceback
 
@@ -1714,6 +1715,51 @@ def yazilar_kisa_ve_ekranlar_sikisik(b, info):
 
 
 @test
+def kategori_rengi_donemden_bagimsiz(b, info):
+    a = App(b)
+    # Haziran'da Market, Temmuz'da Akaryakıt önde; Ağustos'ta yeni kategoriler gelir, sekiz kategoriden altısı renkli
+    veri = [(6, "MIGROS", 900), (6, "SHELL", 300), (6, "NETFLIX", 200), (7, "SHELL", 950), (7, "MIGROS", 400), (7, "ECZANE", 100), (7, "IKEA", 90), (7, "UDEMY", 80)]
+    yeni = [(8, "OTEL", 5000), (8, "MIGROS", 100), (8, "ZARA", 10)]
+    kur = "h=>{applyData({history:h});openRecord()}"
+    H = lambda v: [{"id": str(i), "date": f"2026-0{m}-10", "stmt": f"2026-0{m}-26", "desc": d, "amt": t} for i, (m, d, t) in enumerate(v)]
+    renk = lambda: a.ev("Object.fromEntries([...document.querySelectorAll('#cats .cat')].map(c=>[c.dataset.k,c.style.getPropertyValue('--c')]))")
+    a.ev(kur, H(veri)); a.period(""); hepsi = renk(); eq(len(set(hepsi.values())), 6, "altı ayrı renk")
+    for p in ("2026-06", "2026-07"):
+        a.period(p)
+        for k, v in renk().items(): eq(v, hepsi[k], f"{p} {k}")
+    a.ev("()=>{excluded.add('Market');render()}"); eq(renk()["Akaryakıt"], hepsi["Akaryakıt"], "çıkarınca"); a.ev("()=>{excluded.clear();render()}")
+    # yeni ekstre: Konaklama ilk 6'ya girer ve çıkanın (Eğitim) rengini alır, ötekiler yerinde kalır
+    a.ev(kur, H(veri + yeni)); a.period(""); sonra = renk()
+    eq({k: sonra[k] for k in hepsi if k != "Eğitim"}, {k: v for k, v in hepsi.items() if k != "Eğitim"}, "yeni ekstreden sonra")
+    eq((sonra["Konaklama"], sonra["Eğitim"], sonra["Giyim"]), (hepsi["Eğitim"], a.ev("GRAY"), a.ev("GRAY")))
+    eq(a.ev("sliceOrder([0,1,2,3,4,5],false)"), [0, 1, 2, 3, 4, 5]); eq(a.ev("sliceOrder([0,1,3],false)"), [1, 0, 3], "karışan renkler ayrılır")
+    a.close()
+
+
+@test
+def sade_gorunum_olculeri(b, info):
+    """En çok 5 yazı boyutu, 3 köşe yuvarlaklığı; Özet'te toplam en üstte ve tek büyük rakam; kutu içinde kutu ve sebepsiz kırmızı yok."""
+    css = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "index.html"), encoding="utf-8").read(); css = css[css.index("<style>"):css.index("</style>")]
+    eq(re.findall(r"font-size:[\d.]+r?em", css), [], "yazı boyutu yalnızca --fs-* ile")
+    eq([x for x in re.findall(r"border-radius:([^;}]+)", css) if re.search(r"\d", x) and x not in ("0", "50%", "999px") and re.sub(r"var\(--r-[sml]\)|\b0\b|\s", "", x)], [], "köşe yalnızca --r-* ile")
+    a = App(b, width=390); a.pg.set_viewport_size({"width": 390, "height": 844})
+    a.upload_many(["e_mayis.pdf", "e_temmuz.pdf"]); a.ev("$('msg').textContent=''"); a.period("2026-07")
+    BOY = "()=>[...new Set([...document.querySelectorAll('body *')].filter(e=>!e.closest('[data-size-set]')&&e.checkVisibility()&&[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())).map(e=>getComputedStyle(e).fontSize))]"
+    for t in ("spend", "tx", "trend", "budget", "more"):
+        a.screen(t); a.ev("()=>document.querySelectorAll('details').forEach(d=>d.open=true)"); a.pg.wait_for_timeout(100)
+        boy = a.ev(BOY); assert len(boy) <= 5, f"{t}: {boy}"
+        a.ev("()=>document.querySelectorAll('details').forEach(d=>d.open=false)")
+    a.screen("spend"); y = lambda s: a.pg.locator(s).bounding_box()["y"]
+    assert y("#total") < 260 and y("#total") < y("#addBox"), f"toplam üstte: {y('#total')}"
+    buyuk = a.ev("()=>[...document.querySelectorAll('#out *')].filter(e=>e.checkVisibility()&&!e.children.length&&e.textContent.trim()&&parseFloat(getComputedStyle(e).fontSize)>30).map(e=>e.id)"); eq(buyuk, ["total"], "tek büyük rakam")
+    eq(a.ev("[...document.querySelectorAll('#kpis .kpi')].map(e=>getComputedStyle(e).backgroundColor+getComputedStyle(e).borderLeftWidth).filter(x=>x!=='rgba(0, 0, 0, 0)0px')"), [], "göstergeler kutusuz satır")
+    kirmizi = a.ev("()=>{const r=document.createElement('i');r.style.color='var(--red)';document.body.append(r);const c=getComputedStyle(r).color;r.remove();return [...document.querySelectorAll('#out *')].filter(e=>e.checkVisibility()&&!e.children.length&&getComputedStyle(e).color===c).map(e=>e.textContent)}")
+    eq([x for x in kirmizi if "Fark" not in x], [], "kırmızı yalnızca sorunlarda")
+    a.screen("tx"); eq(a.ev("getComputedStyle($('alltx').tBodies[0].rows[0]).borderLeftWidth"), "0px", "işlemler kutusuz satır")
+    a.close()
+
+
+@test
 def ortalama_cizgisi_dogru_yukseklikte(b, info):
     a = App(b, width=390)
     a.ev("h=>{applyData({history:h});openRecord()}", [{"id": str(i), "date": f"2026-0{m}-10", "stmt": f"2026-0{m}-26", "desc": "MARKET", "amt": v} for i, (m, v) in enumerate([(6, 1000), (7, 2000), (8, 3000)])])
@@ -2317,7 +2363,10 @@ def ekstre_ekle_karti_eksik_donemler(b, info):
     a = App(b)
     a.upload_many(["e_mayis.pdf", "e_temmuz.pdf"])
     row = "#addCard li[data-card='4321']"
-    t = a.text(row); assert "Kart •4321" in t and "son ekstre 26.07.2026" in t, t
+    assert "Kart •4321" in a.text(row), a.text(row)
+    assert not a.pg.is_visible("#addCard [data-info]"), "ayrıntı kapalı başlar"
+    a.pg.click("#acMore > summary"); a.pg.wait_for_timeout(100)
+    assert "son ekstre 26.07.2026" in a.text("#addCard [data-info='4321']")
     # 28.09: Ağustos (26.08) ve Eylül (26.09 + 2 gün) gelmiş olmalı; Haziran ilk ile son ekstre arasında eksik
     eq(a.text(row + " [data-miss]"), "Ağustos, Eylül dönemi eklenmedi")
     eq(a.text(row + " [data-gap]"), "arada eksik: Haziran")
@@ -2330,7 +2379,7 @@ def ekstre_ekle_karti_eksik_donemler(b, info):
     a.screen("more"); assert a.pg.is_visible("#tbAdd")
     a.screen("spend")
     # karttan tek dosya: önizleme (son adım uyarısı) → Ekle ve göster → sonuç kartı ve sıradaki dönem
-    _choose(a, "#acCard", "e_eylul.pdf")
+    _choose(a, row + " [data-add]", "e_eylul.pdf")
     a.pg.wait_for_function("!document.getElementById('setup').classList.contains('hide')", timeout=20000)
     assert "Henüz eklenmedi" in a.text("#setupLast")
     assert not a.pg.is_visible("#bankHint"), "kart ekstresinde hesap özeti uyarısı yok"
@@ -2348,17 +2397,19 @@ def ekstre_ekle_karti_iki_kart_ve_guncel(b, info):
     a = App(b)
     a.upload_many(["kart_a.pdf", "kart_b.pdf"])
     eq(a.ev("[...document.querySelectorAll('#addCard li[data-card]')].map(l=>l.dataset.card)"), ["1234", "5678"], "kart başına bir satır")
-    assert "son ekstre 26.08.2026" in a.text("#addCard li[data-card='1234']")
-    assert "son ekstre 20.08.2026" in a.text("#addCard li[data-card='5678']")
+    a.ev("$('acMore').open=true")
+    assert "son ekstre 26.08.2026" in a.text("#addCard [data-info='1234']")
+    assert "son ekstre 20.08.2026" in a.text("#addCard [data-info='5678']")
     eq(a.text("#addCard li[data-card='5678'] [data-miss]"), "Eylül dönemi eklenmedi")
     a.close()
     a = App(b)
     a.import_("e_eylul.pdf")
-    assert "✓ Kart ekstreleri güncel" in a.text("#addBox .achead"), a.text("#addBox")
-    # güncelken kart küçülür: liste kapalı "Ayrıntı"da, düğmeler görünür
-    assert not a.pg.is_visible("#addCard li[data-card='4321']") and a.pg.is_visible("#acCard") and a.pg.is_visible("#acBank")
+    assert "✓ Kart ekstreleri güncel" in a.text("#acMore > summary"), a.text("#addBox")
+    # güncelken tek satır: başlık ve ekleme düğmesi; liste ve hesap özeti kapalı ayrıntıda
+    eq(a.pg.locator("#addCard li[data-card]").count(), 0); assert a.pg.is_visible("#acCard") and not a.pg.is_visible("#acBank")
+    assert a.pg.locator("#addBox").bounding_box()["height"] <= 56, "tek satır"
     a.pg.click("#acMore > summary"); a.pg.wait_for_timeout(100)
-    assert "son ekstre 26.09.2026" in a.text("#addCard li[data-card='4321']")
+    assert "son ekstre 26.09.2026" in a.text("#addCard [data-info='4321']") and a.pg.is_visible("#acBank")
     assert "✓ Kart ekstreleri güncel" in a.text("#nextStep")
     a.close()
 
@@ -2463,7 +2514,7 @@ def ekstre_ekle_karti_kart_eslestirme(b, info):
 def ekstre_ekle_karti_ekstresiz_guncel_demez(b, info):
     a = App(b)
     a.ev("()=>{applyData({history:[{id:'x1',date:'2026-05-10',desc:'ORNEK MARKET',amt:100}]});render()}")
-    t = a.text("#addCard")
+    a.ev("$('acMore').open=true"); t = a.text("#addCard")
     assert "güncel" not in t and "Yeni ekstre ekle" in t, t
     assert "son işlem 10.05.2026" in t, t
     eq(a.ev("nextHint()"), "", "ekstre yokken sıradaki dönem de güncel de denmez")
@@ -2485,7 +2536,7 @@ def ekstre_ekle_karti_artik_kullanmiyorum(b, info):
     # dosyadan açılınca korunur, "Yeniden takip et" ile döner
     a.ev("s=>{applyData(JSON.parse(s));render()}", snap)
     eq(a.text("#acMissN"), "1 dönem eksik", "dosyada korunur")
-    a.pg.click("#acClosed > summary"); a.pg.wait_for_timeout(100)
+    a.ev("$('acMore').open=true"); a.pg.click("#acClosed > summary"); a.pg.wait_for_timeout(100)
     assert "•5678" in a.text("#acClosed")
     a.pg.click("#acClosed [data-reopen='5678']"); a.pg.wait_for_timeout(150)
     eq(a.text("#acMissN"), "2 dönem eksik", "yeniden takip")
