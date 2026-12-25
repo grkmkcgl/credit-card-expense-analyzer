@@ -7,7 +7,7 @@ Kurulum:   pip install -r tests/requirements.txt && python -m playwright install
            VERBOSE=1 python tests/run_tests.py  (hata ayrıntısıyla)
            BROWSER=webkit python tests/run_tests.py  (Safari motoru; önce: python -m playwright install webkit)
 
-Her test aracı tertemiz bir tarayıcı bağlamında açar (hatırlanan kayıt/klasör dahil hiçbir şey paylaşılmaz), testler birbirini etkilemez.
+Her test aracı tertemiz bir tarayıcı bağlamında açar (hatırlanan kayıt dahil hiçbir şey paylaşılmaz), testler birbirini etkilemez.
 Saat 28.09.2026'ya sabitlenir (gelecek/geçmiş taksit ayrımı buna bağlıdır).
 """
 import json
@@ -41,21 +41,19 @@ def f(name):
 
 
 class App:
-    """Sayfayı açar, klasör seçimini atlayıp yükleme alanlarını gösterir."""
+    """Sayfayı açar; kayıt açmadan dosya yüklenebilir."""
 
-    def __init__(self, browser, width=1000, mobile=False, password=None, url=PAGE, init=None):
+    def __init__(self, browser, width=1000, password=None, url=PAGE, init=None):
         ctx = browser.new_context(viewport={"width": width, "height": 1300}, accept_downloads=True)
         # Testler ağa çıkmaz: kur servisi varsayılan olarak "internet yok" gibi davranır; kur testleri kendi sahte yanıtını verir
         for u in RATE_URLS:
             ctx.route(u, lambda r: r.abort())
-        if mobile:
-            ctx.add_init_script("delete window.showDirectoryPicker")
         if init:
             ctx.add_init_script(init)
-        self._setup(ctx.new_page(), mobile, password, url)
+        self._setup(ctx.new_page(), password, url)
 
-    def _setup(self, pg, mobile, password, url):
-        self.pg, self.mobile, self.url = pg, mobile, url
+    def _setup(self, pg, password, url):
+        self.pg, self.url = pg, url
         self.errors = []
         self.prompts = []
         self.pg.on("pageerror", lambda e: self.errors.append(str(e)))
@@ -66,11 +64,9 @@ class App:
         self.pg.clock.set_fixed_time(NOW)
         self.pg.goto(url)
         self.ready()
-        if not mobile:
-            self.pg.evaluate("['drop','hist'].forEach(i=>document.getElementById(i).classList.remove('hide'))")
 
     def ready(self):
-        """Kütüphaneler açıldı ve (varsa) hatırlanan kayıt/klasör okundu."""
+        """Kütüphaneler açıldı ve (varsa) hatırlanan kayıt okundu."""
         self.pg.wait_for_function("window.libsReady && typeof pdfToRows==='function'")
         self.pg.evaluate("window.libsReady")
         self.pg.evaluate("window.bootReady")
@@ -80,7 +76,7 @@ class App:
 
     def second_tab(self):
         """Aynı tarayıcıda ikinci sekme."""
-        t = App.__new__(App); t._setup(self.pg.context.new_page(), self.mobile, None, self.url); return t
+        t = App.__new__(App); t._setup(self.pg.context.new_page(), None, self.url); return t
 
     def answer(self, yes):
         """Sonraki onay pencerelerine evet/hayır; metinler self.prompts'ta."""
@@ -540,7 +536,7 @@ def veri_yuklenince_sade_ust_kisim_ve_ozet_kartlari(b, info):
     assert a.pg.is_visible("#how") and not a.pg.is_visible("#toolbar"), "boşken adımlar görünmeli"
     assert not a.pg.is_visible("#tabs"), "veri kaynağı açılmadan sekmeler görünmemeli"
     a.import_("wp_ayri.pdf")
-    for sel in ["#folderPanel", "#drop", "#how", ".intro"]:
+    for sel in ["#mobilePanel", "#drop", "#how", ".intro"]:
         assert not a.pg.is_visible(sel), f"veri varken {sel} gizlenmeli"
     assert a.pg.is_visible("#toolbar") and a.pg.is_visible("#tabs"), "araç çubuğu ve menü görünmeli"
     a.screen("more"); assert a.pg.is_visible("#hist"), "kayıt bölümü Daha fazla ekranında"
@@ -612,8 +608,8 @@ def katlanir_bolumler(b, info):
 # ---------------------------------------------------------------- Telefon
 @test
 def telefon_ac_kaydet_tekrar_ac(b, info):
-    a = App(b, width=390, mobile=True)
-    assert a.pg.is_visible("#mobilePanel") and not a.pg.is_visible("#folderPanel")
+    a = App(b, width=390)
+    assert a.pg.is_visible("#mobilePanel")
     a.pg.click("#fresh"); a.import_("arti.pdf")
     assert a.pg.is_visible("#saveBar"), "kaydet çubuğu görünmeli"
     total = a.total()
@@ -629,11 +625,10 @@ def telefon_ac_kaydet_tekrar_ac(b, info):
 
 @test
 def tarayicida_veri_saklanmaz(b, info):
-    for mobile in (False, True):
-        a = App(b, mobile=mobile); a.import_("arti.pdf"); a.reload()
-        eq(a.ev("localStorage.length+sessionStorage.length"), 0, "tarayıcı depolaması boş olmalı")
-        eq(a.ev("indexedDB.databases()"), [], "kullanıcı açmadan IndexedDB de boş")
-        a.close()
+    a = App(b); a.import_("arti.pdf"); a.reload()
+    eq(a.ev("localStorage.length+sessionStorage.length"), 0, "tarayıcı depolaması boş olmalı")
+    eq(a.ev("indexedDB.databases()"), [], "kullanıcı açmadan IndexedDB de boş")
+    a.close()
 
 
 @test
@@ -792,7 +787,7 @@ def donem_dugmeleri_ozet_farki_ve_simgeler(b, info):
 
 @test
 def menu_ve_ekranlar(b, info):
-    a = App(b, width=390, mobile=True)
+    a = App(b, width=390)
     assert not a.pg.is_visible("#tabs"), "veri kaynağı açılmadan menü yok"
     a.ev("h=>{applyData({history:h});startMobile('test')}", _pide_history())
     assert a.pg.is_visible("#tabs"), "menü görünür"
@@ -827,7 +822,7 @@ def menu_ve_ekranlar(b, info):
 
 @test
 def islemler_telefonda_kart_ve_gun_basliklari(b, info):
-    a = App(b, width=390, mobile=True)
+    a = App(b, width=390)
     H = _pide_history() + [{"id": "ayni", "date": "2026-08-20", "stmt": "2026-08-26", "desc": "MAHALLE MANAVI", "amt": 50}]
     a.ev("h=>{applyData({history:h});startMobile('test')}", H)
     a.screen("tx")
@@ -852,7 +847,7 @@ def islemler_telefonda_kart_ve_gun_basliklari(b, info):
 
 @test
 def telefonda_kayit_acmadan_ekstre_eklenir(b, info):
-    a = App(b, width=390, mobile=True)
+    a = App(b, width=390)
     assert a.pg.is_visible("#drop") and a.pg.is_visible("#mobilePanel"), "ekstre alanı kayıt dosyası açmadan da görünür"
     a.pg.set_input_files("#file", f("arti.pdf"))
     a.pg.wait_for_function("!document.getElementById('setup').classList.contains('hide')", timeout=20000)
@@ -871,7 +866,7 @@ def telefonda_kayit_acmadan_ekstre_eklenir(b, info):
 def dar_telefonda_yana_tasma_yok(b, info):
     # Samsung telefonların çoğu 360 px; bir şey taşarsa Android sayfayı büyütülmüş açar ve elle küçültmek gerekir
     for size in ("m", "l"):
-        a = App(b, width=360, mobile=True)
+        a = App(b, width=360)
         a.upload_many(["ekstre7.pdf", "ekstre9.pdf", "buyuk.pdf", "taksit.pdf", "arti.pdf"])
         if size == "l":
             a.pg.click("#memOn"); a.pg.wait_for_selector("#backupNow")
@@ -1674,7 +1669,7 @@ def birikim_varliklar_ve_kur(b, info):
 
 @test
 def birikim_ekstresiz_telefonda(b, info):
-    a = App(b, width=390, mobile=True)
+    a = App(b, width=390)
     assert not a.pg.is_visible("#tabs"), "kayıt açılmadan sekme yok"
     a.pg.click("#fresh"); a.pg.wait_for_timeout(100)
     assert a.pg.is_visible("#tabs"), "kayıt açılınca ekstresiz de sekme var"
@@ -2369,7 +2364,7 @@ def ekstre_ekle_karti_hesap_ozeti(b, info):
 
 @test
 def hesap_ozeti_kart_akisinda_uyari(b, info):
-    a = App(b, width=360, mobile=True)
+    a = App(b, width=360)
     a.load("k_temmuz.pdf")
     assert not a.pg.is_visible("#bankHint"), "kart ekstresinde uyarı yok"
     for name in ["hesap_borc_alacak.csv", "hesap_isaretli.pdf"]:
@@ -2461,7 +2456,7 @@ def ekstre_ekle_karti_artik_kullanmiyorum(b, info):
 
 @test
 def ekstre_listesi_silinince_temizlenir(b, info):
-    a = App(b, mobile=True)
+    a = App(b)
     a.pg.on("dialog", lambda d: d.accept())
     a.upload_many(["e_mayis.pdf", "e_temmuz.pdf"])
     a.ev("$('clr').click()"); a.pg.wait_for_timeout(200)
@@ -2476,7 +2471,7 @@ def ekstre_listesi_silinince_temizlenir(b, info):
 
 @test
 def yukleme_sonucu_ekranda_ve_geri_alinir(b, info):
-    a = App(b, width=360, mobile=True)
+    a = App(b, width=360)
     a.pg.set_viewport_size({"width": 360, "height": 740})
     a.import_("e_temmuz.pdf"); a.pg.wait_for_timeout(1200)
     # sonuç satırı ekranda, Kaydet çubuğunun altında kalmıyor
@@ -2505,18 +2500,17 @@ def yukleme_sonucu_ekranda_ve_geri_alinir(b, info):
 
 @test
 def cevrimdisi_yazisi_yok(b, info):
-    for mobile in (False, True):
-        a = App(b, mobile=mobile)
-        no = lambda: "çevrimdışı" not in a.ev("(document.title+document.body.innerText+[...document.querySelectorAll('[title]')].map(e=>e.title).join()).toLocaleLowerCase('tr')")
-        assert no(), "giriş ekranı"
-        assert "cihazınızdan çıkmaz" in a.text(".lock"), a.text(".lock")
-        a.import_("e_eylul.pdf")
-        for s in ("spend", "tx", "trend", "budget", "more"):
-            a.screen(s); assert no(), s
-        a.close()
+    a = App(b)
+    no = lambda: "çevrimdışı" not in a.ev("(document.title+document.body.innerText+[...document.querySelectorAll('[title]')].map(e=>e.title).join()).toLocaleLowerCase('tr')")
+    assert no(), "giriş ekranı"
+    assert "cihazınızdan çıkmaz" in a.text(".lock"), a.text(".lock")
+    a.import_("e_eylul.pdf")
+    for s in ("spend", "tx", "trend", "budget", "more"):
+        a.screen(s); assert no(), s
+    a.close()
 
 
-# ---------------------------------------------------------------- Hatırlama (telefonda kayıt, bilgisayarda klasörün yeri)
+# ---------------------------------------------------------------- Hatırlama (kayıt bu cihazın tarayıcısında)
 class Site:
     """Uygulamayı kökte ve /onizleme/x/ altında yayınlayan yerel sunucu (GitHub Pages düzeni)."""
 
@@ -2547,13 +2541,13 @@ class Site:
         self.srv.shutdown(); self.srv.server_close(); shutil.rmtree(self.dir, ignore_errors=True)
 
 
-# Tarayıcı deposundaki her şey: {veritabanı: {anahtar: kayıt}}; klasör tutamacı yalnızca adıyla döner
+# Tarayıcı deposundaki her şey: {veritabanı: {anahtar: kayıt}}
 DEPO = """async()=>{const out={};
   for(const {name} of await indexedDB.databases()){
     const db=await new Promise((r,j)=>{const q=indexedDB.open(name);q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
     out[name]={};
     for(const st of db.objectStoreNames){const s=db.transaction(st).objectStore(st), g=x=>new Promise(r=>{x.onsuccess=()=>r(x.result)});
-      const ks=await g(s.getAllKeys()), vs=await g(s.getAll()); ks.forEach((k,i)=>{const v=vs[i];out[name][k]=v&&v.handle?{handle:v.handle.name,fields:Object.keys(v)}:v})}
+      const ks=await g(s.getAllKeys()), vs=await g(s.getAll()); ks.forEach((k,i)=>{const v=vs[i];out[name][k]=v})}
     db.close();
   } return out}"""
 
@@ -2590,9 +2584,9 @@ ICERIK = "(()=>{const s=JSON.parse(snapshot());delete s.updated;return s})()"
 @test
 def telefonda_hatirla_acilista_hazir(b, info):
     with Site() as site:
-        a = App(b, width=390, mobile=True, url=site.url)
+        a = App(b, width=390, url=site.url)
         a.import_("arti.pdf")
-        assert "görebilir" in a.text("#memBox"), "bu telefonu kullananın görebileceği yazmalı"
+        assert "görebilir" in a.text("#memBox"), "bu cihazı kullananın görebileceği yazmalı"
         eq(a.ev("indexedDB.databases()"), [], "düğmeye basmadan saklanmaz")
         a.pg.click("#memOn"); a.pg.wait_for_selector("#backupNow")
         assert not a.pg.is_visible("#saveBar"), "hatırlarken Kaydet çubuğu yok"
@@ -2604,7 +2598,7 @@ def telefonda_hatirla_acilista_hazir(b, info):
         a.reload()
         eq(a.total(), toplam, "dosya seçmeden açılır"); eq(a.ev(ICERIK), icerik, "bütçe, tema ve kurallar dahil aynen")
         assert not a.pg.is_visible("#mobilePanel") and not a.pg.is_visible("#saveBar")
-        assert "Bu telefonda" in a.text("#tbWhere"), a.text("#tbWhere")
+        assert "Bu cihazda" in a.text("#tbWhere"), a.text("#tbWhere")
         # yeni ekstre ve geri alma da saklanır
         a.import_("e_eylul.pdf"); n = a.ev("history.length")
         eq(len(json.loads(_kayit(a)["text"])["history"]), n, "yeni ekstre saklandı")
@@ -2617,7 +2611,7 @@ def telefonda_hatirla_acilista_hazir(b, info):
 @test
 def telefonda_hatirla_sil(b, info):
     with Site() as site:
-        a = App(b, width=390, mobile=True, url=site.url)
+        a = App(b, width=390, url=site.url)
         a.import_("arti.pdf"); a.pg.click("#memOn"); a.pg.wait_for_selector("#backupNow"); toplam = a.total()
         a.screen("more"); a.answer(False); a.pg.click("#memOff"); a.pg.wait_for_timeout(150)
         assert "yedek" in a.prompts[0].lower(), a.prompts
@@ -2634,7 +2628,7 @@ def telefonda_hatirla_sil(b, info):
 @test
 def telefonda_yedek_hatirlatmasi(b, info):
     with Site() as site:
-        a = App(b, width=390, mobile=True, url=site.url)
+        a = App(b, width=390, url=site.url)
         a.import_("arti.pdf"); a.pg.click("#memOn"); a.pg.wait_for_selector("#backupNow")
         with a.pg.expect_download() as d:
             a.pg.click("#backupNow")
@@ -2661,7 +2655,7 @@ def telefonda_yedek_hatirlatmasi(b, info):
 def telefonda_baska_dosya_acarken_onay(b, info):
     H = lambda d: [{"id": d, "date": "2026-08-01", "desc": d, "amt": 10}]
     with Site() as site:
-        a = App(b, width=390, mobile=True, url=site.url)
+        a = App(b, width=390, url=site.url)
         _dosya_ac(a, _dosya("k_ilk.json", {"updated": "2026-09-20T09:00:00.000Z", "history": H("ILK")}))
         a.pg.click("#memOn"); a.pg.wait_for_function("mem.on&&!mem.pending")
         eq(a.pg.locator("#backupNow").count(), 0, "dosyadan açılıp değişmeyen kaydın yedeği zaten var")
@@ -2692,7 +2686,7 @@ def telefonda_baska_dosya_acarken_onay(b, info):
 @test
 def telefonda_bozuk_kayit_silinmez(b, info):
     with Site() as site:
-        a = App(b, width=390, mobile=True, url=site.url)
+        a = App(b, width=390, url=site.url)
         a.import_("arti.pdf"); a.pg.click("#memOn"); a.pg.wait_for_selector("#backupNow"); _kayit(a)
         _depoya(a, "r.text=r.text.slice(0,200)"); bozuk = _kayit(a)["text"]
         a.reload()
@@ -2710,7 +2704,7 @@ def telefonda_bozuk_kayit_silinmez(b, info):
 @test
 def telefonda_iki_sekme_birbirini_ezmez(b, info):
     with Site() as site:
-        a = App(b, width=390, mobile=True, url=site.url)
+        a = App(b, width=390, url=site.url)
         a.import_("arti.pdf"); a.pg.click("#memOn"); a.pg.wait_for_selector("#backupNow"); _kayit(a)
         c = a.second_tab()
         c.ev("undoable('x',()=>{notes.c='ikinci'})"); yeni = _kayit(c)["text"]
@@ -2727,7 +2721,7 @@ def telefonda_iki_sekme_birbirini_ezmez(b, info):
 @test
 def telefonda_yazilamazsa_kaydet_cubugu(b, info):
     with Site() as site:
-        a = App(b, width=390, mobile=True, url=site.url)
+        a = App(b, width=390, url=site.url)
         a.import_("arti.pdf"); a.pg.click("#memOn"); a.pg.wait_for_selector("#backupNow"); _kayit(a)
         a.ev("()=>{window._put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=()=>{throw new DOMException('dolu','QuotaExceededError')}}")
         a.ev("undoable('x',()=>{notes.x='y'})"); a.pg.wait_for_function("!mem.pending")
@@ -2738,7 +2732,7 @@ def telefonda_yazilamazsa_kaydet_cubugu(b, info):
         eq(json.loads(_kayit(a)["text"])["notes"]["x"], "z")
         a.close()
         # depo hiç yoksa uygulama bugünkü gibi dosyayla çalışır
-        a = App(b, width=390, mobile=True, url=site.url, init="Object.defineProperty(window,'indexedDB',{get(){throw new DOMException('x','SecurityError')}})")
+        a = App(b, width=390, url=site.url, init="Object.defineProperty(window,'indexedDB',{get(){throw new DOMException('x','SecurityError')}})")
         a.import_("arti.pdf"); assert a.pg.is_visible("#saveBar")
         a.pg.click("#memOn"); a.pg.wait_for_timeout(200)
         assert a.pg.is_visible("#saveBar") and "izin vermiyor" in a.text("#memBox"), a.text("#memBox")
@@ -2748,7 +2742,7 @@ def telefonda_yazilamazsa_kaydet_cubugu(b, info):
 @test
 def telefonda_canli_ve_onizleme_ayri(b, info):
     with Site() as site:
-        a = App(b, width=390, mobile=True, url=site.url + "onizleme/x/")
+        a = App(b, width=390, url=site.url + "onizleme/x/")
         a.import_("arti.pdf"); a.pg.click("#memOn"); a.pg.wait_for_selector("#backupNow"); _kayit(a)
         a.pg.goto(site.url); a.ready()
         eq(a.ev("history.length"), 0, "önizlemedeki kayıt canlı sayfaya karışmaz")
@@ -2757,79 +2751,35 @@ def telefonda_canli_ve_onizleme_ayri(b, info):
         a.close()
 
 
-# Klasör seçme penceresi otomatik sınanamaz: yerine tarayıcının iç dosya alanından (OPFS) gerçek bir klasör tutamacı verilir
-OPFS = """window.showDirectoryPicker=async()=>(await navigator.storage.getDirectory()).getDirectoryHandle('harcamalar',{create:true});
-  window._izin=%s; window._sorulan=0;
-  FileSystemHandle.prototype.queryPermission=async()=>window._izin;
-  FileSystemHandle.prototype.requestPermission=async()=>{window._sorulan++;return window._izin=window._cevap||'granted'};"""
-KLASOR = "(async()=>(await navigator.storage.getDirectory()).getDirectoryHandle('harcamalar'))()"
-OKU = "async n=>{try{return await (await (await (await " + KLASOR + ").getFileHandle(n)).getFile()).text()}catch(e){return null}}"
-YAZ = "async t=>{const w=await (await (await " + KLASOR + ").getFileHandle('harcama-verisi.json',{create:true})).createWritable();await w.write(t);await w.close()}"
-
-
-def _izin(a, v):
-    """Sonraki açılışlarda klasör izninin durumu (sonradan eklenen betik öncekini ezer)."""
-    a.pg.context.add_init_script("window._izin='%s'" % v)
-
-
 @test
-def bilgisayarda_klasor_hatirlanir(b, info):
+def bilgisayarda_klasor_sorulmaz(b, info):
+    """Bilgisayar da telefon gibi: klasör yok, "Bu cihazda hatırla"dan sonra kayıt açılışta hazır."""
     with Site() as site:
-        a = App(b, url=site.url, init=OPFS % "'granted'")
-        a.pg.click("#pick"); a.pg.wait_for_function("dir"); a.import_("arti.pdf"); a.pg.wait_for_timeout(300)
-        toplam, metin = a.total(), a.ev(OKU, "harcama-verisi.json")
-        assert metin and json.loads(metin)["history"]
-        depo = list(a.ev(DEPO).values())
-        eq(depo, [{"dir": {"handle": "harcamalar", "fields": ["handle"]}}], "depoda yalnızca klasörün yeri")
-        eq(a.pg.locator("#memOn").count(), 0, "bilgisayarda telefon önerisi yok")
-        # izin duruyorsa kendiliğinden açılır
-        a.reload(); eq(a.total(), toplam, "klasör seçmeden açılır"); assert "harcamalar" in a.text("#tbWhere")
-        # izin gerekiyorsa tek düğme
-        _izin(a, "prompt"); a.reload()
-        eq(a.ev("history.length"), 0); eq(a.ev("window._sorulan"), 0, "tıklamadan izin istenmez")
-        assert "harcamalar" in a.text("#resume") and a.pg.is_visible("#pick"), a.text("#folderPanel")
-        # reddedilirse nedeni yazar, klasör seçme durur
-        a.ev("window._cevap='denied'"); a.pg.click("#resume"); a.pg.wait_for_timeout(200)
-        assert "izin" in a.text("#msg").lower(), a.text("#msg"); assert a.pg.is_visible("#pick"); eq(a.ev("history.length"), 0)
-        a.ev("()=>{window._cevap='granted';window._izin='prompt'}"); a.pg.click("#resume"); a.pg.wait_for_function("dir")
-        a.pg.wait_for_timeout(200); eq(a.total(), toplam)
-        # unut
-        a.screen("more"); a.pg.click("#forgetDir"); a.pg.wait_for_timeout(200)
-        eq(a.ev("indexedDB.databases()"), [], "klasörün yeri silindi"); assert a.ev("history.length") > 0, "açık veri kalır"
-        a.reload(); assert not a.pg.is_visible("#resume") and a.pg.is_visible("#pick")
-        eq(a.ev(OKU, "harcama-verisi.json") is not None, True, "klasördeki dosya durur")
+        a = App(b, width=1200, url=site.url, init="window._klasor=0;window.showDirectoryPicker=async()=>{window._klasor++;throw new DOMException('x','AbortError')}")
+        assert "lasör" not in a.text("body"), "açılışta klasör sözü geçmez"
+        # eski kayıt dosyası bir kez açılır, hatırla'ya basılır; sonra hiçbir şey sorulmaz
+        _dosya_ac(a, _dosya("eski_klasor.json", {"updated": "2026-09-20T09:00:00.000Z", "history": [{"id": "x", "date": "2026-08-01", "desc": "ORNEK", "amt": 10}]}))
+        a.pg.click("#memOn"); a.pg.wait_for_function("mem.on&&!mem.pending")
+        a.import_("arti.pdf"); toplam = a.total(); _kayit(a); a.reload()
+        eq(a.total(), toplam, "açılışta hazır")
+        for sel in ["#mobilePanel", "#drop", ".intro", "#saveBar", "#memBox button"]:
+            assert not a.pg.is_visible(sel), f"{sel}: açılışta hiçbir şey sorulmaz"
+        # başka kayda geçme ve silme Daha fazla ekranında
+        a.screen("more"); assert a.pg.is_visible("#tbSwitch") and a.pg.is_visible("#memOff") and a.pg.is_visible("#memBackup")
+        eq(a.ev("window._klasor"), 0, "klasör penceresi hiç açılmaz")
         a.close()
 
 
 @test
-def bilgisayarda_klasor_silinmis(b, info):
+def eski_surumun_klasoru_soylenir_ve_silinir(b, info):
+    """Önceki sürümde klasör seçmiş kişi: kaydının nerede olduğu yazar; kayıt cihaza alınınca klasörün yeri silinir."""
     with Site() as site:
-        a = App(b, url=site.url, init=OPFS % "'granted'")
-        a.pg.click("#pick"); a.pg.wait_for_function("dir"); a.pg.wait_for_timeout(200)
-        a.ev("async()=>(await navigator.storage.getDirectory()).removeEntry('harcamalar',{recursive:true})")
+        a = App(b, width=1200, url=site.url)
+        a.ev("async()=>{const h=await (await navigator.storage.getDirectory()).getDirectoryHandle('harcamalar',{create:true});await dbOp('readwrite',s=>s.put({handle:h},'dir'))}")
         a.reload()
-        eq(a.ev("!!dir"), False, "olmayan klasör boş kayıt gibi açılmaz")
-        assert "bulunamadı" in a.text("#msg"), a.text("#msg"); assert a.pg.is_visible("#pick")
-        a.close()
-
-
-@test
-def bozuk_kayit_dosyasinin_uzerine_yazilmaz(b, info):
-    with Site() as site:
-        a = App(b, url=site.url, init=OPFS % "'granted'")
-        a.ev("async()=>{await showDirectoryPicker()}")
-        for bozuk in ('{"history":[{"id":"a","date":"2026-0', '[]'):
-            a.ev(YAZ, bozuk)
-            a.pg.click("#pick"); a.pg.wait_for_timeout(300)
-            eq(a.ev("!!dir"), False, "okunamayan kayıtla klasör açılmaz")
-            assert "okunamadı" in a.text("#msg") and "harcama-verisi.onceki.json" in a.text("#msg"), a.text("#msg")
-            a.ev("save()"); a.pg.wait_for_timeout(100)
-            eq(a.ev(OKU, "harcama-verisi.json"), bozuk, "dosya aynen durur"); eq(a.ev(OKU, "harcama-verisi.onceki.json"), None)
-        # açık kayıt varken bozuk klasör seçilirse açık kayıt bozulmaz
-        a.ev("async()=>(await navigator.storage.getDirectory()).removeEntry('harcamalar',{recursive:true})")
-        a.pg.click("#pick"); a.pg.wait_for_function("dir"); a.import_("arti.pdf"); a.pg.wait_for_timeout(200); n = a.ev("history.length")
-        a.ev(YAZ, "{bozuk"); a.screen("more"); a.pg.click("#tbSwitch"); a.pg.wait_for_timeout(300)
-        eq(a.ev("history.length"), n); assert "okunamadı" in a.text("#msg")
+        assert "harcamalar" in a.text("#mobileInfo") and "harcama-verisi.json" in a.text("#mobileInfo"), a.text("#mobileInfo")
+        a.import_("arti.pdf"); a.pg.click("#memOn"); a.pg.wait_for_function("mem.on&&!mem.pending")
+        eq([list(v) for v in a.ev(DEPO).values()], [["record"]], "depoda yalnızca kayıt kalır")
         a.close()
 
 
