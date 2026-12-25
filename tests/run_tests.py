@@ -534,9 +534,8 @@ def harcama_analizi_listelerden_acilir(b, info):
 def veri_yuklenince_sade_ust_kisim_ve_ozet_kartlari(b, info):
     a = App(b)
     assert a.pg.is_visible("#how") and not a.pg.is_visible("#toolbar"), "boşken adımlar görünmeli"
-    assert not a.pg.is_visible("#tabs"), "veri kaynağı açılmadan sekmeler görünmemeli"
     a.import_("wp_ayri.pdf")
-    for sel in ["#mobilePanel", "#drop", "#how", ".intro"]:
+    for sel in ["#startBox button", "#drop", "#how", ".intro"]:
         assert not a.pg.is_visible(sel), f"veri varken {sel} gizlenmeli"
     assert a.pg.is_visible("#toolbar") and a.pg.is_visible("#tabs"), "araç çubuğu ve menü görünmeli"
     a.screen("more"); assert a.pg.is_visible("#hist"), "kayıt bölümü Daha fazla ekranında"
@@ -607,27 +606,31 @@ def katlanir_bolumler(b, info):
 
 # ---------------------------------------------------------------- Telefon
 @test
-def telefon_ac_kaydet_tekrar_ac(b, info):
-    a = App(b, width=390)
-    assert a.pg.is_visible("#mobilePanel")
-    a.pg.click("#fresh"); a.import_("arti.pdf")
-    assert a.pg.is_visible("#saveBar"), "kaydet çubuğu görünmeli"
-    total = a.total()
+def yedek_indir_baska_cihazda_geri_yukle(b, info):
+    a = App(b, width=390); a.import_("arti.pdf"); total = a.total()
+    a.screen("more")
     with a.pg.expect_download() as d:
-        a.pg.click("#dl")
+        a.pg.click("#memBackup")
     path = os.path.join(OUT, "indirilen.json"); d.value.save_as(path)
     eq(d.value.suggested_filename, "harcama-verisi.json", "dosya adı")
     json.load(open(path, encoding="utf-8"))
-    a.pg.reload(); a.pg.wait_for_function("window.libsReady"); a.pg.set_input_files("#openData", path); a.pg.wait_for_timeout(200)
-    eq(a.total(), total, "tekrar açınca toplam")
+    a.pg.wait_for_function("!mem.pending"); assert "Son yedek" in a.text("#recCard"), a.text("#recCard")
+    a.close()
+    a = App(b, width=390); eq(a.ev("history.length"), 0, "başka cihaz boş")
+    with a.pg.expect_file_chooser() as c:
+        a.pg.click("#startRestore")
+    c.value.set_files(path); a.pg.wait_for_function("history.length&&!mem.pending")
+    eq(a.total(), total, "geri yüklenen toplam"); a.reload(); eq(a.total(), total, "yenileyince de hazır")
     a.close()
 
 
 @test
-def tarayicida_veri_saklanmaz(b, info):
-    a = App(b); a.import_("arti.pdf"); a.reload()
-    eq(a.ev("localStorage.length+sessionStorage.length"), 0, "tarayıcı depolaması boş olmalı")
-    eq(a.ev("indexedDB.databases()"), [], "kullanıcı açmadan IndexedDB de boş")
+def yalniz_acmak_bir_sey_yazmaz(b, info):
+    a = App(b); a.reload()
+    eq(a.ev("indexedDB.databases()"), [], "yalnızca açmak hiçbir şey yazmaz")
+    a.import_("arti.pdf"); a.pg.wait_for_function("!mem.pending")
+    eq(a.ev("localStorage.length+sessionStorage.length"), 0, "localStorage/sessionStorage hep boş")
+    eq([list(v) for v in a.ev(DEPO).values()], [["record"]], "yalnızca kaydın kendisi")
     a.close()
 
 
@@ -788,8 +791,8 @@ def donem_dugmeleri_ozet_farki_ve_simgeler(b, info):
 @test
 def menu_ve_ekranlar(b, info):
     a = App(b, width=390)
-    assert not a.pg.is_visible("#tabs"), "veri kaynağı açılmadan menü yok"
-    a.ev("h=>{applyData({history:h});startMobile('test')}", _pide_history())
+    eq(a.ev("[...document.querySelectorAll('#tabs button:not(.hide)')].map(b=>b.dataset.tab)"), ["spend", "budget"], "ekstre yokken yalnızca Özet ve Birikim")
+    a.ev("h=>{applyData({history:h});openRecord()}", _pide_history())
     assert a.pg.is_visible("#tabs"), "menü görünür"
     box = a.pg.locator("#tabs").bounding_box()
     assert box["y"] + box["height"] >= 1300 - 2, "telefonda menü ekranın altında"
@@ -824,7 +827,7 @@ def menu_ve_ekranlar(b, info):
 def islemler_telefonda_kart_ve_gun_basliklari(b, info):
     a = App(b, width=390)
     H = _pide_history() + [{"id": "ayni", "date": "2026-08-20", "stmt": "2026-08-26", "desc": "MAHALLE MANAVI", "amt": 50}]
-    a.ev("h=>{applyData({history:h});startMobile('test')}", H)
+    a.ev("h=>{applyData({history:h});openRecord()}", H)
     a.screen("tx")
     days = a.ev("[...document.querySelectorAll('#alltx tbody tr[data-day]')].map(r=>r.dataset.day)")
     n = a.ev("$('alltx').tBodies[0].rows.length")
@@ -846,15 +849,14 @@ def islemler_telefonda_kart_ve_gun_basliklari(b, info):
 
 
 @test
-def telefonda_kayit_acmadan_ekstre_eklenir(b, info):
+def telefonda_ilk_ekstre_eklenir(b, info):
     a = App(b, width=390)
-    assert a.pg.is_visible("#drop") and a.pg.is_visible("#mobilePanel"), "ekstre alanı kayıt dosyası açmadan da görünür"
+    assert a.pg.is_visible("#drop"), "ekstre alanı ilk açılışta görünür"
     a.pg.set_input_files("#file", f("arti.pdf"))
     a.pg.wait_for_function("!document.getElementById('setup').classList.contains('hide')", timeout=20000)
-    assert a.ev("mobileReady") and "Ekle ve göster" in a.text("#msg"), a.text("#msg")
-    assert "Yeni kayıt başlatıldı" in a.text("#mobileInfo"), "boş kayıt başladığı söylenir"
+    assert "Ekle ve göster" in a.text("#msg"), a.text("#msg")
     a.pg.click("#runTop"); a.pg.wait_for_timeout(200)
-    assert a.ev("history.length") > 0 and a.pg.is_visible("#saveBar"), "üstteki düğme de ekler, kaydet çubuğu çıkar"
+    assert a.ev("history.length") > 0 and not a.pg.is_visible("#saveBar"), "üstteki düğme de ekler; kaydetmek istenmez"
     a.pg.set_input_files("#file", [f("r_tutuyor.pdf"), f("bozuk.pdf")])
     a.pg.wait_for_function("/dosya işlendi/.test(document.getElementById('msg').textContent)", timeout=30000)
     eq(a.ev("[...document.querySelectorAll('#msg .frow')].map(r=>r.className)"), ["frow fok", "frow fbad"], "sonuç kartları durumlarıyla")
@@ -869,7 +871,7 @@ def dar_telefonda_yana_tasma_yok(b, info):
         a = App(b, width=360)
         a.upload_many(["ekstre7.pdf", "ekstre9.pdf", "buyuk.pdf", "taksit.pdf", "arti.pdf"])
         if size == "l":
-            a.pg.click("#memOn"); a.pg.wait_for_selector("#backupNow")
+            a.ev("saveBar('Son değişiklik saklanamadı: cihazda yer kalmadı. Kaybetmemek için dosya olarak indirin.')")
         a.ev(f"()=>{{prefs.size='{size}';applyPrefs()}}")
         for t in ("spend", "tx", "trend", "budget", "more"):
             a.screen(t); a.ev("document.querySelectorAll('details').forEach(d=>d.open=true)"); a.pg.wait_for_timeout(150)
@@ -1670,21 +1672,16 @@ def birikim_varliklar_ve_kur(b, info):
 @test
 def birikim_ekstresiz_telefonda(b, info):
     a = App(b, width=390)
-    assert not a.pg.is_visible("#tabs"), "kayıt açılmadan sekme yok"
-    a.pg.click("#fresh"); a.pg.wait_for_timeout(100)
-    assert a.pg.is_visible("#tabs"), "kayıt açılınca ekstresiz de sekme var"
+    assert a.pg.is_visible("#tabs"), "ekstre yokken de menü var"
     a.pg.click("#tabBudget"); a.pg.wait_for_timeout(100)
-    assert not a.pg.is_visible("#drop") and not a.pg.is_visible("#mobilePanel")
+    assert not a.pg.is_visible("#drop") and not a.pg.is_visible("#startBox button")
     a.pg.fill("#iName", "Maaş"); a.pg.fill("#iAmt", "45.000"); a.pg.click("#iAdd"); a.pg.wait_for_timeout(120)
     a.pg.fill("#eName", "Kira"); a.pg.fill("#eAmt", "15000"); a.pg.click("#eAdd"); a.pg.wait_for_timeout(120)
     eq(a.text("#bLeft"), "₺30.000", "gelir − kira")
     a.pg.fill("#eName", ""); a.pg.click("#eAdd"); a.pg.wait_for_timeout(100)
     assert "ad ve sıfırdan" in a.text("#budget").lower() or "Bir ad" in a.text("#budget"), "boş form uyarısı"
-    assert a.pg.is_visible("#saveBar"), "kaydet çubuğu görünmeli"
-    with a.pg.expect_download() as d:
-        a.pg.click("#dl")
-    path = os.path.join(OUT, "butce.json"); d.value.save_as(path)
-    a.pg.reload(); a.pg.wait_for_function("window.libsReady"); a.pg.set_input_files("#openData", path); a.pg.wait_for_timeout(200)
+    assert not a.pg.is_visible("#saveBar"); a.pg.wait_for_function("!mem.pending"); a.reload()
+    assert a.pg.is_visible("#startBackup") and a.pg.is_visible("#startForget"), "ekstre yokken de yedek ve silme var"
     a.pg.click("#tabBudget"); a.pg.wait_for_timeout(100)
     eq(a.text("#bLeft"), "₺30.000", "tekrar açınca bütçe yerinde")
     a.close()
@@ -2464,7 +2461,7 @@ def ekstre_listesi_silinince_temizlenir(b, info):
     a.import_("e_eylul.pdf")
     eq(a.ev(ST), [["4321", "2026-09-26", [], []]], "silinen ekstreler eklenmiş sayılmaz")
     # yeni boş kayda önceki dosyanın ekstreleri taşınmaz
-    a.ev("()=>{closedCards={'4321':'2026-09-26'};freshMobile('')}")
+    a.ev("()=>{closedCards={'4321':'2026-09-26'};resetData();openRecord()}")
     eq(a.ev("[history.length,Object.keys(statements).length,Object.keys(closedCards).length]"), [0, 0, 0], "yeni kayıt")
     a.close()
 
@@ -2477,7 +2474,7 @@ def yukleme_sonucu_ekranda_ve_geri_alinir(b, info):
     # sonuç satırı ekranda, Kaydet çubuğunun altında kalmıyor
     r = a.ev("(()=>{const m=document.querySelector('#msg .frow').getBoundingClientRect(),s=$('saveBar').getBoundingClientRect(),n=$('nextStep').getBoundingClientRect();return [m.top-s.bottom,innerHeight-90-n.top]})()")
     assert r[0] >= 0 and r[1] > 0, f"sonuç görünmüyor: {r}"
-    eq(a.pg.locator("button:visible", has_text="Kaydet (dosyayı indir)").count(), 1, "tek Kaydet düğmesi")
+    assert not a.pg.is_visible("#saveBar"), "kaydetme düğmesi yok; kendiliğinden saklanır"
     K = "JSON.stringify([history,statements])"
     one = a.ev(K)
     # çoklu yükleme geri alınır: önceki hale birebir döner, 6 sn'lik bildirime bağlı değil
@@ -2510,7 +2507,7 @@ def cevrimdisi_yazisi_yok(b, info):
     a.close()
 
 
-# ---------------------------------------------------------------- Hatırlama (kayıt bu cihazın tarayıcısında)
+# ---------------------------------------------------------------- Hatırlama (kayıt kendiliğinden tarayıcıda)
 class Site:
     """Uygulamayı kökte ve /onizleme/x/ altında yayınlayan yerel sunucu (GitHub Pages düzeni)."""
 
@@ -2582,147 +2579,129 @@ ICERIK = "(()=>{const s=JSON.parse(snapshot());delete s.updated;return s})()"
 
 
 @test
-def telefonda_hatirla_acilista_hazir(b, info):
-    with Site() as site:
-        a = App(b, width=390, url=site.url)
-        a.import_("arti.pdf")
-        assert "görebilir" in a.text("#memBox"), "bu cihazı kullananın görebileceği yazmalı"
-        eq(a.ev("indexedDB.databases()"), [], "düğmeye basmadan saklanmaz")
-        a.pg.click("#memOn"); a.pg.wait_for_selector("#backupNow")
-        assert not a.pg.is_visible("#saveBar"), "hatırlarken Kaydet çubuğu yok"
-        a.ev("undoable('bütçe',()=>{budget.items.push({id:'m',kind:'income',name:'Maaş',amts:[{from:'2026-01',v:45000}],to:'',card:false,every:1})})")
-        a.ev("setPref('theme','dark')")
-        assert not a.pg.is_visible("#saveBar")
-        eq(json.loads(_kayit(a)["text"])["prefs"]["theme"], "dark", "her değişiklik hemen saklanır")
-        icerik, toplam = a.ev(ICERIK), a.total()
-        a.reload()
-        eq(a.total(), toplam, "dosya seçmeden açılır"); eq(a.ev(ICERIK), icerik, "bütçe, tema ve kurallar dahil aynen")
-        assert not a.pg.is_visible("#mobilePanel") and not a.pg.is_visible("#saveBar")
-        assert "Bu cihazda" in a.text("#tbWhere"), a.text("#tbWhere")
-        # yeni ekstre ve geri alma da saklanır
-        a.import_("e_eylul.pdf"); n = a.ev("history.length")
-        eq(len(json.loads(_kayit(a)["text"])["history"]), n, "yeni ekstre saklandı")
-        a.pg.click("#undoImport"); a.pg.wait_for_timeout(150)
-        eq(len(json.loads(_kayit(a)["text"])["history"]), len(icerik["history"]), "geri alma saklandı")
-        eq(a.ev("localStorage.length+sessionStorage.length"), 0)
-        a.close()
+def kendiliginden_hatirlanir(b, info):
+    """Normal site gibi: ekstre eklenir, sayfa kapanıp açılınca her şey hazır; hiçbir şey sorulmaz."""
+    for width in (360, 1200):
+        with Site() as site:
+            a = App(b, width=width, url=site.url, init="window._klasor=0;window.showDirectoryPicker=async()=>{window._klasor++;throw new DOMException('x','AbortError')}")
+            ilk = a.text("body").lower()
+            for soz in ("klasör", "kaydet", "hatırla'", "json", "kayıt dosya", "yeni başla"):
+                assert soz not in ilk, f"ilk ekranda '{soz}' geçmez: {ilk}"
+            eq(a.pg.locator("main button:visible, main label.btn:visible, .drop .btn:visible").filter(has_text="Dosya seç").count(), 1, "tek ekleme düğmesi")
+            a.import_("arti.pdf"); assert not a.pg.is_visible("#saveBar"), "kaydetmek istenmez"
+            a.ev("undoable('bütçe',()=>{budget.items.push({id:'m',kind:'income',name:'Maaş',amts:[{from:'2026-01',v:45000}],to:'',card:false,every:1})})")
+            a.ev("setPref('theme','dark')")
+            eq(json.loads(_kayit(a)["text"])["prefs"]["theme"], "dark", "her değişiklik hemen saklanır")
+            icerik, toplam = a.ev(ICERIK), a.total()
+            a.pg.goto("about:blank"); a.pg.goto(site.url); a.ready()
+            eq(a.total(), toplam, "açılışta hazır"); eq(a.ev(ICERIK), icerik, "bütçe, tema ve kurallar dahil aynen")
+            for sel in ["#drop", ".intro", "#saveBar", "#startBox button", "#oldRestore"]:
+                assert not a.pg.is_visible(sel), f"{sel}: açılışta hiçbir şey sorulmaz"
+            # yeni ekstre ve geri alma da saklanır
+            a.import_("e_eylul.pdf"); n = a.ev("history.length")
+            eq(len(json.loads(_kayit(a)["text"])["history"]), n, "yeni ekstre saklandı")
+            a.pg.click("#undoImport"); a.pg.wait_for_timeout(150)
+            eq(len(json.loads(_kayit(a)["text"])["history"]), len(icerik["history"]), "geri alma saklandı")
+            a.screen("more"); assert "görebilir" in a.text("#recCard"), "cihazı kullananın görebileceği yazar"
+            eq(a.ev("window._klasor"), 0, "klasör penceresi hiç açılmaz")
+            a.close()
 
 
 @test
-def telefonda_hatirla_sil(b, info):
+def tum_verilerimi_sil(b, info):
     with Site() as site:
         a = App(b, width=390, url=site.url)
-        a.import_("arti.pdf"); a.pg.click("#memOn"); a.pg.wait_for_selector("#backupNow"); toplam = a.total()
+        a.import_("arti.pdf"); assert _kayit(a)
         a.screen("more"); a.answer(False); a.pg.click("#memOff"); a.pg.wait_for_timeout(150)
-        assert "yedek" in a.prompts[0].lower(), a.prompts
-        assert _kayit(a), "vazgeçince kayıt durur"
-        a.answer(True); a.pg.click("#memOff"); a.pg.wait_for_timeout(300)
-        eq(a.ev("indexedDB.databases()"), [], "depo boş")
-        assert a.pg.is_visible("#saveBar"), "Kaydet çubuğu geri gelir"
-        a.screen("spend"); eq(a.total(), toplam, "açık sayfadaki veri kalır")
-        a.reload()
-        assert a.pg.is_visible("#mobilePanel"), "sonraki açılış boş"; eq(a.ev("history.length"), 0)
+        assert "yedek" in a.prompts[0].lower() and "geri alınamaz" in a.prompts[0], a.prompts
+        assert _kayit(a) and a.ev("history.length") > 0, "vazgeçince her şey durur"
+        a.ev("undoable('x',()=>{excluded.add('Market')})")
+        a.answer(True); a.pg.click("#memOff"); a.pg.wait_for_function("!history.length"); a.pg.wait_for_timeout(200)
+        eq(a.ev("indexedDB.databases()"), [], "depo boş"); eq(a.ev("[...excluded]"), [])
+        assert a.pg.is_visible("#drop") and not a.pg.is_visible("#saveBar"), "ilk ekrana döner"
+        assert not a.pg.locator("#toast button").count(), "geri alma silinen veriyi getirmez"
+        a.reload(); eq(a.ev("history.length"), 0, "sonraki açılış boş")
+        a.import_("arti.pdf"); assert _kayit(a), "yeni ekstre yine saklanır"
         a.close()
 
 
 @test
-def telefonda_yedek_hatirlatmasi(b, info):
-    with Site() as site:
-        a = App(b, width=390, url=site.url)
-        a.import_("arti.pdf"); a.pg.click("#memOn"); a.pg.wait_for_selector("#backupNow")
-        with a.pg.expect_download() as d:
-            a.pg.click("#backupNow")
-        path = os.path.join(OUT, "yedek.json"); d.value.save_as(path)
-        eq(len(json.load(open(path, encoding="utf-8"))["history"]), a.ev("history.length"), "yedek tam")
-        a.pg.wait_for_timeout(200); eq(a.pg.locator("#backupNow").count(), 0, "yedekten sonra hatırlatma yok")
-        a.ev("undoable('x',()=>{notes.x='y'})"); a.pg.wait_for_timeout(150)
-        eq(a.pg.locator("#backupNow").count(), 0, "yeni yedek varken değişiklikte hatırlatma yok")
-        a.pg.clock.set_fixed_time("2026-10-27T09:00:00"); a.reload()
-        eq(a.pg.locator("#backupNow").count(), 0, "29 gün: erken")
-        a.pg.clock.set_fixed_time("2026-10-29T09:00:00"); a.reload()
-        assert a.pg.is_visible("#backupNow"), "30 gün geçti ve değişiklik var"
-        a.pg.click("#backupLater"); eq(a.pg.locator("#backupNow").count(), 0, "Sonra")
-        a.reload()
-        with a.pg.expect_download():
-            a.pg.click("#backupNow")
-        a.pg.wait_for_timeout(200)
-        a.pg.clock.set_fixed_time("2027-03-01T09:00:00"); a.reload()
-        eq(a.pg.locator("#backupNow").count(), 0, "değişiklik yoksa aylar sonra da hatırlatma yok")
-        a.close()
-
-
-@test
-def telefonda_baska_dosya_acarken_onay(b, info):
+def yedekten_geri_yuklerken_onay(b, info):
     H = lambda d: [{"id": d, "date": "2026-08-01", "desc": d, "amt": 10}]
     with Site() as site:
         a = App(b, width=390, url=site.url)
-        _dosya_ac(a, _dosya("k_ilk.json", {"updated": "2026-09-20T09:00:00.000Z", "history": H("ILK")}))
-        a.pg.click("#memOn"); a.pg.wait_for_function("mem.on&&!mem.pending")
-        eq(a.pg.locator("#backupNow").count(), 0, "dosyadan açılıp değişmeyen kaydın yedeği zaten var")
-        # daha eski dosya: onay; vazgeçince hiçbir şey değişmez
+        a.answer(False); _dosya_ac(a, _dosya("k_ilk.json", {"updated": "2026-09-20T09:00:00.000Z", "history": H("ILK")}))
+        eq(a.prompts, [], "boşken sorulmaz"); assert "1 işlem" in a.text("#msg"), a.text("#msg")
+        # daha eski yedek: onay; vazgeçince hiçbir şey değişmez
         eski = _dosya("k_eski.json", {"updated": "2026-06-01T09:00:00.000Z", "history": H("ESKI")})
-        a.answer(False); _dosya_ac(a, eski)
+        _dosya_ac(a, eski)
         assert "daha eski" in a.prompts[0], a.prompts
         eq(a.ev("history[0].desc"), "ILK"); eq(json.loads(_kayit(a)["text"])["history"][0]["desc"], "ILK")
         a.answer(True); _dosya_ac(a, eski)
         eq(json.loads(_kayit(a)["text"])["history"][0]["desc"], "ESKI", "onaylanınca saklanan da değişir")
-        # daha yeni dosya, yedeklenmemiş değişiklik yok: sorulmaz
+        # daha yeni yedek, yedeklenmemiş değişiklik yok: sorulmaz
         a.answer(False); _dosya_ac(a, _dosya("k_yeni.json", {"updated": "2026-09-28T10:00:00.000Z", "history": H("YENI")}))
         eq(a.prompts, []); eq(a.ev("history[0].desc"), "YENI")
-        # yedeklenmemiş değişiklik varken yeni dosya da sorulur
+        # yedeklenmemiş değişiklik varken yeni yedek de sorulur
         a.ev("undoable('x',()=>{notes.x='y'})")
         a.answer(False); _dosya_ac(a, _dosya("k_yeni2.json", {"updated": "2027-01-01T00:00:00.000Z", "history": H("YENI2")}))
         assert "yedeklenmemiş" in a.prompts[0], a.prompts; eq(a.ev("history[0].desc"), "YENI")
-        # kayıt olmayan dosya (kategori paylaşımı, bozuk) hiçbir şeyi değiştirmez
+        # yedek olmayan dosya (kategori paylaşımı, bozuk) hiçbir şeyi değiştirmez
         for name, body in (("k_kat.json", {"type": "kategoriler", "rules": "Market: X", "overrides": {}}), ("k_dizi.json", [1])):
             a.answer(True); _dosya_ac(a, _dosya(name, body))
             assert "okunamadı" in a.text("#msg"), a.text("#msg"); eq(a.ev("history[0].desc"), "YENI", name)
-        # geçmişi sil: telefonda önceki hal tutulmuyor
+        # geçmişi sil: önceki hal tutulmuyor
         a.screen("more"); a.open_fold("hist"); a.answer(False); a.pg.click("#clr")
         assert "yedek" in a.prompts[0].lower(), a.prompts
         a.close()
 
 
 @test
-def telefonda_bozuk_kayit_silinmez(b, info):
+def bozuk_kayit_silinmez(b, info):
     with Site() as site:
         a = App(b, width=390, url=site.url)
-        a.import_("arti.pdf"); a.pg.click("#memOn"); a.pg.wait_for_selector("#backupNow"); _kayit(a)
+        a.import_("arti.pdf"); _kayit(a)
         _depoya(a, "r.text=r.text.slice(0,200)"); bozuk = _kayit(a)["text"]
         a.reload()
-        assert "açılamadı" in a.text("#msg") and "silinmedi" in a.text("#msg"), a.text("#msg")
-        assert a.pg.is_visible("#mobilePanel"), "dosyadan açılabilir"
+        assert "açılamadı" in a.text("#msg") and "Silinmedi" in a.text("#msg"), a.text("#msg")
         a.import_("e_eylul.pdf")
-        eq(_kayit(a)["text"], bozuk, "üzerine kendiliğinden yazılmaz"); assert a.pg.is_visible("#saveBar")
-        a.answer(False); a.pg.click("#memOn"); a.pg.wait_for_timeout(200)
+        eq(_kayit(a)["text"], bozuk, "üzerine kendiliğinden yazılmaz")
+        assert a.pg.is_visible("#saveBar") and "açılamadığı" in a.text("#saveBar"), a.text("#saveBar")
+        yedek = _dosya("k_bozuk_yerine.json", {"updated": "2026-09-20T09:00:00.000Z", "history": [{"id": "x", "date": "2026-08-01", "desc": "ORNEK", "amt": 10}]})
+        a.answer(False); _dosya_ac(a, yedek)
         assert "açılamayan" in a.prompts[0], a.prompts; eq(_kayit(a)["text"], bozuk)
-        a.answer(True); a.pg.click("#memOn"); a.pg.wait_for_function("mem.on&&!mem.pending")
-        assert _kayit(a)["text"] != bozuk; a.reload(); assert a.ev("history.length") > 0
+        a.answer(True); _dosya_ac(a, yedek)
+        assert _kayit(a)["text"] != bozuk and not a.pg.is_visible("#saveBar"); a.reload(); eq(a.ev("history[0].desc"), "ORNEK")
         a.close()
 
 
 @test
-def telefonda_iki_sekme_birbirini_ezmez(b, info):
+def iki_sekme_birbirini_ezmez(b, info):
     with Site() as site:
         a = App(b, width=390, url=site.url)
-        a.import_("arti.pdf"); a.pg.click("#memOn"); a.pg.wait_for_selector("#backupNow"); _kayit(a)
+        a.import_("arti.pdf"); _kayit(a)
         c = a.second_tab()
-        c.ev("undoable('x',()=>{notes.c='ikinci'})"); yeni = _kayit(c)["text"]
-        a.ev("undoable('x',()=>{notes.a='birinci'})"); a.pg.wait_for_function("!mem.pending")
-        eq(_kayit(a)["text"], yeni, "eski sekme yeni kaydı ezmez")
-        assert a.pg.is_visible("#saveBar") and "başka bir sekmede" in a.text("#saveBar"), a.text("#saveBar")
+        c.import_("e_eylul.pdf"); _kayit(c); n = c.ev("history.length")
+        # sekmeye dönünce son hali gelir, buradaki değişiklik onun üstüne eklenir
+        a.ev("document.dispatchEvent(new Event('visibilitychange'))"); a.pg.wait_for_function(f"history.length==={n}")
+        a.ev("undoable('x',()=>{notes.a='birinci'})"); d = json.loads(_kayit(a)["text"])
+        eq([len(d["history"]), d["notes"]["a"]], [n, "birinci"]); assert not a.pg.is_visible("#saveBar")
+        # sekme habersizken yazarsa yeni kaydı ezmez, nedenini söyler
+        a.ev("undoable('x',()=>{notes.b='yeni'})"); yeni = _kayit(a)["text"]
+        c.ev("undoable('x',()=>{notes.c='eski sekme'})"); eq(_kayit(c)["text"], yeni, "eski sekme yeni kaydı ezmez")
+        assert c.pg.is_visible("#saveBar") and "başka bir sekmede" in c.text("#saveBar"), c.text("#saveBar")
         # başka sekmede silinen kayıt geri yazılmaz
         a.reload(); c.reload(); c.screen("more"); c.answer(True); c.pg.click("#memOff"); c.pg.wait_for_timeout(300)
-        a.ev("undoable('x',()=>{notes.a='2'})"); a.pg.wait_for_function("!mem.pending")
+        a.ev("undoable('x',()=>{notes.a='2'})")
         eq(_kayit(a), None, "silinen kayıt geri gelmez"); assert a.pg.is_visible("#saveBar")
         a.close()
 
 
 @test
-def telefonda_yazilamazsa_kaydet_cubugu(b, info):
+def saklanamazsa_nedeni_yazar(b, info):
     with Site() as site:
         a = App(b, width=390, url=site.url)
-        a.import_("arti.pdf"); a.pg.click("#memOn"); a.pg.wait_for_selector("#backupNow"); _kayit(a)
+        a.import_("arti.pdf"); _kayit(a)
         a.ev("()=>{window._put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=()=>{throw new DOMException('dolu','QuotaExceededError')}}")
         a.ev("undoable('x',()=>{notes.x='y'})"); a.pg.wait_for_function("!mem.pending")
         assert a.pg.is_visible("#saveBar") and "yer kalmadı" in a.text("#saveBar"), a.text("#saveBar")
@@ -2731,19 +2710,21 @@ def telefonda_yazilamazsa_kaydet_cubugu(b, info):
         assert not a.pg.is_visible("#saveBar"), "sonraki kayıt başarılıysa çubuk kalkar"
         eq(json.loads(_kayit(a)["text"])["notes"]["x"], "z")
         a.close()
-        # depo hiç yoksa uygulama bugünkü gibi dosyayla çalışır
+        # depo hiç yoksa uygulama çalışır, dosya olarak indirilebilir
         a = App(b, width=390, url=site.url, init="Object.defineProperty(window,'indexedDB',{get(){throw new DOMException('x','SecurityError')}})")
-        a.import_("arti.pdf"); assert a.pg.is_visible("#saveBar")
-        a.pg.click("#memOn"); a.pg.wait_for_timeout(200)
-        assert a.pg.is_visible("#saveBar") and "izin vermiyor" in a.text("#memBox"), a.text("#memBox")
+        assert "izin vermiyor" in a.text("#msg"), a.text("#msg")
+        a.import_("arti.pdf"); assert a.pg.is_visible("#saveBar") and "izin vermiyor" in a.text("#saveBar"), a.text("#saveBar")
+        with a.pg.expect_download():
+            a.pg.click("#dl")
+        assert not a.pg.is_visible("#saveBar")
         a.close()
 
 
 @test
-def telefonda_canli_ve_onizleme_ayri(b, info):
+def canli_ve_onizleme_ayri(b, info):
     with Site() as site:
         a = App(b, width=390, url=site.url + "onizleme/x/")
-        a.import_("arti.pdf"); a.pg.click("#memOn"); a.pg.wait_for_selector("#backupNow"); _kayit(a)
+        a.import_("arti.pdf"); _kayit(a)
         a.pg.goto(site.url); a.ready()
         eq(a.ev("history.length"), 0, "önizlemedeki kayıt canlı sayfaya karışmaz")
         a.pg.goto(site.url + "onizleme/x/index.html"); a.ready()
@@ -2751,36 +2732,56 @@ def telefonda_canli_ve_onizleme_ayri(b, info):
         a.close()
 
 
+# Eski sürümün hatırladığı klasör: tarayıcının iç dosya alanından (OPFS) gerçek bir klasör tutamacı; izin sorusu taklit edilir
+IZIN = "window._izin='granted';window._mod=[];FileSystemHandle.prototype.requestPermission=async o=>{window._mod.push(o.mode);return window._izin};"
+ESKI = """async t=>{const h=await (await navigator.storage.getDirectory()).getDirectoryHandle('harcamalar',{create:true});
+  if(t!==null){const w=await (await h.getFileHandle('harcama-verisi.json',{create:true})).createWritable();await w.write(t);await w.close()}
+  await dbOp('readwrite',s=>s.put({handle:h},'dir'))}"""
+
+
 @test
-def bilgisayarda_klasor_sorulmaz(b, info):
-    """Bilgisayar da telefon gibi: klasör yok, "Bu cihazda hatırla"dan sonra kayıt açılışta hazır."""
+def eski_klasordeki_kayit_tek_tikla_gelir(b, info):
     with Site() as site:
-        a = App(b, width=1200, url=site.url, init="window._klasor=0;window.showDirectoryPicker=async()=>{window._klasor++;throw new DOMException('x','AbortError')}")
-        assert "lasör" not in a.text("body"), "açılışta klasör sözü geçmez"
-        # eski kayıt dosyası bir kez açılır, hatırla'ya basılır; sonra hiçbir şey sorulmaz
-        _dosya_ac(a, _dosya("eski_klasor.json", {"updated": "2026-09-20T09:00:00.000Z", "history": [{"id": "x", "date": "2026-08-01", "desc": "ORNEK", "amt": 10}]}))
-        a.pg.click("#memOn"); a.pg.wait_for_function("mem.on&&!mem.pending")
-        a.import_("arti.pdf"); toplam = a.total(); _kayit(a); a.reload()
-        eq(a.total(), toplam, "açılışta hazır")
-        for sel in ["#mobilePanel", "#drop", ".intro", "#saveBar", "#memBox button"]:
-            assert not a.pg.is_visible(sel), f"{sel}: açılışta hiçbir şey sorulmaz"
-        # başka kayda geçme ve silme Daha fazla ekranında
-        a.screen("more"); assert a.pg.is_visible("#tbSwitch") and a.pg.is_visible("#memOff") and a.pg.is_visible("#memBackup")
-        eq(a.ev("window._klasor"), 0, "klasör penceresi hiç açılmaz")
+        a = App(b, width=1200, url=site.url, init=IZIN)
+        kayit = json.dumps({"updated": "2026-09-20T09:00:00.000Z", "history": [{"id": "x", "date": "2026-08-01", "desc": "ORNEK", "amt": 10}]})
+        a.ev(ESKI, kayit); a.reload()
+        assert a.pg.is_visible("#oldRestore") and "bulundu" in a.text("#oldBox"), a.text("#oldBox"); eq(a.ev("window._mod"), [], "tıklamadan izin istenmez")
+        # tema değiştirmek (ilk yazma) eski kaydın yerini unutturmaz
+        a.ev("setPref('size','l')"); _kayit(a); a.reload(); assert a.pg.is_visible("#oldRestore")
+        # izin verilmezse bir şey kaybolmaz
+        a.ev("()=>{window._izin='denied'}"); a.pg.click("#oldRestore"); a.pg.wait_for_timeout(200)
+        assert "İzin verilmedi" in a.text("#oldBox"), a.text("#oldBox"); eq(a.ev("history.length"), 0)
+        a.ev("()=>{window._izin='granted'}"); a.pg.click("#oldRestore"); a.pg.wait_for_function("history.length===1&&!mem.pending"); a.pg.wait_for_timeout(200)
+        eq(a.ev("window._mod"), ["read", "read"], "yalnızca okuma izni")
+        eq([list(v) for v in a.ev(DEPO).values()], [["record"]], "klasörün yeri silindi")
+        a.reload(); eq(a.ev("history[0].desc"), "ORNEK"); assert not a.pg.is_visible("#oldRestore")
+        eq(a.ev("async()=>(await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('harcamalar')).getFileHandle('harcama-verisi.json')).getFile()).text()"), kayit, "klasöre yazılmaz")
         a.close()
 
 
 @test
-def eski_surumun_klasoru_soylenir_ve_silinir(b, info):
-    """Önceki sürümde klasör seçmiş kişi: kaydının nerede olduğu yazar; kayıt cihaza alınınca klasörün yeri silinir."""
+def eski_klasordeki_kayit_okunamazsa(b, info):
     with Site() as site:
-        a = App(b, width=1200, url=site.url)
-        a.ev("async()=>{const h=await (await navigator.storage.getDirectory()).getDirectoryHandle('harcamalar',{create:true});await dbOp('readwrite',s=>s.put({handle:h},'dir'))}")
-        a.reload()
-        assert "harcamalar" in a.text("#mobileInfo") and "harcama-verisi.json" in a.text("#mobileInfo"), a.text("#mobileInfo")
-        a.import_("arti.pdf"); a.pg.click("#memOn"); a.pg.wait_for_function("mem.on&&!mem.pending")
-        eq([list(v) for v in a.ev(DEPO).values()], [["record"]], "depoda yalnızca kayıt kalır")
+        a = App(b, width=390, url=site.url, init=IZIN)
+        a.ev(ESKI, None); a.reload(); a.pg.click("#oldRestore"); a.pg.wait_for_timeout(200)
+        assert "bulunamadı" in a.text("#oldBox") and "Yedekten geri yükle" in a.text("#oldBox"), a.text("#oldBox")
+        a.ev(ESKI, '{"history":[{"id":"a'); a.pg.click("#oldRestore"); a.pg.wait_for_timeout(200)
+        assert "okunamadı" in a.text("#oldBox"), a.text("#oldBox"); eq(a.ev("history.length"), 0)
+        # önce yeni ekstre eklense de eski kayıt Daha fazla'dan getirilebilir; değişiklik varsa sorar
+        a.import_("arti.pdf"); n = a.ev("history.length"); a.screen("more")
+        a.ev(ESKI, json.dumps({"history": [{"id": "x", "date": "2026-08-01", "desc": "ORNEK", "amt": 10}]}))
+        a.answer(False); a.pg.click("#recCard #oldRestore"); a.pg.wait_for_timeout(200)
+        eq(len(a.prompts), 1); eq(a.ev("history.length"), n); assert a.pg.is_visible("#recCard #oldRestore"), "vazgeçince öneri durur"
+        a.pg.click("#recCard #oldForget"); a.reload(); eq(a.ev("!!oldDir"), False, "Gerek yok: bir daha sorulmaz"); eq(a.ev("history.length"), n)
         a.close()
+
+
+@test
+def iphone_ana_ekran_onerisi(b, info):
+    a = App(b, width=390, init="Object.defineProperty(navigator,'standalone',{value:false})")
+    assert "Ana Ekrana Ekle" in a.text("#startBox"), a.text("#startBox"); a.close()
+    a = App(b, width=390, init="Object.defineProperty(navigator,'standalone',{value:true})")
+    assert "Ana Ekrana Ekle" not in a.text("#startBox"), "ana ekrandan açılınca öneri yok"; a.close()
 
 
 # ----------------------------------------------------------------
