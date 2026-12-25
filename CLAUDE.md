@@ -131,14 +131,14 @@ Live page: GitHub Pages from the `gh-pages` branch, built by `.github/workflows/
 
 ### Branches
 
-For **every** new feature or fix, work on a **new branch**. Before creating it, ask the owner two things and wait for the answers (do not guess, do not reuse a default):
-1. **The branch name.**
-2. **Which branch to start from.** Do not assume `main`; the owner may want a different base. Offer `main` as the default option.
+**Work directly on `main`** (owner's decision: "her seferinde branch açma artık"). Don't create a branch, don't ask for a branch name or base, don't open a pull request. A branch or a PR only when the owner asks for one; this also overrides a session's default "develop on branch …" setting.
 
-Rules:
-- Never start work on, or push to, a branch the owner has not named in this conversation. Never reuse an old or already-merged branch for new work; if the owner wants the same name again, restart it from the chosen base.
-- Never create a pull request or merge unless the owner asks for it. Ask before deleting branches (remote deletion is often blocked in the cloud environment; then tell the owner to use GitHub's "Delete branch").
-- Before the first commit, make sure the branch is based on the up-to-date base (`git fetch`), so a PR does not carry unrelated history.
+Every push to `main` goes live at once, so:
+- `git fetch` first and work on the up-to-date `main`.
+- The whole test suite must have passed on exactly the code being pushed when `index.html` changed. Never push half-finished work.
+- Never force-push `main`. If a push is rejected, fetch and merge; don't work around a protection rule.
+- After the push, check that the Pages run succeeded and that `gh-pages`' root `index.html` equals `main`'s.
+- Ask before deleting branches (remote deletion is often blocked in the cloud environment; then tell the owner to use GitHub's "Delete branch").
 
 ### Commits
 
