@@ -21,26 +21,28 @@
 <style>
 /* Renkler tek yerde: açık tema varsayılan; koyu tema ve "Oto" (cihazın ayarı) aşağıda. Yazı boyutu html'in font-size'ı. */
 /* Yazı 5 boyut (--fs-*), köşe 3 yuvarlaklık (--r-*); kurallarda başka değer yazılmaz. --fs-xl yalnızca ekranın tek büyük rakamı. */
-:root{--fs-xs:.7rem;--fs-s:.85rem;--fs-m:1rem;--fs-l:1.25rem;--fs-xl:2.25rem;--r-s:4px;--r-m:10px;--r-l:16px}
-:root{--bg:#f6f5f2;--ink:#1d1f1e;--muted:#5b625f;--line:#dcdad4;--acc:#1f6fd1;--accInk:#fff;--good:#13804f;--mustard:#9a6200;--red:#c2410c;--paper:#fff;--field:#f0efeb;
---okBg:#e7f3ec;--okLine:#b9dcc8;--okInk:#15553a;--warnBg:#fff4dc;--warnLine:#ecd29a;--warnInk:#6b4500;--toastBg:#1d1f1e;--toastInk:#fff;--shadow:rgba(30,30,20,.14);color-scheme:light}
-:root[data-theme=dark]{--bg:#000;--ink:#E9EDEB;--muted:#98A29E;--line:#2a2f2e;--acc:#5aa2f2;--accInk:#06101c;--good:#35C2AC;--mustard:#F0B93A;--red:#F0736B;--paper:#111413;--field:#1A1E1D;
---okBg:#0C2420;--okLine:#1C4A42;--okInk:#CFE9E3;--warnBg:#241a0a;--warnLine:#5a4418;--warnInk:#F7E3B0;--toastBg:#1d2322;--toastInk:#E9EDEB;--shadow:rgba(0,0,0,.5);color-scheme:dark}
-@media (prefers-color-scheme:dark){:root[data-theme=auto]{--bg:#000;--ink:#E9EDEB;--muted:#98A29E;--line:#2a2f2e;--acc:#5aa2f2;--accInk:#06101c;--good:#35C2AC;--mustard:#F0B93A;--red:#F0736B;--paper:#111413;--field:#1A1E1D;
---okBg:#0C2420;--okLine:#1C4A42;--okInk:#CFE9E3;--warnBg:#241a0a;--warnLine:#5a4418;--warnInk:#F7E3B0;--toastBg:#1d2322;--toastInk:#E9EDEB;--shadow:rgba(0,0,0,.5);color-scheme:dark}}
+:root{--fs-xs:.7rem;--fs-s:.85rem;--fs-m:1rem;--fs-l:1.25rem;--fs-xl:2.25rem;--r-s:6px;--r-m:12px;--r-l:20px}
+:root{--bg:#f5f6fc;--ink:#171a2b;--muted:#5a607d;--line:#dfe2f0;--acc:#4a4fe0;--accInk:#fff;--good:#13804f;--mustard:#8a5a00;--red:#c2410c;--paper:#fff;--field:#eceef8;
+--okBg:#e7f3ec;--okLine:#b9dcc8;--okInk:#15553a;--warnBg:#fff4dc;--warnLine:#ecd29a;--warnInk:#6b4500;--toastBg:#171a2b;--toastInk:#fff;--shadow:rgba(40,40,110,.12);
+--band:linear-gradient(135deg,#2563eb,#5b45e6 55%,#8b3fe0);--bandInk:#fff;--bandMuted:#eef0ff;--bandChip:rgba(16,10,80,.24);--bandLine:rgba(255,255,255,.3);--bandAcc:#fff;--bandAccInk:#3d3fc9;--bandRed:#ffd3c9;--barSel:linear-gradient(#7c3fe2,#2f62ea);--icoInk:#fff;color-scheme:light}
+:root[data-theme=dark]{--bg:#000;--ink:#eceefa;--muted:#a0a5bd;--line:#2a2d3f;--acc:#9aa0ff;--accInk:#0c0d2b;--good:#35C2AC;--mustard:#F0B93A;--red:#F0736B;--paper:#12131c;--field:#1d1f2e;
+--okBg:#0C2420;--okLine:#1C4A42;--okInk:#CFE9E3;--warnBg:#241a0a;--warnLine:#5a4418;--warnInk:#F7E3B0;--toastBg:#1d1f2e;--toastInk:#eceefa;--shadow:rgba(0,0,0,.5);--band:linear-gradient(135deg,#1d4ed8,#4733c4 55%,#6f2bc0);--barSel:linear-gradient(#a06bf5,#5b7ff5);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root[data-theme=auto]{--bg:#000;--ink:#eceefa;--muted:#a0a5bd;--line:#2a2d3f;--acc:#9aa0ff;--accInk:#0c0d2b;--good:#35C2AC;--mustard:#F0B93A;--red:#F0736B;--paper:#12131c;--field:#1d1f2e;
+--okBg:#0C2420;--okLine:#1C4A42;--okInk:#CFE9E3;--warnBg:#241a0a;--warnLine:#5a4418;--warnInk:#F7E3B0;--toastBg:#1d1f2e;--toastInk:#eceefa;--shadow:rgba(0,0,0,.5);--band:linear-gradient(135deg,#1d4ed8,#4733c4 55%,#6f2bc0);--barSel:linear-gradient(#a06bf5,#5b7ff5);color-scheme:dark}}
 /* Naruto teması: animeden esinlenen renkler (turuncu, lacivert, sarı, kırmızı). Logo/karakter görseli yok; süsler kendi çizdiğimiz basit şekiller. */
 :root[data-theme=naruto]{--bg:#fff6ea;--ink:#1c1a17;--muted:#6a5f52;--line:#f0d9bd;--acc:#e8590c;--accInk:#fff;--good:#2f8a1f;--mustard:#b07a00;--red:#c92a2a;--paper:#fffdf8;--field:#fdeedb;
---okBg:#eaf6e3;--okLine:#bfe0ae;--okInk:#24561a;--warnBg:#fff1c2;--warnLine:#f2c94c;--warnInk:#6b4a00;--toastBg:#1e2a4a;--toastInk:#fff;--shadow:rgba(120,60,0,.15);--navy:#1e2a4a;color-scheme:light}
+--okBg:#eaf6e3;--okLine:#bfe0ae;--okInk:#24561a;--warnBg:#fff1c2;--warnLine:#f2c94c;--warnInk:#6b4a00;--toastBg:#1e2a4a;--toastInk:#fff;--shadow:rgba(120,60,0,.15);--navy:#1e2a4a;
+--band:var(--paper);--bandInk:var(--ink);--bandMuted:var(--muted);--bandChip:var(--field);--bandLine:var(--line);--bandAcc:var(--acc);--bandAccInk:#fff;--bandRed:var(--red);--barSel:linear-gradient(var(--acc),var(--mustard));color-scheme:light}
 @media screen{
 :root[data-theme=naruto] body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbdcbc' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.2 12.0L13.3 12.3L13.3 12.6L13.2 12.9L13.1 13.2L12.9 13.5L12.6 13.8L12.2 14.0L11.8 14.1L11.3 14.1L10.9 14.0L10.4 13.8L10.0 13.5L9.6 13.1L9.3 12.6L9.2 12.0L9.1 11.4L9.2 10.8L9.4 10.1L9.8 9.6L10.3 9.1L10.9 8.7L11.6 8.4L12.4 8.3L13.2 8.4L14.0 8.6L14.7 9.0L15.3 9.6L15.9 10.3L16.3 11.1L16.5 12.0L16.5 13.0L16.3 13.9L15.9 14.8L15.3 15.6L14.5 16.3L13.6 16.9L12.5 17.2L11.4 17.3L10.3 17.2L9.2 16.8L8.2 16.2L7.3 15.4L6.6 14.4L6.1 13.2L5.9 12.0L5.9 10.7L6.2 9.4L6.8 8.2L7.6 7.1L8.7 6.2L9.9 5.6L11.3 5.2L12.7 5.1L14.2 5.3L15.6 5.8L16.9 6.6L18.0 7.6L18.9 8.9L19.5 10.4L19.7 12.0L19.7 13.6L19.3 15.2L18.5 16.7L17.5 18.1L16.1 19.2L14.6 20.0L12.9 20.5L11.1 20.6L9.3 20.3L7.6 19.6L6.0 18.6L4.7 17.3L3.6 15.7L2.9 13.9L2.6 12.0L2.7 10.0L3.2 8.1L4.2 6.3L5.4 4.7L7.0 3.4L8.9 2.5L10.9 1.9L13.1 1.8L15.2 2.2L17.2 2.9L19.1 4.1L20.6 5.7L21.9 7.6L22.7 9.7L23.0 12.0L22.9 14.3L22.2 16.6L21.2 18.7L19.7 20.5L17.8 22.0L15.6 23.1'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:340px;background-position:right -110px top -90px;background-attachment:fixed}
 :root[data-theme=naruto] .head h1::before{content:"";display:inline-block;width:.9em;height:.9em;margin-right:.3em;vertical-align:-.1em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8590c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.2 12.0L13.3 12.3L13.3 12.6L13.2 12.9L13.1 13.2L12.9 13.5L12.6 13.8L12.2 14.0L11.8 14.1L11.3 14.1L10.9 14.0L10.4 13.8L10.0 13.5L9.6 13.1L9.3 12.6L9.2 12.0L9.1 11.4L9.2 10.8L9.4 10.1L9.8 9.6L10.3 9.1L10.9 8.7L11.6 8.4L12.4 8.3L13.2 8.4L14.0 8.6L14.7 9.0L15.3 9.6L15.9 10.3L16.3 11.1L16.5 12.0L16.5 13.0L16.3 13.9L15.9 14.8L15.3 15.6L14.5 16.3L13.6 16.9L12.5 17.2L11.4 17.3L10.3 17.2L9.2 16.8L8.2 16.2L7.3 15.4L6.6 14.4L6.1 13.2L5.9 12.0L5.9 10.7L6.2 9.4L6.8 8.2L7.6 7.1L8.7 6.2L9.9 5.6L11.3 5.2L12.7 5.1L14.2 5.3L15.6 5.8L16.9 6.6L18.0 7.6L18.9 8.9L19.5 10.4L19.7 12.0L19.7 13.6L19.3 15.2L18.5 16.7L17.5 18.1L16.1 19.2L14.6 20.0L12.9 20.5L11.1 20.6L9.3 20.3L7.6 19.6L6.0 18.6L4.7 17.3L3.6 15.7L2.9 13.9L2.6 12.0L2.7 10.0L3.2 8.1L4.2 6.3L5.4 4.7L7.0 3.4L8.9 2.5L10.9 1.9L13.1 1.8L15.2 2.2L17.2 2.9L19.1 4.1L20.6 5.7L21.9 7.6L22.7 9.7L23.0 12.0L22.9 14.3L22.2 16.6L21.2 18.7L19.7 20.5L17.8 22.0L15.6 23.1'/%3E%3C/svg%3E") center/contain no-repeat}
-:root[data-theme=naruto] .hero{position:relative;border-top:6px solid var(--acc);box-shadow:inset 0 3px 0 var(--navy)}
-:root[data-theme=naruto] .hero::after{content:"";position:absolute;right:14px;top:12px;width:30px;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231e2a4a' fill-rule='evenodd' d='M12 1.5L14.6 9.4 22.5 12 14.6 14.6 12 22.5 9.4 14.6 1.5 12 9.4 9.4Z M12 10.2a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6Z'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.85;pointer-events:none}
+:root[data-theme=naruto] .paint{position:relative;border-top:6px solid var(--acc);box-shadow:inset 0 3px 0 var(--navy)}
+:root[data-theme=naruto] .paint::after{content:"";position:absolute;right:14px;top:12px;width:30px;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231e2a4a' fill-rule='evenodd' d='M12 1.5L14.6 9.4 22.5 12 14.6 14.6 12 22.5 9.4 14.6 1.5 12 9.4 9.4Z M12 10.2a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6Z'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.85;pointer-events:none}
 :root[data-theme=naruto] .total{color:var(--acc)}
 :root[data-theme=naruto] main>h2,:root[data-theme=naruto] #out>h2{display:inline-block;border-bottom:4px solid var(--acc);padding-bottom:2px}
 :root[data-theme=naruto] .drop::before{content:"";display:block;width:64px;height:64px;margin:0 auto 4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8590c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h18a9 7 0 0 1-18 0Z' fill='%23ffd8a8'/%3E%3Cpath d='M8 19.5h8'/%3E%3Cpath d='M14 3l6 7M18 2.5l3 7' stroke='%231e2a4a'/%3E%3Cpath d='M7 9c-1-1.5 1-2.5 0-4M10.5 9c-1-1.5 1-2.5 0-4' stroke='%23c92a2a' stroke-width='1.6'/%3E%3Cpath d='M7.5 14.5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0' stroke='%23c92a2a' stroke-width='1.4'/%3E%3C/svg%3E") center/contain no-repeat}
 :root[data-theme=naruto] .toast button{background:var(--acc);color:#fff}
-:root[data-theme=naruto] .cat{border-left:4px solid var(--c,var(--acc))}
+:root[data-theme=naruto] .cat{background:var(--paper);border:1px solid var(--line);margin-bottom:5px;border-left:4px solid var(--c,var(--acc))}
 }
 html{font-size:18px;-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* Android/Samsung tarayıcısı yazıları kendiliğinden büyütmesin */
 html[data-size=s]{font-size:16px}
@@ -148,13 +150,13 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mustard);outli
 @media (max-width:640px){.catview.pie{grid-template-columns:1fr}}
 .donutwrap{position:relative;width:240px;max-width:100%;margin:6px auto 10px}
 .donutwrap svg{display:block;width:100%;height:auto}
-.donutwrap path{cursor:pointer;transition:opacity .12s;transform-origin:120px 120px;animation:dpop .5s ease-out backwards;animation-delay:calc(var(--i,0)*60ms)}
+.donutwrap>svg path{cursor:pointer;transition:opacity .12s;transform-origin:120px 120px;animation:dpop .5s ease-out backwards;animation-delay:calc(var(--i,0)*60ms)}
 @keyframes dpop{from{opacity:0;transform:scale(.85) rotate(-25deg)}}
 .dcenter b{animation:popin .3s ease-out}
-.donutwrap path{stroke:var(--bg)}
-.donutwrap path:focus{outline:none}
-.donutwrap path:focus-visible{stroke:var(--mustard);stroke-width:3}
-.donutwrap.hov path:not(.on){opacity:.35}
+.donutwrap>svg path{stroke:var(--bg)}
+.donutwrap>svg path:focus{outline:none}
+.donutwrap>svg path:focus-visible{stroke:var(--mustard);stroke-width:3}
+.donutwrap.hov>svg path:not(.on){opacity:.35}
 .dcenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
 .dcenter b{font-size:var(--fs-l);letter-spacing:-.01em}
 .dcenter small{max-width:128px;line-height:1.3}
@@ -817,6 +819,93 @@ body[data-tab=tx] #allFold{background:none;border:0;padding:0}
 @media (max-width:640px){html[data-size=l] .acneed li{flex-wrap:wrap}html[data-size=l] .acneed li>span{max-width:calc(100% - 90px)}}
 @media screen and (max-width:640px){.ycats,.ycats small,.ycats th{font-size:var(--fs-xs)}}
 @media print{.kpi,button.kpi{border-color:#cfd4d2}button.kpi b::after{content:none}}
+/* 9. adım: canlı ve renkli görünüm. .paint = renkli alan (Özet'in üstü, Birikim'de kalan): içindeki her şey renk değişkenlerinin --band* karşılığını kullanır.
+   Kutular çerçevesiz beyaz, köşeler yuvarlak, düğmeler hap; onay kutusu satırın içinde; oklar ince. */
+.chev{display:inline-grid;place-items:center;width:12px;height:12px;flex:none}
+.chev::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.cico{border-radius:50%;background:var(--c);color:var(--icoInk)}
+.cico,.catbtn .cico,#alltx .tdesc>.cico,.rowcat .catbtn .cico{border-radius:50%}
+.idots i.p{background:var(--acc)}.idots i,.cbar,.cbar i,.mbar,.mbar span{border-radius:999px}
+.ihero .pill{background:var(--field);color:var(--ink)}
+.inc{display:flex;align-items:center;gap:10px;min-height:40px;padding:0;margin:0;color:var(--ink);font-size:var(--fs-s);cursor:pointer}
+.catlist{padding:4px 12px 10px 14px}
+.total{position:relative;white-space:nowrap}
+.dcenter .cico{margin:0 auto 2px}
+@media screen{
+button,.btn{border-radius:999px}
+.paint,:root:not([data-theme=naruto]) body:not(.has-data):not(.tab-budget) :is(.viewopt>summary,.intro,#drop,#startBox,#booting){--ink:var(--bandInk);--muted:var(--bandMuted);--field:var(--bandChip);--line:var(--bandLine);--acc:var(--bandAcc);--accInk:var(--bandAccInk);--red:var(--bandRed);color:var(--ink)}
+.paint{position:relative;background:var(--band);border-radius:var(--r-l);padding:14px 18px 12px;margin-top:10px}
+.paint select,.paint input{border-color:transparent;font-weight:700}
+.paint option{background:Canvas;color:CanvasText}
+.paint .periodbar{margin:0}
+.paint .pill{background:var(--field);color:var(--ink)}
+.pnav .pstep.ghost{border:0;background:var(--field);border-radius:50%;padding:0}
+.hero{background:none;border:0;border-radius:0;padding:0;align-items:stretch}
+#band .hero{margin-top:12px}
+.hero .herosum{flex:1 1 360px}
+label.btn{display:inline-flex;align-items:center;justify-content:center}
+.viewopt>summary{border-radius:999px}
+.hero>.kpis,#kpis{background:var(--paper);border-radius:var(--r-l);padding:6px 16px}
+#kpis{max-width:none;margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}#kpis:empty{display:none}
+.kpis .kpi:first-child{border-top:0}
+.hero>.paint{margin-top:0}
+.recon.good,.recon.bad{border-color:transparent}
+.bitem{border-color:transparent;border-radius:var(--r-l)}
+.counting{color:transparent!important}.counting::after{content:attr(data-n);position:absolute;left:0;top:0;color:var(--ink)}
+#spark{flex:1 1 280px;min-width:0;align-self:flex-end}#spark:empty{display:none}
+.spark{position:relative;height:60px;margin:0 7px}
+.spark svg{display:block;width:100%;height:100%;overflow:visible}
+.sline{fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.sfill{fill:var(--acc);opacity:.15}
+.spark>i{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px var(--line);transition:left .45s ease,top .45s ease;pointer-events:none}
+.shit{position:absolute;top:0;bottom:0;width:18px;margin-left:-9px}
+.viewbar{justify-content:space-between;margin:16px 0 4px}.viewbar h2{margin:0;font-size:var(--fs-l)}
+.seg{border:0;background:var(--field);border-radius:999px;padding:3px}
+.seg button{border-radius:999px}.seg button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px var(--shadow)}
+.cat{background:none;border:0;border-radius:var(--r-l);margin:0;transition:background-color .2s}
+.cat:has(.catlist){background:var(--paper);margin:4px 0}
+.row{border-radius:var(--r-l);padding-left:6px;padding-right:6px}.row:hover{background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.cico{width:36px;height:36px}
+details.fold,.morecard,.membox,.addcard,.recon,.anom,.excl,.toolbar,.panel,#iFilter{border-radius:var(--r-l);border-color:transparent}
+details.fold,.morecard{background:var(--paper)}details.fold>summary .chev{color:var(--muted)}
+.addcard{padding:4px 16px}
+.mchart{gap:5px}
+.mchart .mcol i{background:linear-gradient(color-mix(in srgb,var(--acc) 48%,var(--paper)),color-mix(in srgb,var(--acc) 24%,var(--paper)))}
+.mchart .mrow.sel .mcol i{background:var(--barSel)}
+.mchart .mrow.fut .mcol i{background:none}
+#tabs{border-top:0}
+#tabs button{border-radius:var(--r-l)}#tabs button[aria-selected=true]{background:none}
+#tabs svg{box-sizing:content-box;width:24px;height:24px;padding:3px 14px;border-radius:999px;transition:background-color .2s}
+#tabs button[aria-selected=true] svg{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+body:not(.has-data):not(.tab-budget) .hright{margin-left:auto}
+:root[data-theme=naruto] .abg{fill:var(--acc)}:root[data-theme=naruto] #band::after{top:76px}
+/* ilk ekran */
+.welcome{flex-direction:column;gap:8px;text-align:center;margin:4px 0 6px}.welcome>p{flex:none}
+.art{width:min(56vw,28vh,240px);height:auto;aspect-ratio:232/228}.abg{fill:var(--bandInk);opacity:.13}
+.wtitle{font-size:var(--fs-l)}.intro .lead{text-align:center;margin:0 auto}.lock>summary{justify-content:center}.lock.help .q{margin-left:0}
+:root:not([data-theme=naruto]) body:not(.has-data):not(.tab-budget){background:var(--band) fixed}
+:root:not([data-theme=naruto]) body:not(.has-data):not(.tab-budget) .viewopt>summary{background:var(--field);border-color:transparent}
+:root:not([data-theme=naruto]) body:not(.has-data):not(.tab-budget) #drop{background:none;border-color:var(--line)}
+:root:not([data-theme=naruto]) body:not(.has-data):not(.tab-budget) .lock{background:none;border-color:transparent;color:var(--ink)}
+:root:not([data-theme=naruto]) body:not(.has-data):not(.tab-budget) #startBox .linkish{color:var(--ink)}
+:root:not([data-theme=naruto]) body:not(.has-data):not(.tab-budget) #msg:not(:empty){background:var(--paper);border-radius:var(--r-l);padding:10px 14px;margin-top:10px}
+.drop .btn{border-radius:999px}
+.empty:not(:has(.tick))::before{content:"";flex:none;width:36px;height:36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='18' fill='%238a90e8' fill-opacity='.2'/%3E%3Cpath fill='%23fff' stroke='%238a90e8' stroke-width='1.6' stroke-linejoin='round' d='M11 8h14v20l-2.300-2-2.400 2-2.300-2-2.300 2-2.400-2-2.300 2z'/%3E%3Cpath stroke='%238a90e8' stroke-width='1.8' stroke-linecap='round' d='M14.500 13h7M14.500 17h4.500'/%3E%3C/svg%3E")}
+}
+@media screen and (max-width:640px){
+/* renkli alan ekranın üstüne ve kenarlarına yapışır */
+#band.paint{margin:0 -16px;padding:14px 16px 14px;border-radius:0 0 var(--r-l) var(--r-l)}
+body.has-data[data-tab=spend] main{padding-top:0}
+body.has-data[data-tab=spend] :is(.head,#startBox,#msg:empty){margin:0}
+body.has-data[data-tab=spend] .head h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.has-data[data-tab=spend] #msg:not(:empty){padding:14px 0 10px}
+#band .hero{gap:4px;flex-direction:column}#band .hero>*{flex:none;width:100%}
+.spark{height:52px}#range{font-size:var(--fs-xs)}
+#drop{border:0;padding:12px 16px}#drop .dropico{display:none}
+}
+@media screen and (min-width:700px){#kpis .kpi:nth-child(2){border-top:0}}
+@media screen and (min-width:1000px){#tabs{border-right:0}#tabs button[aria-selected=true]{background:color-mix(in srgb,var(--acc) 11%,transparent)}#tabs button svg,#tabs button[aria-selected=true] svg{padding:0;background:none}#tabs button{border-radius:999px}}
+@media print{#spark,.inc{display:none!important}.viewbar{justify-content:flex-start}#kpis{max-width:none}.counting::after{content:none}.cico{background:none;color:var(--c)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <script>
@@ -857,7 +946,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 </header>
 <p id="booting" role="status">Harcamalarınız açılıyor…</p>
 <div class="intro">
-<div class="welcome"><span class="wlogo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></span><p class="wtitle">Harcamalarınızı kolayca görün</p></div>
+<div class="welcome"><svg class="art" viewBox="24 4 232 228" aria-hidden="true"><circle class="abg" cx="140" cy="118" r="112"/><g transform="rotate(-7 120 120)"><path fill="#fff" d="M72 42h92v144l-11.5-9-11.5 9-11.5-9-11.5 9-11.5-9-11.5 9-11.5-9-11.5 9z"/><g fill="#c9cff8"><rect x="86" y="62" width="44" height="8" rx="4"/><rect x="86" y="82" width="64" height="8" rx="4"/><rect x="86" y="100" width="54" height="8" rx="4"/><rect x="86" y="118" width="30" height="8" rx="4"/><rect x="86" y="136" width="26" height="8" rx="4"/></g></g><circle cx="178" cy="142" r="46" fill="#fff"/><circle cx="178" cy="142" r="30" fill="none" stroke="#ffd166" stroke-width="13" stroke-dasharray="69.1 119.4" stroke-dashoffset="-0.0" transform="rotate(-90 178 142)"/><circle cx="178" cy="142" r="30" fill="none" stroke="#5eead4" stroke-width="13" stroke-dasharray="48.4 140.1" stroke-dashoffset="-71.6" transform="rotate(-90 178 142)"/><circle cx="178" cy="142" r="30" fill="none" stroke="#ff8fab" stroke-width="13" stroke-dasharray="35.2 153.3" stroke-dashoffset="-122.5" transform="rotate(-90 178 142)"/><circle cx="178" cy="142" r="30" fill="none" stroke="#a5b4fc" stroke-width="13" stroke-dasharray="25.8 162.7" stroke-dashoffset="-160.2" transform="rotate(-90 178 142)"/><g transform="translate(218 66) scale(1.05)"><circle r="20" fill="#ffd166" stroke="#d99400" stroke-width="2.5"/><path d="M-3-11V9c7 0 10-3 10-9M-8-1l10-4M-8 5l10-4" fill="none" stroke="#b87a00" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(56 178) scale(0.8)"><circle r="20" fill="#ffd166" stroke="#d99400" stroke-width="2.5"/><path d="M-3-11V9c7 0 10-3 10-9M-8-1l10-4M-8 5l10-4" fill="none" stroke="#b87a00" stroke-width="3" stroke-linecap="round"/></g></svg><p class="wtitle">Harcamalarınızı kolayca görün</p></div>
 <p class="lead">Kart ekstrenizi ekleyin, kategorilere ayrılsın.</p>
 </div>
 
@@ -874,7 +963,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <span id="saveTxt" style="flex:1 1 14em;min-width:0"></span><button id="dl" style="margin:0">Dosya olarak indir</button>
 </div>
 
-<nav class="tabs hide" id="tabs" role="tablist" aria-label="Bölümler"><button role="tab" id="tabSpend" data-tab="spend" aria-selected="true" aria-controls="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Özet</span></button><button role="tab" id="tabTx" data-tab="tx" aria-selected="false" aria-controls="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg><span>İşlemler</span></button><button role="tab" id="tabTrend" data-tab="trend" aria-selected="false" aria-controls="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg><span>Aylar</span></button><button role="tab" id="tabBudget" data-tab="budget" aria-selected="false" aria-controls="budget"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1z"/><path d="M4 7l11-4 1 4"/><path d="M16 13h.01"/></svg><span>Birikim</span></button><button role="tab" id="tabMore" data-tab="more" aria-selected="false" aria-controls="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>Daha fazla</span></button></nav>
+<nav class="tabs hide" id="tabs" role="tablist" aria-label="Bölümler"><button role="tab" id="tabSpend" data-tab="spend" aria-selected="true" aria-controls="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Özet</span></button><button role="tab" id="tabTx" data-tab="tx" aria-selected="false" aria-controls="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg><span>İşlemler</span></button><button role="tab" id="tabTrend" data-tab="trend" aria-selected="false" aria-controls="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg><span>Aylar</span></button><button role="tab" id="tabBudget" data-tab="budget" aria-selected="false" aria-controls="budget"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1z"/><path d="M4 7l11-4 1 4"/><path d="M16 13h.01"/></svg><span>Birikim</span></button><button role="tab" id="tabMore" data-tab="more" aria-selected="false" aria-controls="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Daha fazla</span></button></nav>
 
 <label class="drop" id="drop">
 <svg class="dropico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
@@ -908,6 +997,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 </section>
 
 <section id="out" class="hide">
+<div class="band" id="band" data-screen="spend tx trend">
 <div class="periodbar" data-screen="spend tx trend"><label for="period">Dönem</label><div class="pnav"><button class="ghost pstep" id="pPrev" aria-label="Önceki dönem" title="Önceki dönem">‹</button><select id="period"></select><button class="ghost pstep" id="pNext" aria-label="Sonraki dönem" title="Sonraki dönem">›</button></div><label for="cardSel" id="cardLbl" class="hide">Kart</label><select id="cardSel" class="hide"></select></div>
 <div id="rangeWrap" class="hide" data-screen="spend tx trend">
 <div class="rangebox"><div><label for="rFrom">Başlangıç</label><input type="date" id="rFrom"></div><div><label for="rTo">Bitiş</label><input type="date" id="rTo"></div></div>
@@ -919,19 +1009,21 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <p class="total" id="total"></p>
 <div id="totalCmp"></div>
 <small id="range"></small></div>
-<div class="kpis" id="kpis"></div>
+<div id="spark"></div>
+</div>
 </div>
 <div data-screen="spend" id="addCard"></div>
+<div data-screen="spend" class="kpis" id="kpis"></div>
 <div data-screen="spend" id="exclInfo"></div>
 <div data-screen="spend" id="anom"></div>
 <div data-screen="spend" id="recon"></div>
-<div data-screen="spend" class="viewbar"><div class="seg" role="group" aria-label="Dağılım görünümü"><button id="vBar" aria-pressed="true">Çubuk</button><button id="vPie" aria-pressed="false">Pasta grafik</button></div></div>
+<div data-screen="spend" class="viewbar"><h2>Kategoriler</h2><div class="seg" role="group" aria-label="Dağılım görünümü"><button id="vBar" aria-pressed="true">Çubuk</button><button id="vPie" aria-pressed="false">Pasta</button></div></div>
 <div data-screen="spend" class="catview" id="catview">
 <div id="pieBox" class="hide"></div>
-<div><div class="strip" id="strip" aria-hidden="true"></div><div id="cats"></div></div>
+<div id="cats"></div>
 </div>
 
-<details data-screen="spend" class="fold" id="topFold" style="--tint:#c98500"><summary><span class="chev" aria-hidden="true">▶</span><h2>En çok harcanan yerler <small id="topCount"></small></h2></summary>
+<details data-screen="spend" class="fold" id="topFold"><summary><span class="chev" aria-hidden="true"></span><h2>En çok harcanan yerler <small id="topCount"></small></h2></summary>
 <table id="top" class="top"></table>
 </details>
 
@@ -943,37 +1035,37 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 </div>
 
 <div class="folds">
-<details class="fold" data-screen="trend" id="monthsFold" style="--tint:#3987e5"><summary><span class="chev" aria-hidden="true">▶</span><h2>Dönemlere göre <small id="monthsCount"></small></h2></summary>
+<details class="fold" data-screen="trend" id="monthsFold"><summary><span class="chev" aria-hidden="true"></span><h2>Dönemlere göre <small id="monthsCount"></small></h2></summary>
 <details class="help"><summary aria-label="Bilgi"><span class="q" aria-hidden="true">?</span></summary><small>Harcamalar, göründükleri ekstrenin dönemine yazılır. Banka geç işlerse bir harcama sonraki dönemde görünebilir.</small></details>
 <p style="margin:0 0 6px"><small id="monthsNote" class="bwarn"></small></p>
 <div id="months"></div>
 </details>
 
-<details class="fold" data-screen="trend" id="instFold" style="--tint:#7d6bd1"><summary><span class="chev" aria-hidden="true">▶</span><h2>Taksitler <small id="instCount"></small></h2></summary>
+<details class="fold" data-screen="trend" id="instFold"><summary><span class="chev" aria-hidden="true"></span><h2>Taksitler <small id="instCount"></small></h2></summary>
 <div id="instCal"></div>
 </details>
 
-<details class="fold" data-screen="trend" id="trendFold" style="--tint:#7d6bd1"><summary><span class="chev" aria-hidden="true">▶</span><h2>Kategori trendleri <small id="trendCount"></small></h2></summary>
+<details class="fold" data-screen="trend" id="trendFold"><summary><span class="chev" aria-hidden="true"></span><h2>Kategori trendleri <small id="trendCount"></small></h2></summary>
 <div id="trends"></div>
 </details>
 
-<details class="fold" data-screen="trend" id="yearFold" style="--tint:#d55181"><summary><span class="chev" aria-hidden="true">▶</span><h2>Yıllık özet <small id="yearCount"></small></h2></summary>
+<details class="fold" data-screen="trend" id="yearFold"><summary><span class="chev" aria-hidden="true"></span><h2>Yıllık özet <small id="yearCount"></small></h2></summary>
 <div id="yearSum"></div>
 </details>
 
-<details class="fold" data-screen="trend" id="recurFold" style="--tint:#199e70"><summary><span class="chev" aria-hidden="true">▶</span><h2>Düzenli ödemeler <small id="recurCount"></small></h2></summary>
+<details class="fold" data-screen="trend" id="recurFold"><summary><span class="chev" aria-hidden="true"></span><h2>Düzenli ödemeler <small id="recurCount"></small></h2></summary>
 <details class="help"><summary aria-label="Bilgi"><span class="q" aria-hidden="true">?</span></summary><small>En az 3 dönemdir benzer tutarla tekrar eden harcamalar. Taksitler dahil değildir.</small></details>
 <table id="recur" class="top"></table>
 </details>
 
-<details class="fold" data-screen="tx" id="allFold" style="--tint:#0e8a8a"><summary><span class="chev" aria-hidden="true">▶</span><h2>Tüm işlemler <small id="allCount"></small></h2></summary>
+<details class="fold" data-screen="tx" id="allFold"><summary><span class="chev" aria-hidden="true"></span><h2>Tüm işlemler <small id="allCount"></small></h2></summary>
 <div id="tagbar"></div>
 <div class="txbar"><input type="search" id="txq" placeholder="İşlem ara… (ör. market, #tatil)" autocomplete="off" aria-label="İşlemlerde ara"><select id="txcat" aria-label="Kategoriye göre süz"><option value="">Tüm kategoriler</option></select></div>
 <div class="scroll"><table id="alltx"></table></div>
 <div id="txMore"></div>
 </details>
 
-<details class="fold" data-screen="tx" id="unkFold" style="--tint:#d95926"><summary><span class="chev" aria-hidden="true">▶</span><h2>Kategorisi bulunamayanlar <small id="unkCount"></small></h2></summary>
+<details class="fold" data-screen="tx" id="unkFold"><summary><span class="chev" aria-hidden="true"></span><h2>Kategorisi bulunamayanlar <small id="unkCount"></small></h2></summary>
 <table id="unk"></table>
 </details>
 
@@ -981,7 +1073,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <div class="vrow"><small>Tema</small><div class="seg" role="group" aria-label="Tema"><button data-theme-set="light">Açık</button><button data-theme-set="dark">Koyu</button><button data-theme-set="auto">Oto</button><button data-theme-set="naruto">Naruto</button></div></div>
 <div class="vrow"><small>Yazı boyutu</small><div class="seg" role="group" aria-label="Yazı boyutu"><button data-size-set="s" aria-label="Küçük yazı" style="font-size:15px">A</button><button data-size-set="m" aria-label="Normal yazı" style="font-size:18px">A</button><button data-size-set="l" aria-label="Büyük yazı" style="font-size:22px">A</button></div></div></div>
 <div class="morecard" data-screen="more" id="recCard"></div>
-<details class="fold" data-screen="more" id="rulesFold" style="--tint:#5b6b8a"><summary><span class="chev" aria-hidden="true">▶</span><h2>Kategori kuralları <small id="rulesCount"></small></h2></summary>
+<details class="fold" data-screen="more" id="rulesFold"><summary><span class="chev" aria-hidden="true"></span><h2>Kategori kuralları <small id="rulesCount"></small></h2></summary>
 <details class="help"><summary aria-label="Bilgi"><span class="q" aria-hidden="true">?</span></summary><small>Açıklamasında anahtar kelime geçen işlem o kategoriye girer; birden çok kelime uyarsa en uzunu geçerlidir. 4 harf ve altındaki kelimeler tam kelime olarak aranır.</small></details>
 <div id="rulesEd"></div>
 <details id="rulesText" class="rtext"><summary>Metin olarak düzenle</summary>
@@ -995,7 +1087,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <div id="sharePreview" class="hide"></div>
 </details>
 
-<details class="fold" data-screen="more" id="hist" style="--tint:#6b7370"><summary><span class="chev" aria-hidden="true">▶</span><h2>Kayıtlı geçmiş</h2></summary>
+<details class="fold" data-screen="more" id="hist"><summary><span class="chev" aria-hidden="true"></span><h2>Kayıtlı geçmiş</h2></summary>
 <p><small id="histInfo"></small></p>
 <button class="ghost danger" id="clr">Geçmişi sil</button>
 </details>
@@ -2057,7 +2149,7 @@ function ReconBox({stmt,multi}){
   }else verdict=hx`<p><small>Ekstrede dönem borcu bulunamadı, karşılaştırma yapılamadı.</small></p>`;
   const dd=S.due!=null?Math.round((S.due-calc)*100)/100:null, okR=dd!=null&&Math.abs(dd)<1;
   return hx`<div><details class=${"panel recon "+(dd==null?"":okR?"good":"bad")} style="margin-top:14px">
-    <summary><span class="chev" aria-hidden="true">▶</span><b>Ekstre kontrolü</b> ${dd==null?null:hx`<span class=${"pill "+(okR?"good":"bad")}>${okR?"✓ Tutuyor":`Fark ${fmt2(dd)}`}</span>`}${multi?hx` <small>kesim ${toDate(stmt).toLocaleDateString("tr-TR")}</small>`:null}</summary>
+    <summary><span class="chev" aria-hidden="true"></span><b>Ekstre kontrolü</b> ${dd==null?null:hx`<span class=${"pill "+(okR?"good":"bad")}>${okR?"✓ Tutuyor":`Fark ${fmt2(dd)}`}</span>`}${multi?hx` <small>kesim ${toDate(stmt).toLocaleDateString("tr-TR")}</small>`:null}</summary>
     <table style="margin-top:8px"><tbody>
       ${hasPrev?row("Önceki dönem borcu (ekstreden)",S.prev):null}
       ${row("+ Bu ekstredeki harcamalar ve taksitler",B)}${row("− İadeler ve indirimler",C)}${hasPrev?row("− Ödemeleriniz",D):null}
@@ -2104,7 +2196,6 @@ function renderPie(posCats,col,ranked,gross,total,allTx){
   const pie=viewMode==="pie";
   $("pieBox").classList.toggle("hide",!pie);
   $("catview").classList.toggle("pie",pie);
-  $("strip").classList.toggle("hide",pie);
   $("vBar").setAttribute("aria-pressed",!pie); $("vPie").setAttribute("aria-pressed",pie);
   if(!pie){preact.render(null,$("pieBox"));return}
   /* Gri kategoriler tek dilimde toplanır */
@@ -2124,7 +2215,7 @@ function renderPie(posCats,col,ranked,gross,total,allTx){
 /* Preact kütüphaneyle birlikte yüklendiği için sınıf ilk kullanımda tanımlanır */
 let DonutC;
 const donutClass=()=>DonutC||(DonutC=class Donut extends preact.Component{
-  state={hov:null};
+  state={hov:null,sel:null};
   disp={}; from=null; p=1; raf=0; timer=0;
   show=i=>{if(this.state.hov!==i)this.setState({hov:i})};
   hide=()=>{if(this.state.hov!==null)this.setState({hov:null})};
@@ -2141,25 +2232,27 @@ const donutClass=()=>DonutC||(DonutC=class Donut extends preact.Component{
     this.p=Math.min(1,(ts-this.t0)/200); this.forceUpdate();
     this.raf=this.p<1?requestAnimationFrame(this.tick):0;
   };
-  render({slices,sum,total,refund,exclNow,onPick},{hov}){
-    const C=120,R1=110,R0=70, e=1-Math.pow(1-this.p,3), disp={};
+  render({slices,sum,total,refund,exclNow,onPick},{hov,sel}){
+    const C=120,R1=112,R0=84, e=1-Math.pow(1-this.p,3), disp={};
     let a=0;
+    const si=slices.findIndex(x=>x.label===sel), cur=hov!=null?hov:si>=0?si:null;
+    const pick=i=>{this.setState({sel:sel===slices[i].label?null:slices[i].label});onPick(i)};
     const paths=slices.map((sl,i)=>{
       const t0=a, t1=a+sl.v/sum*Math.PI*2; a=t1;
       const fr=this.from&&this.from[sl.label]||[t0,t0];
       const a0=fr[0]+(t0-fr[0])*e, a1=fr[1]+(t1-fr[1])*e; disp[sl.label]=[a0,a1];
       const pct=(sl.v/sum*100).toFixed(1);
-      const key=k=>e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onPick(i)}};
-      return hx`<path key=${sl.label} class=${hov===i?"on":""} style=${`--i:${i}`} d=${arcPath(C,C,R0,R1,a0,a1)} fill=${sl.hatch?"url(#hatch)":sl.color} stroke="#000" stroke-width="2" stroke-linejoin="round" data-i=${i} tabindex="0" role="img" aria-label=${`${sl.label}: ${fmt(sl.v)}, yüzde ${pct}`}
-        onPointerMove=${()=>this.show(i)} onPointerLeave=${this.hide} onFocus=${()=>this.show(i)} onBlur=${this.hide} onClick=${()=>onPick(i)} onKeyDown=${key(i)}/>`;
+      const key=k=>e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(i)}};
+      return hx`<path key=${sl.label} class=${cur===i?"on":""} style=${`--i:${i}`} d=${arcPath(C,C,R0,R1,a0,a1)} fill=${sl.hatch?"url(#hatch)":sl.color} stroke="#000" stroke-width="2" stroke-linejoin="round" data-i=${i} tabindex="0" role="img" aria-label=${`${sl.label}: ${fmt(sl.v)}, yüzde ${pct}`}
+        onPointerMove=${()=>this.show(i)} onPointerLeave=${this.hide} onFocus=${()=>this.show(i)} onBlur=${this.hide} onClick=${()=>pick(i)} onKeyDown=${key(i)}/>`;
     });
     this.disp=disp;
-    const sl=hov!=null?slices[hov]:null;
+    const sl=cur!=null?slices[cur]:null;
     return hx`<${preact.Fragment}>
-      <div class=${"donutwrap"+(sl?" hov":"")} id="donut"><svg viewBox="0 0 240 240" aria-label="Harcama dağılımı pasta grafiği">
+      <div class=${"donutwrap"+(hov!=null?" hov":"")} id="donut"><svg viewBox="0 0 240 240" aria-label="Harcama dağılımı pasta grafiği">
         <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill=${GRAY}/><line x1="0" y1="0" x2="0" y2="6" stroke="#3f4543" stroke-width="2.2"/></pattern></defs>
         ${paths}</svg>
-        <div class="dcenter"><span class="nm" id="dName">${sl?sl.label:""}</span><b id="dVal" key=${sl?sl.label:"toplam"}>${fmt(sl?sl.v:sum)}</b><small id="dLbl">${sl?`%${(sl.v/sum*100).toFixed(1)}`:exclNow?"seçili kategoriler":"toplam harcama"}</small></div></div>
+        <div class="dcenter">${sl?hx`<${CatIcon} c=${sl.label} color=${sl.color||GRAY}/>`:null}<span class="nm" id="dName">${sl?sl.label:""}</span><b id="dVal" key=${sl?sl.label:"toplam"}>${fmt(sl?sl.v:sum)}</b><small id="dLbl">${sl?`%${(sl.v/sum*100).toFixed(1)}`:exclNow?"seçili kategoriler":"toplam harcama"}</small></div></div>
       <div class="tip" id="dTip" style=${sl&&sl.detail?"display:block":"display:none"}>${sl&&sl.detail?hx`<span class="sw" style=${"background:"+GRAY}></span><b>${sl.label}</b><br/><small>${sl.detail.map(([c,v])=>hx`<${preact.Fragment} key=${c}>${c} ${fmt(v)}<br/><//>`)}</small>`:null}</div>
       ${refund<0?hx`<p class="pienote">İadeler (${fmt(refund)}) grafikte gösterilmez; net toplam ${fmt(total)}.</p>`:null}
     <//>`;
@@ -2380,6 +2473,27 @@ function iconOf(c){const w=" "+norm(c)+" ";const hit=ICON_WORDS.find(([k])=>w.in
 function CatIcon({c,color}){
   return hx`<span class="cico" style=${`--c:${color}`} aria-hidden="true"><svg viewBox="0 0 24 24">${iconOf(c).map(d=>hx`<path key=${d} d=${d}/>`)}</svg></span>`;
 }
+/* Toplam yeni rakama sayarak gelir. Gerçek rakam hemen yazılır (ekran okuyucu da onu okur); sayan rakam üstüne ::after ile çizilir */
+function countTo(el,to){
+  const from=el._v; el._v=to; el.textContent=fmt(to);
+  const end=()=>{cancelAnimationFrame(el._raf);clearTimeout(el._tm);el.classList.remove("counting");delete el.dataset.n};
+  end();
+  if(from==null||Math.abs(from-to)<1||!el.checkVisibility||!el.checkVisibility()||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  let t0=0; const step=ts=>{t0=t0||ts;const p=Math.min(1,(ts-t0)/450);el.dataset.n=fmt(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)el._raf=requestAnimationFrame(step);else end()};
+  el.dataset.n=fmt(from); el.classList.add("counting"); el._raf=requestAnimationFrame(step); el._tm=setTimeout(end,700);
+}
+/* Toplamın altındaki çizgi: son 12 dönemin toplamları, seçili dönem noktalı */
+function Spark({pts,sel}){
+  if(pts.length<3)return null;
+  const vs=pts.map(x=>x[1]), mn=Math.min(...vs), mx=Math.max(...vs);
+  const P=vs.map((v,i)=>[i/(vs.length-1)*100,mx-mn<1?50:90-(v-mn)/(mx-mn)*80]);
+  let d="M"+P[0]; for(let i=1;i<P.length;i++){const m=(P[i-1][0]+P[i][0])/2;d+=`C${m},${P[i-1][1]} ${m},${P[i][1]} ${P[i]}`}
+  const n=pts.findIndex(x=>x[0]===sel);
+  return hx`<div class="spark" role="img" aria-label=${`Son ${pts.length} dönem: ${pts.map(([k,v])=>`${periodLabel(k,true)} ${fmt(v)}`).join(", ")}`}>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="sfill" d=${d+"L100,100L0,100Z"}/><path class="sline" d=${d}/></svg>
+    ${pts.map(([k,v],i)=>hx`<span key=${k} class="shit" style=${`left:${P[i][0]}%`} title=${`${periodLabel(k,true)}: ${fmt(v)}`}></span>`)}
+    ${n>=0?hx`<i style=${`left:${P[n][0]}%;top:${P[n][1]}%`}></i>`:null}</div>`;
+}
 /* Liste yeniden çizilirken satırlar eski yerinden yenisine kayar (FLIP); hareket azaltılmışsa atlanır */
 function flipList(el,draw){
   const prev=new Map(); [...el.children].forEach(c=>{if(c.dataset.k)prev.set(c.dataset.k,c.getBoundingClientRect().top)});
@@ -2454,7 +2568,7 @@ function detectAnomalies(tx){
 function AnomBox({list}){
   if(!list.length)return null;
   const hide=id=>undoable("Uyarı gizlendi",()=>dismissed.add(id));
-  return hx`<details class="anom" role="status"><summary><b>Dikkat edilmesi gereken ${list.length} harcama</b><span class="chev" aria-hidden="true">▶</span></summary>
+  return hx`<details class="anom" role="status"><summary><b>Dikkat edilmesi gereken ${list.length} harcama</b><span class="chev" aria-hidden="true"></span></summary>
     ${list.map(a=>hx`<div class="arow" key=${a.id}><span class="aic" aria-hidden="true">${a.type==="dup"?"⧉":"↑"}</span><div><${AnBtn} desc=${a.t.desc}/> <small>${a.t.date?toDate(a.t.date).toLocaleDateString("tr-TR"):""}</small><br/><small>${a.type==="dup"?`Aynı gün aynı tutarda ${a.n} kez: ${fmt2(a.t.amt)}. Çift çekim olabilir, ekstreyi kontrol edin.`:`${fmt(a.t.amt)}; bu yerdeki ortalamanızın (${fmt(a.avg)}) ${Math.round(a.t.amt/a.avg)} katı.`}</small></div><button class="x" data-dismiss=${a.id} title="Bu uyarıyı bir daha gösterme" onClick=${()=>hide(a.id)}>Gösterme</button></div>`)}
   </details>`;
 }
@@ -2717,7 +2831,7 @@ function FixedItem({i,m,bm}){
   const msg=bView.msg&&bView.msg.k===i.id?bView.msg.text:"";
   return hx`<div class="bitem" data-item=${i.id}>
     <button class="bihead" aria-expanded=${String(open)} onClick=${toggle}><span class="nm">${i.name}${i.card?hx` <span class="delta down">kartla ödeniyor</span>`:null}<br/><small>${(i.every||1)>1?`${everyLabel(i.every)} · `:""}${monthName(i.amts[0].from)} başından${i.to?` ${monthName(i.to)} sonuna kadar`:""}${i.amts.length>1?` · ${i.amts.length} tutar`:""}</small></span>
-      <b>${v?fmt(v):hx`<small>bu ay yok</small>`}</b><span class="chev" aria-hidden="true">▶</span></button>
+      <b>${v?fmt(v):hx`<small>bu ay yok</small>`}</b><span class="chev" aria-hidden="true"></span></button>
     ${hits.length?hx`<p class="bhint"><small>Ekstrede de var: ${hits[0].desc} (${fmt(hits.reduce((s,t)=>s+t.amt,0))}). Kartla mı ödeniyor?</small></p>`:null}
     ${open?hx`<div class="bibody">
       ${i.src?hx`<p class="bnote"><small>Hesap özetinden eklendi</small></p>`:null}
@@ -3351,7 +3465,7 @@ function BudgetTab(){
   return hx`<div class="budget">
     <${BankImport}/>
     <div class="bbar"><label for="bMonth">Ay</label><select id="bMonth" onChange=${e=>{bView.month=e.target.value;renderBudget()}}>${months.slice().reverse().map(k=>hx`<option key=${k} value=${k} selected=${k===m}>${monthName(k)}${k>now?" (tahmini)":""}</option>`)}</select></div>
-    <div class="hero"><div class="herosum"><h2>${monthName(m)} · kalan</h2><p class=${"total"+(bm.left<0?" neg":"")} id="bLeft">${fmt(bm.left)}</p><small>gelir − sabit giderler − kart harcaması</small></div>
+    <div class="hero"><div class="herosum paint"><h2>${monthName(m)} · kalan</h2><p class=${"total"+(bm.left<0?" neg":"")} id="bLeft">${fmt(bm.left)}</p><small>gelir − sabit giderler − kart harcaması</small></div>
       <div class="kpis">${cards.map(c=>hx`<${KpiCard} key=${c.label} ...${c}/>`)}</div></div>
     ${bView.kpi?hx`<${KpiItems} kind=${bView.kpi} m=${m}/>`:null}
     ${bm.income>0&&seg.length?hx`<div class="strip" aria-hidden="true">${seg.map(([l,v,c])=>hx`<span key=${l} style=${`width:${v/base*100}%;background:${c}`} title=${l}></span>`)}</div>
@@ -3359,7 +3473,7 @@ function BudgetTab(){
     ${bm.hasStmt?null:hx`<p class="bnote" id="bStatus"><small>${bm.tx.length?`Ekstre henüz yok; planlanan taksitler (${fmt(plan)}) sayıldı`:"Bu ay için ekstre yok"}</small></p>`}
     ${exNow.length?hx`<p class="bnote"><small class="bwarn">${exNow.join(", ")} dahil değil</small></p>`:null}
 
-    <details class="fold" id="bMonths" style="--tint:#3987e5"><summary><span class="chev" aria-hidden="true">▶</span><h2>Aylara göre</h2></summary>
+    <details class="fold" id="bMonths"><summary><span class="chev" aria-hidden="true"></span><h2>Aylara göre</h2></summary>
     <${Help}>* Ekstre henüz yok, yalnızca planlanan taksitler sayıldı. – O ay için ekstre yok. Kartla ödenen sabit giderler Kart sütunundadır.<//>
     <div class="scroll"><table class="btable"><thead><tr><th>Ay</th><th class="n">Gelir</th><th class="n">Sabit</th><th class="n">Kart</th><th class="n">Kalan</th></tr></thead>
       <tbody>${rows.length?rows.map(x=>hx`<tr key=${x.m} data-m=${x.m} class=${[x.m===m?"on":"",x.m>now?"fut":""].join(" ").trim()} onClick=${()=>{bView.month=x.m;renderBudget()}}>
@@ -3485,7 +3599,7 @@ function RuleCard({r,count,samples,open,q}){
   const toggle=()=>{rulesEd.open.has(r.cat)?rulesEd.open.delete(r.cat):rulesEd.open.add(r.cat);rulesEd.msg=null;renderRulesEd()};
   const msg=rulesEd.msg&&rulesEd.msg.cat===r.cat?rulesEd.msg:null;
   return hx`<div class="rcard" key=${r.cat} data-k=${r.cat}>
-    <button class="rhead" aria-expanded=${String(open)} onClick=${toggle}><span class="rname">${r.cat}</span><small>${r.keys.length} kelime · ${count} işlem</small><span class="chev" aria-hidden="true">▶</span></button>
+    <button class="rhead" aria-expanded=${String(open)} onClick=${toggle}><span class="rname">${r.cat}</span><small>${r.keys.length} kelime · ${count} işlem</small><span class="chev" aria-hidden="true"></span></button>
     ${open?hx`<div class="rbody">
       <div class="chips">${r.keys.length?r.keys.map(k=>hx`<span class=${"kchip"+(hitKey(k)?" hit":"")} key=${k}>${k}${norm(k).length<=4?hx`<i title="4 harf ve altı: yalnızca tam kelime olarak eşleşir">·</i>`:null}<button class="kx" aria-label=${k+" kaldır"} data-rmkey=${k} onClick=${()=>removeKey(r.cat,k)}>✕</button></span>`):hx`<small>Henüz anahtar kelime yok.</small>`}</div>
       <${KeyAdder} cat=${r.cat}/>
@@ -3576,7 +3690,7 @@ function AddCard(){
   const reopen=c=>undoable(`${cardName(c,all)} yeniden takip ediliyor`,()=>{delete closedCards[c.card]});
   const late=cs.filter(c=>c.missing.length||c.gaps.length);
   return hx`<section class=${"addcard"+(fresh?" fresh":"")} id="addBox" aria-label="Yeni ekstre ekle">
-    <details id="acMore"><summary><span class="chev" aria-hidden="true">▶</span><b>${fresh?"✓ Kart ekstreleri güncel":"Yeni ekstre ekle"}</b>${miss?hx` <span class="pill warn" id="acMissN">${miss} dönem eksik</span>`:null}</summary>
+    <details id="acMore"><summary><span class="chev" aria-hidden="true"></span><b>${fresh?"✓ Kart ekstreleri güncel":"Yeni ekstre ekle"}</b>${miss?hx` <span class="pill warn" id="acMissN">${miss} dönem eksik</span>`:null}</summary>
       <ul class="aclist">
         ${cs.map(c=>hx`<li key=${c.card} data-info=${c.card}><span class="acname">${cardName(c,all)}</span><small>son ekstre ${dTR(c.last)}</small></li>`)}
         ${noSt?hx`<li key="xls"><span class="acname">Excel/CSV dökümleri</span><small>son işlem ${dTR(noSt)}</small></li>`:null}
@@ -3603,6 +3717,7 @@ function render(){
   if(!history.length&&tab!=="budget")tab="spend";
   $("tabs").classList.toggle("hide",!srcOpen); document.body.classList.toggle("has-nav",srcOpen);
   document.body.classList.toggle("tab-budget",tab==="budget"); document.body.dataset.tab=tab;
+  $("band").classList.toggle("paint",tab==="spend");
   $("pageTitle").textContent=srcOpen?{spend:"Özet",tx:"İşlemler",trend:"Aylar",budget:"Birikim",more:"Daha fazla"}[tab]:"Harcama analizi";
   document.querySelectorAll("#tabs [data-tab]").forEach(b=>{b.setAttribute("aria-selected",String(b.dataset.tab===tab));if(b.dataset.tab!=="spend"&&b.dataset.tab!=="budget")b.classList.toggle("hide",!history.length)});
   renderBudget(); renderMem();
@@ -3631,7 +3746,7 @@ function render(){
   const fullTotal=allTx.reduce((s,t)=>s+t.amt,0);
   const total=tx.reduce((s,t)=>s+t.amt,0);
   const gross=tx.filter(t=>t.amt>0).reduce((s,t)=>s+t.amt,0)||1;
-  $("total").textContent=fmt(total);
+  countTo($("total"),total);
   const exNow=[...excluded].map(c=>[c,allTx.filter(t=>t.cat===c).reduce((s,t)=>s+t.amt,0)]).filter(([,v])=>v!==0);
   $("totalTitle").textContent=exNow.length?"Seçili kategorilerin toplamı":"Toplam harcama";
   preact.render(excluded.size?hx`<div class="excl">Tüm harcama ${fmt(fullTotal)}${exNow.map(([c,v])=>` − ${c} ${fmt(v)}`)} = <b>${fmt(total)}</b><button class="ghost" id="inclAll" onClick=${()=>undoable("Tüm kategoriler dahil edildi",()=>excluded.clear())}>Hepsini dahil et</button></div>`:null,$("exclInfo"));
@@ -3662,8 +3777,6 @@ function render(){
   catColor=colorOf;
   const col={}; cats.forEach(([c])=>col[c]=colorOf(c));
   renderPie(posCats,col,ranked,gross,total,allTx);
-  
-  preact.render(posCats.map(([c,v])=>hx`<span key=${c} style=${`width:${v/gross*100}%;background:${col[c]}`} title=${c}></span>`),$("strip"));
   renderKpis({p,isRange,rf,rt,tx,total,upcoming,posCats,gross,cmp,byCat});
   const catNames=[...new Set(rules.map(r=>r.cat))];
   const catOpts=[...new Set([...catNames,"Diğer"])];
@@ -3679,10 +3792,9 @@ function render(){
     }
     return hx`<div class="cat" key=${c} data-k=${c} style=${`--c:${col[c]}`}>
       <div class=${"catrow"+(off?" off":"")}>
-        <label class="inc" title=${off?"Toplama dahil et":"Toplamdan çıkar"}><input type="checkbox" data-inc=${c} checked=${!off} aria-label=${c+" toplama dahil"} onChange=${e=>{const on=e.target.checked;undoable(on?`${c} toplama dahil edildi`:`${c} toplamdan çıkarıldı`,()=>on?excluded.delete(c):excluded.add(c))}}/></label>
-        <button class="row" data-cat=${c} aria-expanded=${String(open)} onClick=${()=>{openCats.has(c)?openCats.delete(c):openCats.add(c);render()}}><${CatIcon} c=${c} color=${col[c]}/><span class="nm"><span class="cn">${c}</span> <small>(${allTx.filter(t=>t.cat===c).length})</small>${cmp&&!off?hx` <${Delta} now=${v} prev=${cmp.prev[c]||0} p=${cmp.prevP}/>`:null}${v>0&&!off?hx`<span class="cbar"><i style=${`width:${v/maxCat*100}%`}></i></span>`:null}</span><span class="pct">${v>0&&!off?`%${(v/gross*100).toFixed(1)}`:off?"çıkarıldı":""}</span><b class="amt">${fmt(v)}</b><span class="chev" aria-hidden="true">▶</span></button>
+        <button class="row" data-cat=${c} aria-expanded=${String(open)} onClick=${()=>{openCats.has(c)?openCats.delete(c):openCats.add(c);render()}}><${CatIcon} c=${c} color=${col[c]}/><span class="nm"><span class="cn">${c}</span> <small>(${allTx.filter(t=>t.cat===c).length})</small>${cmp&&!off?hx` <${Delta} now=${v} prev=${cmp.prev[c]||0} p=${cmp.prevP}/>`:null}${v>0&&!off?hx`<span class="cbar"><i style=${`width:${v/maxCat*100}%`}></i></span>`:null}</span><span class="pct">${v>0&&!off?`%${(v/gross*100).toFixed(1)}`:off?"çıkarıldı":""}</span><b class="amt">${fmt(v)}</b><span class="chev" aria-hidden="true"></span></button>
       </div>
-      ${open?hx`<div class="catlist">${subs}<table>${c==="Diğer"?groupByDesc(items).map(d=>hx`<${UnkRow} key=${norm(d.desc)} d=${d} catNames=${catNames}/>`)
+      ${open?hx`<div class="catlist"><label class="inc" title=${off?"Toplama dahil et":"Toplamdan çıkar"}><input type="checkbox" data-inc=${c} checked=${!off} aria-label=${c+" toplama dahil"} onChange=${e=>{const on=e.target.checked;undoable(on?`${c} toplama dahil edildi`:`${c} toplamdan çıkarıldı`,()=>on?excluded.delete(c):excluded.add(c))}}/><span>Toplama dahil</span></label>${subs}<table>${c==="Diğer"?groupByDesc(items).map(d=>hx`<${UnkRow} key=${norm(d.desc)} d=${d} catNames=${catNames}/>`)
         :items.map((t,n)=>hx`<${TxRow} key=${t.id||n} t=${t} catOpts=${c==="İadeler ve indirimler"?null:catOpts}/>`)}</table></div>`:null}
     </div>`;
   }),$("cats")));
@@ -3699,6 +3811,8 @@ function render(){
   $("monthsNote").textContent=excluded.size?`${[...excluded].join(", ")} dahil değil`:"";
   const curM=iso(new Date()).slice(0,7);
   const past=Object.entries(byM).sort().filter(([k])=>k<=curM).slice(-12), fut=Object.entries(byM).sort().filter(([k])=>k>curM);
+  const pk=Object.keys(byM).filter(k=>k<=curM).sort(), pi=pk.indexOf(p);
+  preact.render(hx`<${Spark} pts=${(pi>=0&&pi<pk.length-12?pk.slice(Math.max(0,pi-11),pi+1):pk.slice(-12)).map(k=>[k,byM[k]])} sel=${p}/>`,$("spark"));
   const ms=[...past,...fut], mx=Math.max(...ms.map(m=>m[1]),1);
   const upAll=history.filter(t=>t.est==="future");
   preact.render(hx`<${InstCal} up=${upAll}/>`,$("instCal"));

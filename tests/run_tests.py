@@ -107,6 +107,13 @@ class App:
         (self.pg.locator(sel) if isinstance(sel, str) else sel).click(); self.pg.wait_for_timeout(100)
         self.pg.click(f"#sheet .pk[data-cat='{cat}']"); self.pg.wait_for_timeout(150)
 
+    def include(self, cat, on):
+        """Kategorinin satırını açar, "Toplama dahil" kutusunu değiştirir, açtıysa geri kapatır."""
+        row = f"#cats .row[data-cat='{cat}']"; closed = self.pg.get_attribute(row, "aria-expanded") == "false"
+        if closed: self.pg.click(row)
+        self.pg.set_checked(f"#cats input[data-inc='{cat}']", on)
+        if closed: self.pg.click(row)
+
     def text(self, sel):
         return self.pg.inner_text(sel)
 
@@ -463,7 +470,7 @@ def kategori_ice_aktar_tam_kayit_ve_bozuk_dosya(b, info):
 def kategori_cikarma_ve_tarih_araligi(b, info):
     a = App(b); a.import_("wp_ayri.pdf"); a.period("2026-08")
     eq(a.total(), "₺28.339", "Ağustos toplam")
-    a.pg.uncheck("input[data-inc='Taksitler']"); a.pg.wait_for_timeout(100)
+    a.include("Taksitler", False); a.pg.wait_for_timeout(100)
     eq(a.total(), "₺5.813", "taksitler çıkınca")
     snap = a.ev("snapshot()"); a.ev("s=>{applyData(JSON.parse(s));render()}", snap)
     eq(a.ev("[...excluded]"), ["Taksitler"], "çıkarma kaydediliyor")
@@ -477,7 +484,7 @@ def kategori_cikarma_ve_tarih_araligi(b, info):
 @test
 def pasta_grafik(b, info):
     a = App(b); a.import_("wp_ayri.pdf"); a.period("2026-08")
-    a.pg.click("#vPie"); a.pg.uncheck("input[data-inc='Taksitler']"); a.pg.wait_for_timeout(150)
+    a.pg.click("#vPie"); a.include("Taksitler", False); a.pg.wait_for_timeout(150)
     labels = a.ev("[...document.querySelectorAll('#donut path')].map(p=>p.getAttribute('aria-label').split(':')[0])")
     assert "Taksitler" not in labels and "Akaryakıt" in labels, labels
     bb = a.pg.locator("#donut svg").bounding_box(); s = bb["width"] / 240
@@ -654,12 +661,12 @@ def arayuz_kutuphanesi_gomulu_ve_ag_yok(b, info):
 @test
 def kategori_listesi_yerinde_guncellenir(b, info):
     a = App(b); a.import_("arti.pdf")
-    a.ev("document.querySelector('#cats input[data-inc]').dataset.isaret='1'")
+    a.ev("document.querySelector('#cats button.row').dataset.isaret='1'")
     rows = a.pg.locator("#cats button.row")
     rows.nth(1).click(); a.pg.wait_for_timeout(100)
     eq(rows.nth(1).get_attribute("aria-expanded"), "true", "satır açılmalı")
     assert a.pg.is_visible("#cats .catlist"), "işlem listesi görünmeli"
-    eq(a.ev("document.querySelector('#cats input[data-inc]').dataset.isaret"), "1", "DOM yeniden yaratılmamalı, yerinde güncellenmeli")
+    eq(a.ev("document.querySelector('#cats button.row').dataset.isaret"), "1", "DOM yeniden yaratılmamalı, yerinde güncellenmeli")
     calls = a.ev("()=>{window._n=0;const o=openAnalysis;openAnalysis=d=>{window._n++;return o(d)};return 0}")
     a.pg.locator("#cats .catlist button[data-an]").first.click(); a.pg.wait_for_timeout(100)
     eq(a.ev("window._n"), 1, "analiz tek kez açılmalı (çift dinleyici yok)")
@@ -694,7 +701,7 @@ def pasta_grafik_yerinde_guncellenir(b, info):
     assert a.text("#dVal") != total0, "üzerine gelince dilimin tutarı görünmeli"
     a.pg.mouse.move(2, 2); a.pg.wait_for_timeout(100)
     eq(a.text("#dName"), "", "ayrılınca ad silinmeli"); eq(a.text("#dVal"), total0, "ayrılınca toplam dönmeli")
-    a.pg.uncheck("input[data-inc='Ulaşım']"); a.pg.wait_for_timeout(500)
+    a.include("Ulaşım", False); a.pg.wait_for_timeout(500)
     eq(a.ev("document.querySelectorAll('#donut path').length"), n0 - 1, "dışlanan kategorinin dilimi kalkmalı")
     eq(a.ev("document.querySelector('#donut path').dataset.isaret"), "1", "dilim DOM'u yeniden yaratılmamalı")
     a.pg.focus("#donut path >> nth=1"); a.pg.keyboard.press("Enter"); a.pg.wait_for_timeout(150)
@@ -714,7 +721,7 @@ def pasta_grafik_hareket_azaltilinca_animasyonsuz(b, info):
     pg.wait_for_function("!document.getElementById('setup').classList.contains('hide')", timeout=20000)
     pg.click("#run"); pg.wait_for_timeout(150); pg.click("#vPie"); pg.wait_for_timeout(50)
     eq(pg.evaluate("getComputedStyle(document.querySelector('#donut path')).animationName"), "none", "animasyon kapalı olmalı")
-    pg.uncheck("input[data-inc='Ulaşım']"); pg.wait_for_timeout(50)
+    pg.click("#cats .row[data-cat='Ulaşım']"); pg.uncheck("input[data-inc='Ulaşım']"); pg.wait_for_timeout(50)
     eq(pg.evaluate("document.querySelectorAll('#donut path').length"), 3, "hemen son durumda olmalı")
     assert not errs, errs
     ctx.close()
@@ -1024,10 +1031,10 @@ def geri_al(b, info):
     eq(a.ev("history.length"), n - 1, "silindi")
     a.ev("document.activeElement&&document.activeElement.blur()"); a.pg.keyboard.press("Control+z"); a.pg.wait_for_timeout(150)
     eq(a.ev("history.length"), n, "Ctrl+Z silmeyi geri almalı"); eq(a.total(), total, "toplam aynı")
-    a.screen("spend"); a.pg.uncheck("input[data-inc='Akaryakıt']"); a.pg.wait_for_timeout(150)
+    a.screen("spend"); a.include("Akaryakıt", False); a.pg.wait_for_timeout(150)
     assert a.total() != total
     a.pg.click("#undoBtn"); a.pg.wait_for_timeout(150); eq(a.total(), total, "dışlama geri alınmalı")
-    a.pg.uncheck("input[data-inc='Akaryakıt']"); a.pg.wait_for_timeout(6300)
+    a.include("Akaryakıt", False); a.pg.wait_for_timeout(6300)
     eq(a.ev("$('toast').textContent"), "", "bildirim 6 sn sonra kaybolmalı")
     assert not a.errors, a.errors
     a.close()
@@ -1767,6 +1774,37 @@ def ortalama_cizgisi_dogru_yukseklikte(b, info):
     # ortalama 2.000: çizgi, Temmuz sütununun tepesiyle aynı hizada
     y = a.ev("[document.querySelector('.mavg').getBoundingClientRect().top,document.querySelectorAll('.mchart .mcol i')[1].getBoundingClientRect().top]")
     assert abs(y[0] - y[1]) <= 3, f"ortalama çizgisi yanlış yükseklikte: {y}"
+    a.close()
+
+
+@test
+def canli_gorunum(b, info):
+    """Renkli toplam alanı ve son dönemler çizgisi, sayarak değişen toplam, satırın içindeki "Toplama dahil", pastanın ortasındaki simge."""
+    H = [{"id": f"{m}{i}", "date": f"2026-0{m}-10", "stmt": f"2026-0{m}-26", "desc": d, "amt": v * m} for m in (5, 6, 7, 8) for i, (d, v) in enumerate([("MIGROS", 1000), ("SHELL", 400)])]
+    a = App(b, width=360); a.pg.set_viewport_size({"width": 360, "height": 800})
+    assert a.pg.is_visible(".welcome .art") and "gradient" in a.ev("getComputedStyle(document.body).backgroundImage"), "çizimli, renkli ilk ekran"
+    a.ev("h=>{applyData({history:h});openRecord()}", H); a.screen("spend"); a.period("2026-07")
+    kutu = a.ev("(()=>{const r=$('band').getBoundingClientRect();return [r.left,r.top+scrollY,r.width]})()"); eq(kutu, [0, 0, 360], "renkli alan ekranın üstüne ve kenarlarına yapışık")
+    assert "gradient" in a.ev("getComputedStyle($('band')).backgroundImage")
+    eq(a.ev("[document.querySelectorAll('.spark .shit').length,document.querySelector('.spark>i').style.left.slice(0,4)]"), [4, "66.6"], "4 dönem, nokta seçili dönemde")
+    # sayaç: gerçek rakam hemen yerinde, sayan rakam üstte; sonunda temizlenir ve aynı rakamda biter
+    a.pg.wait_for_timeout(800)
+    r = a.ev("()=>{window._s=[];const o=new MutationObserver(()=>{const n=$('total').dataset.n;if(n)_s.push(n)});o.observe($('total'),{attributes:true});$('period').value='2026-08';render();return [$('total').textContent,$('total').classList.contains('counting')]}")
+    eq(r, ["₺11.200", True]); a.pg.wait_for_timeout(900)
+    s = a.ev("[_s.length>2,_s[0],_s.at(-1),$('total').classList.contains('counting'),$('total').textContent]")
+    eq(s, [True, "₺9.800", "₺11.200", False, "₺11.200"], "sayaç eski rakamdan yenisine")
+    a.pg.emulate_media(reduced_motion="reduce"); a.ev("()=>{$('period').value='2026-07';render()}"); assert not a.ev("$('total').classList.contains('counting')"), "hareket azaltılınca saymaz"; a.pg.emulate_media(reduced_motion="no-preference")
+    # onay kutusu yalnızca açılan satırda
+    eq(a.ev("document.querySelectorAll('#cats input[type=checkbox]').length"), 0, "kapalı satırda kutu yok")
+    a.pg.click("#cats .row[data-cat='Market']"); a.pg.click("#cats .inc >> text=Toplama dahil"); a.pg.wait_for_timeout(100)
+    eq(a.total(), "₺2.800"); assert "çıkarıldı" in a.text("#cats .cat[data-k='Market']"); a.pg.click("#cats .inc"); a.pg.wait_for_timeout(100); eq(a.total(), "₺9.800")
+    # dokunulan dilim ortada simgesiyle kalır, ikinci dokunuşta toplam döner
+    a.pg.click("#vPie"); eq(a.pg.locator("#donut .dcenter .cico").count(), 0)
+    a.ev("document.querySelector('#donut path').dispatchEvent(new MouseEvent('click',{bubbles:true}))"); a.pg.wait_for_timeout(100)
+    eq([a.text("#dName"), a.pg.locator("#donut .dcenter .cico").count()], ["Market", 1])
+    a.ev("document.querySelector('#donut>svg path').dispatchEvent(new MouseEvent('click',{bubbles:true}))"); a.pg.wait_for_timeout(100); eq(a.text("#dVal"), "₺9.800")
+    # öteki ekranlarda renkli alan yok; Birikim'de kalan renkli
+    a.screen("tx"); assert not a.ev("$('band').classList.contains('paint')"); a.screen("budget"); eq(a.pg.locator("#budget .paint #bLeft").count(), 1)
     a.close()
 
 
