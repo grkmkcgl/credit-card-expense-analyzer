@@ -426,6 +426,20 @@ def same_day_cards():
                  header=f"Kart No: 4543 12** **** {no}   Hesap Kesim Tarihi 26 Eylül 2026   Dönem Borcu 250,00 TL")
 
 
+# Aynı gün kesilen iki kart (ortak bir satır var) ve ödemesi işaretsiz yazılan ekstre
+def pay_day_cards():
+    H = "**** **** **** {}   Hesap Kesim Tarihi 26 Ağustos 2026   Son Ödeme Tarihi 5 Eylül 2026   Önceki Dönem Borcu {} TL   Dönem Borcu {} TL   Asgari Ödeme Tutarı {} TL"
+    ortak = ("03 Ağustos 2026", "ORNEK KAFE ANKARA TR", "80,00")
+    rows_pdf("gun_a.pdf", [("02 Ağustos 2026", "MİGROS ANKARA TR", "1.000,00"), ortak, ("12 Ağustos 2026", "ÖDEMENİZ İÇİN TEŞEKKÜR EDERİZ", "700,00"),
+             ("15 Mart 2026", "MEDIAMARKT ANKARA TR 6.000,00 TL'lik işlemin 5 / 6 taksidi", "1.000,00")],
+             header=H.format("1234", "700,00", "2.080,00", "416,00"), size=(1000, 842))
+    rows_pdf("gun_b.pdf", [ortak, ("09 Ağustos 2026", "SHELL ORNEK ANKARA TR", "500,00"),
+             ("15 Mart 2026", "MEDIAMARKT ANKARA TR 6.000,00 TL'lik işlemin 5 / 6 taksidi", "1.000,00")],
+             header=H.format("5678", "0,00", "1.580,00", "316,00"), size=(1000, 842))
+    rows_pdf("vade_eylul.pdf", [("20 Eylül 2026", "MİGROS ANKARA TR", "900,00")],
+             header=H.format("1234", "0,00", "900,00", "180,00").replace("26 Ağustos", "26 Eylül").replace("5 Eylül", "5 Ekim"), size=(1000, 842))
+
+
 def build_all():
     info = {"big": big()}
     installments_and_vertical()
@@ -442,6 +456,7 @@ def build_all():
     bank_statements()
     missing_periods()
     same_day_cards()
+    pay_day_cards()
     return info
 
 

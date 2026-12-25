@@ -251,7 +251,7 @@ def ayni_ekstre_iki_kez_yuklenince_tekrar_etmez(b, info):
 def _recon(a, stmt_month="2026-08"):
     a.period(stmt_month)
     a.ev("document.querySelectorAll('#recon details').forEach(d=>d.open=true)")  # varsayılan kapalı; sonuç başlıkta da yazar
-    return a.text("#recon")
+    return a.ev("$('recon').textContent")
 
 
 @test
@@ -268,7 +268,7 @@ def ekstre_kontrolu_fark_ve_ekle(b, info):
     r = _recon(a)
     assert "Fark: ₺150,00" in r, r
     a.pg.click("#recon button[data-mi]"); a.pg.wait_for_timeout(150)
-    assert "Tutuyor" in a.text("#recon")
+    assert "Tutuyor" in a.ev("$('recon').textContent")
     a.close()
 
 
@@ -1073,6 +1073,156 @@ def islem_notu_ve_etiket(b, info):
 
 
 @test
+def ayni_gun_kesilen_iki_kart(b, info):
+    """İki kart aynı gün kesilirse ekstreleri ayrı tutulur; ortak satır ve ortak taksit iki kez sayılır, ikisi de tutar."""
+    a = App(b); a.upload_many(["gun_a.pdf", "gun_b.pdf"])
+    eq(a.ev("Object.keys(statements).sort()"), ["2026-08-26", "2026-08-26|5678"], "kart başına ekstre")
+    eq(a.ev("Object.keys(statements).map(k=>Math.round(reconDiff(k)*100))"), [0, 0], "ikisi de tutmalı")
+    eq(a.ev("history.filter(t=>!t.est&&t.desc.includes('KAFE')).length"), 2, "iki karttaki aynı harcama")
+    eq(a.ev("history.filter(t=>!t.est&&t.inst).map(t=>t.card).sort()"), ["1234", "5678"], "iki ayrı taksit")
+    eq(a.ev("history.filter(t=>t.est==='future').length"), 2, "her seri için bir taksit kaldı")
+    n = a.ev("history.length"); a.period("2026-08")
+    eq(a.total(), "₺3.660"); assert a.pg.locator("#recon .recon.good").count() == 2, a.ev("$('recon').textContent")
+    assert "Kart •5678" in a.ev("$('recon').textContent") and "Fark" not in a.ev("$('recon').textContent")
+    a.pg.click("#cardSel [data-card='5678']")
+    a.pg.wait_for_timeout(200); eq(a.total(), "₺1.580"); eq(a.pg.locator("#recon .recon").count(), 1)
+    a.upload_many(["gun_b.pdf", "gun_a.pdf"]); eq(a.ev("history.length"), n, "yeniden yükleme çoğaltmaz")
+    eq(a.ev("Object.keys(statements).map(k=>Math.round(reconDiff(k)*100))"), [0, 0], "sıra değişse de tutar")
+    a.ev("()=>{const s=snapshot();resetData();applyData(JSON.parse(s));render()}"); eq(a.ev("history.length"), n, "kaydedilip açılınca aynı")
+    assert not a.errors, a.errors
+    a.close()
+
+
+@test
+def isaretsiz_odeme_harcama_degil(b, info):
+    a = App(b); a.import_("gun_a.pdf"); a.period("2026-08")
+    eq(a.total(), "₺2.080", "ödeme harcamaya katılmaz")
+    eq(a.ev("history.filter(t=>t.kind==='payment').map(t=>t.amt)"), [700]); assert "Tutuyor" in a.ev("$('recon').textContent")
+    n = a.ev("history.length"); a.import_("gun_a.pdf"); eq(a.ev("history.length"), n, "yeniden yükleme çoğaltmaz")
+    # önceki sürümde harcama olarak kaydedilmiş satır açılışta düzelir, mağaza adı ödeme sayılmaz
+    a.ev("""()=>{applyData({history:[{id:"2026-08-12|ODEMENIZ ICIN TESEKKUR EDERIZ|700#1",date:"2026-08-12",stmt:"2026-08-26",desc:"ÖDEMENİZ İÇİN TEŞEKKÜR EDERİZ",amt:700},
+      {id:"2026-08-13|FATURA ODEME MERKEZI|50#1",date:"2026-08-13",stmt:"2026-08-26",desc:"FATURA ODEME MERKEZI",amt:50}]});render()}""")
+    a.period("2026-08"); eq(a.total(), "₺50")
+    assert not a.errors, a.errors
+    a.close()
+
+
+@test
+def kalan_taksit_her_ekranda_ayni(b, info):
+    """Ekstresi yüklenmemiş geçmiş ayların taksitleri 'kalan' sayılmaz; Özet ve Aylar aynı tutarı gösterir."""
+    a = App(b); a.ev("""()=>{applyData({history:[{id:"1",date:"2026-06-26",pdate:"2026-06-10",stmt:"2026-06-26",desc:"ORNEK TEKNOLOJI",amt:100,inst:{n:1,m:6,total:600}}]});render()}""")
+    eq(a.ev("history.filter(t=>t.est==='future').length"), 5, "Haziran'dan sonra 5 tahmin (Tem–Eyl geçmişte)")
+    a.period(""); assert "₺200" in a.text("#kpis"), a.text("#kpis")
+    a.open_fold("instFold"); eq(a.text("#instCount"), "(₺200 kalan)"); f = "₺200"
+    assert f in a.ev("$('instCal').textContent")
+    assert not a.errors, a.errors
+    a.close()
+
+
+@test
+def son_odeme_gunu(b, info):
+    """Son ödeme günü ve asgari tutar ekstreden okunur; "Ödendi" ile kalkar, günü geçen gösterilmez."""
+    a = App(b, width=360); a.import_("vade_eylul.pdf"); a.screen("spend")
+    eq(a.ev("[statements['2026-09-26'].pay,statements['2026-09-26'].min]"), ["2026-10-05", 180])
+    t = a.text("#payBox"); assert "₺900,00" in t and "7 gün sonra" in t and "Asgari ₺180" in t and "•1234" in t, t
+    a.pg.click("#payBox [data-paid]"); a.pg.wait_for_timeout(150); eq(a.text("#payBox"), "", "ödenince kalkar")
+    a.pg.click("#undoBtn"); a.pg.wait_for_timeout(150); assert "₺900,00" in a.text("#payBox"), "geri al"
+    a.pg.click("#payBox [data-paid]"); a.pg.wait_for_timeout(100); a.import_("vade_eylul.pdf"); eq(a.text("#payBox"), "", "yeniden yükleyince ödendi kalır")
+    a.import_("gun_a.pdf"); eq(a.ev("statements['2026-08-26'].pay"), "2026-09-05"); eq(a.text("#payBox"), "", "günü geçmiş ekstre")
+    # kesimden önceki ya da çok sonraki tarih ve borçtan büyük asgari tutar yazılmaz
+    eq(a.ev("()=>{pdfSummary={pays:['2026-08-20','2027-01-01'],min:10,due:100};return payInfo('2026-08-26')}"), {})
+    eq(a.ev("()=>{pdfSummary={pays:['2026-09-05'],min:500,due:100};return payInfo('2026-08-26')}"), {"pay": "2026-09-05"})
+    assert not a.errors, a.errors
+    a.close()
+
+
+@test
+def elle_harcama(b, info):
+    a = App(b, width=360); a.import_("vade_eylul.pdf"); a.screen("tx")
+    a.pg.click("#txAdd"); a.pg.click("#mAdd"); assert "Tutarı" in a.text("#mMsg"), "boş tutar uyarısı"
+    a.pg.fill("#mAmt", "1.250,50"); a.pg.fill("#mDesc", "Pazar alışverişi"); a.pg.fill("#mDate", "2026-10-20"); a.pg.click("#mAdd")
+    assert "sonra olamaz" in a.text("#mMsg"), "gelecek tarih"
+    assert a.ev("document.documentElement.scrollWidth") <= 360, "pencere 360 px'e sığar"
+    a.pg.fill("#mDate", "2026-09-10"); a.pg.select_option("#mCat", "Market"); a.pg.click("#mAdd"); a.pg.wait_for_timeout(200)
+    eq(a.pg.locator("#mSheet").count(), 0, "pencere kapanır"); eq(a.ev("history.filter(t=>t.manual).map(t=>[t.date,t.amt,catOfTx(t)])"), [["2026-09-10", 1250.5, "Market"]])
+    a.period("2026-09"); eq(a.total(), "₺2.151"); eq(a.ev("Math.round(reconDiff('2026-09-26')*100)"), 0, "ekstre kontrolüne girmez")
+    assert "Excel/CSV" not in a.ev("$('addCard').textContent"), "elle harcama döküm sayılmaz"
+    a.screen("tx"); assert "Pazar alışverişi" in a.text("#alltx") and a.ev("[...document.querySelectorAll('#alltx [data-sum]')].some(r=>r.dataset.sum==='₺1.251')"), "günün toplamı"
+    a.pg.click("#undoBtn"); a.pg.wait_for_timeout(150); eq(a.ev("history.filter(t=>t.manual).length"), 0, "geri al")
+    a.pg.click("#txAdd"); a.pg.keyboard.press("Escape"); a.pg.wait_for_timeout(100); eq(a.pg.locator("#mSheet").count(), 0, "Esc kapatır")
+    assert not a.errors, a.errors
+    a.close()
+
+
+@test
+def yedekle_birlestir(b, info):
+    """Başka cihazın yedeğindeki eksikler eklenir; bu cihazın seçimleri korunur, aynı işlem iki kez eklenmez."""
+    a = App(b); a.upload_many(["gun_b.pdf", "gun_a.pdf"])
+    a.ev("()=>{overrides[norm('SHELL ORNEK ANKARA TR')]='Market';history.push({id:'E|x',date:'2026-09-01',desc:'Nakit',amt:40,manual:true});notes['E|x']='#pazar';budget.items.push({id:'i9',kind:'expense',name:'Kira',amts:[{from:'2026-01',v:9000}],to:''});budget.goal={name:'Tatil',target:1000};statements['2026-08-26'].paid=true}")
+    yedek = a.ev("snapshot()"); a.close()
+    a = App(b); a.upload_many(["gun_a.pdf", "vade_eylul.pdf"]); a.ev("()=>{overrides[norm('SHELL ORNEK ANKARA TR')]='Ulaşım';budget.items.push({id:'k1',kind:'expense',name:'KİRA',amts:[{from:'2026-01',v:8000}],to:''});save()}")
+    once = a.ev("snapshot()"); a.screen("more")
+    def birlestir(text):
+        with a.pg.expect_file_chooser() as fc: a.pg.click("#memMerge")
+        fc.value.set_files({"name": "harcama-verisi.json", "mimeType": "application/json", "buffer": text.encode()}); a.pg.wait_for_timeout(400)
+    birlestir(yedek)
+    eq(a.ev("Object.keys(statements).sort()"), ["2026-08-26", "2026-08-26|5678", "2026-09-26"], "eksik ekstre gelir")
+    eq(a.ev("Object.keys(statements).map(k=>Math.round(reconDiff(k)*100))"), [0, 0, 0], "hepsi tutar, çift satır yok")
+    eq(a.ev("[overrides[norm('SHELL ORNEK ANKARA TR')],budget.items.length,budget.items[0].amts[0].v,budget.goal.name,notes['E|x']]"), ["Ulaşım", 1, 8000, "Tatil", "#pazar"], "buradaki seçim kazanır")
+    assert "işlem eklendi" in a.text("#toast"), a.text("#toast")
+    n = a.ev("history.length"); birlestir(yedek); eq(a.ev("history.length"), n); assert "yeni bir şey yok" in a.text("#toast"), a.text("#toast")
+    birlestir('{"type":"kategoriler","rules":""}'); assert "okunamadı" in a.text("#msg"); eq(a.ev("history.length"), n)
+    a.ev("s=>{applyData(JSON.parse(s));budget.items=[];render()}", once); birlestir(yedek); a.pg.click("#undoBtn"); a.pg.wait_for_timeout(200)
+    eq(a.ev("Object.keys(statements).length"), 2, "geri al")
+    assert not a.errors, a.errors
+    a.close()
+
+
+@test
+def excele_aktar(b, info):
+    a = App(b); a.upload_many(["gun_a.pdf", "gun_b.pdf"]); a.ev("()=>{history.push({id:'E|f',date:'2026-09-01',desc:'=1+1',amt:40,manual:true})}"); a.screen("more")
+    with a.pg.expect_download() as d: a.pg.click("#tbXls")
+    eq(d.value.suggested_filename, "harcamalar.xlsx"); data = list(open(d.value.path(), "rb").read())
+    w = a.ev("d=>{const w=XLSX.read(new Uint8Array(d),{type:'array'}),A=w.Sheets['İşlemler'],K=w.Sheets['Kategoriler'];return {n:w.SheetNames,rows:XLSX.utils.sheet_to_json(A,{header:1}),kat:XLSX.utils.sheet_to_json(K,{header:1}),f:Object.values(A).some(c=>c&&c.f)}}", data)
+    eq(w["n"], ["İşlemler", "Kategoriler"]); eq(w["rows"][0][:5], ["Tarih", "Dönem", "Açıklama", "Kategori", "Tutar"])
+    top = a.ev("history.filter(t=>t.kind!=='payment'&&!isUpcoming(t,'2026-09-28')).reduce((s,t)=>s+t.amt,0)")
+    eq(round(sum(x[4] for x in w["rows"][1:]), 2), round(top, 2), "tutarlar"); eq(w["kat"][-1][-1], round(top, 2), "genel toplam")
+    assert not any("TEŞEKKÜR" in x[2] for x in w["rows"][1:]), "ödemeler yok"; assert any(x[2] == "=1+1" for x in w["rows"][1:]) and not w["f"], "metin formüle dönüşmez"
+    assert not a.errors, a.errors
+    a.close()
+
+
+@test
+def birikim_yeni_gorunum(b, info):
+    """Renkli üst alan, aylık kalan sütunları, birikim halkası ve hedef."""
+    a = _butce_app(b); a.pg.click("#tabBudget"); a.pg.wait_for_timeout(100)
+    eq(a.text("#bRate"), "Gelirin %61'i"); eq(a.ev("[1,3,6,9,10,20,40,60,90,100].map(ekI)"), ["i", "ü", "sı", "u", "u", "si", "ı", "ı", "ı", "ü"], "ekler")
+    eq(a.ev("[...document.querySelectorAll('.lchart button')].map(e=>e.dataset.lm)")[-4:], ["2026-09", "2026-10", "2026-11", "2026-12"], "son aylar ve 3 aylık tahmin")
+    a.pg.click(".lchart [data-lm='2026-10']"); a.pg.wait_for_timeout(100); eq(a.ev("$('bMonth').value"), "2026-10", "sütun ayı seçer")
+    assert "taksit" in a.text("#bStatus") and "₺1.688 harcama" in a.text("#bStatus"), a.text("#bStatus")
+    a.pg.click("#bPrev"); a.pg.wait_for_timeout(100); eq(a.text("#bLeft"), "₺27.350", "‹ önceki ay")
+    a.ev("()=>{budget.items[0].amts=[{from:'2026-01',v:16000}];render()}"); assert a.pg.locator(".lchart .sel.neg").count() == 1 and "aşıldı" in a.text("#bRate"), "açık veren ay çizginin altında"
+    a.ev("()=>{budget.items[0].amts=[{from:'2026-01',v:45000}];budget.assets=[{id:'x',name:'Vadesiz',type:'TRY',qty:60000,upd:''}];render()}")
+    a.pg.click("#gOpen"); a.pg.click("#gSave"); assert "Hedef tutarını" in a.text("#budget"); a.pg.fill("#gName", "Tatil"); a.pg.fill("#gTarget", "150.000"); a.pg.click("#gSave"); a.pg.wait_for_timeout(150)
+    t = a.text("#goalBox"); assert "%40" in t and "₺90.000 kaldı" in t and "Ocak 2027" in t, t   # ayda ~28.1 bin → 4 ay
+    a.ev("()=>{const s=snapshot();applyData(JSON.parse(s));render()}"); eq(a.ev("budget.goal"), {"name": "Tatil", "target": 150000}, "saklanır")
+    assert "Tatil" not in a.ev("shareSnapshot()"); a.pg.click("#goalBox button"); a.pg.click("#gDel"); a.pg.wait_for_timeout(100); assert a.pg.is_visible("#gOpen")
+    assert not a.errors, a.errors
+    a.close()
+
+
+@test
+def harcama_takvimi(b, info):
+    a = App(b); a.import_("gun_a.pdf"); a.period("2026-08"); a.open_fold("calFold")
+    D = a.ev("[...document.querySelectorAll('#cal .cday')].map(e=>e.dataset.day)"); eq([D[0], D[-1]], ["2026-07-27", "2026-08-26"], "dönem kesimden kesime")
+    eq(a.ev("[...document.querySelectorAll('#cal .cday:not([disabled])')].map(e=>e.dataset.day)"), ["2026-08-02", "2026-08-03"], "taksit ve ödeme sayılmaz")
+    a.pg.click("#cal [data-day='2026-08-02']"); a.pg.wait_for_timeout(100); t = a.text("#cal .calsel"); assert "MİGROS" in t and "₺1.000" in t, t
+    a.pg.click("#cal [data-day='2026-08-02']"); a.pg.wait_for_timeout(100); eq(a.pg.locator("#cal .calsel").count(), 0, "ikinci dokunuş kapatır")
+    assert not a.errors, a.errors
+    a.close()
+
+
+@test
 def kart_ayrimi(b, info):
     a = App(b)
     a.import_("kart_a.pdf"); assert not a.pg.is_visible("#cardSel"), "tek kartta seçici yok"
@@ -1081,11 +1231,11 @@ def kart_ayrimi(b, info):
     eq(a.ev("statements['2026-08-26'].card+statements['2026-08-20'].card"), "12345678", "ekstre başına kart")
     assert a.pg.is_visible("#cardSel"), "iki kartta seçici görünmeli"
     a.period("2026-08"); eq(a.total(), "₺2.000", "tüm kartlar")
-    a.pg.select_option("#cardSel", "1234"); a.pg.wait_for_timeout(150)
-    eq(a.total(), "₺1.500", "yalnızca 1234"); assert "Tutuyor" in a.text("#recon") and a.ev("document.querySelectorAll('#recon details').length") == 1
-    a.pg.select_option("#cardSel", "5678"); a.pg.wait_for_timeout(150)
+    a.pg.click("#cardSel [data-card='1234']"); a.pg.wait_for_timeout(150)
+    eq(a.total(), "₺1.500", "yalnızca 1234"); assert "Tutuyor" in a.ev("$('recon').textContent") and a.ev("document.querySelectorAll('#recon details').length") == 1
+    a.pg.click("#cardSel [data-card='5678']"); a.pg.wait_for_timeout(150)
     eq(a.total(), "₺500", "yalnızca 5678"); a.ev("$('topFold').open=true"); assert "SINEMA" in a.text("#top") and "MIGROS" not in a.text("#top")
-    a.pg.select_option("#cardSel", ""); a.pg.wait_for_timeout(150)
+    a.pg.click("#cardSel [data-card='']"); a.pg.wait_for_timeout(150)
     eq(a.total(), "₺2.000", "tekrar tüm kartlar")
     # eski dosya / kartsız ekstre: seçici çıkmaz
     a.ev("()=>{applyData({history:[{id:'k1',date:'2026-08-01',stmt:'2026-08-26',desc:'ORNEK TR',amt:10}]});render()}")
@@ -1344,7 +1494,7 @@ def ay_sonu_kesim_kaymasi(b, info):
     for m, v in [("2026-01", "₺1.300"), ("2026-02", "₺1.200"), ("2026-03", "₺1.400")]:
         a.period(m); eq(a.total(), v, f"{m} toplamı")
         eq(a.ev("document.querySelectorAll('#recon details').length"), 1, f"{m} tek ekstre kontrolü")
-        assert "Tutuyor" in a.text("#recon"), (m, a.text("#recon"))
+        assert "Tutuyor" in a.ev("$('recon').textContent"), (m, a.ev("$('recon').textContent"))
     eq(a.ev("history.filter(t=>t.inst).map(t=>[t.inst.n,periodKey(t)]).sort((x,y)=>x[0]-y[0])"),
        [[1, "2025-12"], [2, "2026-01"], [3, "2026-02"], [4, "2026-03"], [5, "2026-04"], [6, "2026-05"]], "her dönemde tek taksit, doğru ay")
     a.period("2026-03")
@@ -1548,7 +1698,7 @@ def yillik_ozet(b, info):
     a.pg.select_option("#yearSum select", "2026"); a.ev("()=>{excluded.add('Elektronik');render()}")
     t = a.text("#yearSum"); assert "₺14.688" in t and "Elektronik" in t and "dahil değil" in t, t
     a.ev("()=>{excluded.clear();render()}")
-    a.pg.select_option("#cardSel", "5678"); a.pg.wait_for_timeout(100)
+    a.pg.click("#cardSel [data-card='5678']"); a.pg.wait_for_timeout(100)
     assert "₺900" in a.text("#yearSum"), a.text("#yearSum")
     a.close()
 
@@ -1608,7 +1758,8 @@ def birikim_gelir_gider_kalan(b, info):
     for s in ["₺45.000", "₺15.000", "₺2.650", "₺750 kartla ödenen"]:
         assert s in a.text("#budget .hero"), s
     assert "₺23.500" in _row(a, "2026-07"), "Temmuz: eski maaş 40.000"
-    assert "₺29.600" in _row(a, "2026-10") and "fut" in a.ev("document.querySelector(\"#budget tr[data-m='2026-10']\").className"), "Ekim tahmini"
+    # Ekim: 45.000 − 15.000 − 400 taksit − son dönemlerin taksit dışı ortalaması (1.500×3 + 2.250)/4 = 1.688
+    assert "₺27.912" in _row(a, "2026-10") and "fut" in a.ev("document.querySelector(\"#budget tr[data-m='2026-10']\").className"), "Ekim tahmini"
     assert "–" in _row(a, "2026-03"), "ekstresiz ay"
     a.pg.click("#bMonths > summary")
     a.pg.click("#budget tr[data-m='2026-10']"); a.pg.wait_for_timeout(100)
@@ -1665,7 +1816,7 @@ def birikim_varliklar_ve_kur(b, info):
     gau = a.ev("budget.assets.find(x=>x.type==='GAU').id")
     a.pg.click(f"[data-asset='{gau}'] [data-del]"); a.pg.wait_for_timeout(100); eq(a.text("#aTotal"), "₺154.250", "vazgeçince kalır")
     a.pg.click(f"[data-asset='{gau}'] [data-del]"); a.pg.wait_for_timeout(120); eq(a.text("#aTotal"), "₺112.250", "silindi")
-    assert "Birikim yeter" in a.text("#budget .hero"), "birikim / ortalama gider"
+    assert "Birikim yeter" in a.text("#bRunway"), "birikim / ortalama gider"
     # 22 ayar gram altın: ayrı tür, kendi kuru
     a.pg.click("#aOpen"); assert "Gram altın (22 ayar)" in a.text("#aType"), a.text("#aType")
     add("Bilezik 22", "G22", "20")
@@ -1944,7 +2095,7 @@ def hesap_ozeti_hareketleri_gosterir_ve_ayirir(b, info):
 def hesap_ozeti_onerilmeyenler_listelenir_ve_eklenir(b, info):
     a = _butce_app(b, budget=False)
     a.pg.click("#tabBudget"); a.pg.wait_for_timeout(100)
-    assert a.ev("$('bankBox').compareDocumentPosition($('bMonth'))&Node.DOCUMENT_POSITION_FOLLOWING"), "kutu ay seçicinin üstünde"
+    assert a.ev("$('bankBox').compareDocumentPosition($('iOpen'))&Node.DOCUMENT_POSITION_FOLLOWING"), "kutu doldurduğu listelerin üstünde"
     _bank(a, "hesap_isaretli.pdf")
     eq(a.ev("bView.bank.rest.reduce((n,g)=>n+g.rows.length,0)"), 8, "önerilmeyen 8 hareket")
     a.pg.click("#bankRest > summary"); a.pg.wait_for_timeout(100)
@@ -2289,7 +2440,7 @@ def birikim_kurlar_internetten(b, info):
     eq(a.text("#aTotal"), f"₺{round(41.5*1000 + round(gram,2)*10 + round(gram*1.6038,2)*2 + round(gram*22/24,2)*5):,}".replace(",", "."), "toplam")
     # sekme değiştirip dönünce yeni istek yok; düğmeyle yenilenir
     a.pg.click("#tabSpend"); a.pg.click("#tabBudget"); a.pg.wait_for_timeout(200); eq(len(reqs), 1, "oturumda bir kez")
-    a.pg.click("#rateRefresh"); a.pg.wait_for_timeout(300); eq(len(reqs), 2, "Kurları güncelle")
+    a.ev("$('rateFold').open=true"); a.pg.click("#rateRefresh"); a.pg.wait_for_timeout(300); eq(len(reqs), 2, "Kurları güncelle")
     a.close()
 
 
