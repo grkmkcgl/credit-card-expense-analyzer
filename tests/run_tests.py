@@ -3125,6 +3125,110 @@ def iphone_ana_ekran_onerisi(b, info):
 
 
 # ----------------------------------------------------------------
+def gorsel_kayit(a, **ek):
+    """Dört dönem (Mayıs–Ağustos), kesim ayın 26'sı; taksit ve iade dahil. Tutarlar elle toplanabilir."""
+    H = [{"id": f"{m}{i}", "date": f"2026-0{m}-{g:02d}", "stmt": f"2026-0{m}-26", "desc": d, "amt": v} for m in (5, 6, 7, 8)
+         for i, (g, d, v) in enumerate([(5, "MIGROS", 1000 * m), (12, "MIGROS", 500), (12, "A101", 300), (20, "SHELL", 400 * (10 - m)), (24, "NETFLIX", 200)])]
+    H += [{"id": "t1", "date": "2026-07-28", "stmt": "2026-08-26", "desc": "TEKNOSA", "amt": 600, "inst": {"n": 1, "m": 3, "total": 1800}},
+          {"id": "r1", "date": "2026-08-22", "stmt": "2026-08-26", "desc": "TRENDYOL", "amt": -150, "kind": "refund"}]
+    a.ev("d=>{applyData(d);openRecord()}", {"history": H, **ek}); a.period("2026-08")
+
+
+# Ağustos: 8000 + 500 + 300 + 800 + 200 + 600 taksit − 150 iade
+AGU = "₺10.250"
+
+
+@test
+def blok_gorunumu(b, info):
+    a = App(b, width=390); gorsel_kayit(a); a.pg.click("#vMap"); a.pg.wait_for_timeout(500)
+    KUTU = "[...document.querySelectorAll('#tmap .tile')].map(e=>{const r=e.getBoundingClientRect(),m=$('tmap').getBoundingClientRect();return {k:e.dataset.tile,x:r.left-m.left,y:r.top-m.top,w:r.width,h:r.height,W:m.width,H:m.height}})"
+    k = a.ev(KUTU); assert k[0]["k"] == "Market", k
+    alan = {x["k"]: x["w"] * x["h"] / (x["W"] * x["H"]) for x in k}
+    assert abs(sum(alan.values()) - 1) < .01, f"bloklar alanı tam doldurur: {alan}"
+    assert abs(alan["Market"] - 8800 / 10400) < .01 and abs(alan["Akaryakıt"] - 800 / 10400) < .01, f"alan = tutar: {alan}"
+    for x in k: assert x["x"] > -1 and x["y"] > -1 and x["x"] + x["w"] < x["W"] + 1 and x["y"] + x["h"] < x["H"] + 1, f"taşan blok: {x}"
+    # kategoriye dokununca yerler, yere dokununca harcama analizi; Geri çalışır
+    a.pg.click("[data-tile=Market]"); a.pg.wait_for_timeout(450); eq([x["k"] for x in a.ev(KUTU)], ["MIGROS", "A101"]); assert "₺8.800" in a.text(".tcrumb")
+    a.pg.click("[data-tile=MIGROS]"); a.pg.wait_for_timeout(100); eq(a.ev("$('q').value"), "migros"); a.pg.click("#mapBack"); assert a.pg.locator("[data-tile='Akaryakıt']").count()
+    # çıkarılan kategori blokta yok; görünüm kaydedilir; eski görünümler çalışır
+    a.include("Market", False); a.pg.wait_for_timeout(100); assert not a.pg.locator("[data-tile=Market]").count(); a.include("Market", True)
+    eq(json.loads(a.ev("snapshot()"))["viewMode"], "map"); a.pg.click("#vPie"); assert a.pg.locator("#donut").count() and not a.pg.locator("#tmap").count()
+    a.pg.click("#vBar"); assert a.pg.is_hidden("#pieBox")
+    # basılamayacak kadar küçükler tek blokta; içine girilir
+    a.ev("()=>{overrides['A101']='Giyim';overrides['NETFLIX']='Eğitim';history.push({id:'b',date:'2026-08-10',stmt:'2026-08-26',desc:'IKEA',amt:90000});viewMode='map';render()}"); a.pg.wait_for_timeout(450)
+    assert a.pg.locator("[data-tile=rest]").count(), a.ev(KUTU); a.pg.click("[data-tile=rest]"); a.pg.wait_for_timeout(100); assert "Giyim" in [x["k"] for x in a.ev(KUTU)]
+    eq(a.errors, []); a.close()
+
+
+@test
+def gun_gun_cizgisi(b, info):
+    a = App(b, width=390); gorsel_kayit(a); a.screen("trend"); assert a.pg.is_hidden("#pace")
+    a.pg.click("#mPace"); a.pg.wait_for_timeout(100); assert a.pg.is_hidden("#months")
+    eq([a.text("#pNow"), a.text("#pWas")], [AGU, "₺9.200"], "çizgi dönem toplamında biter")
+    # Dönem 27 Temmuz'da başlar: taksit 2. gün, 5 Ağustos 10. gün
+    eq(a.ev("[paceData.now.cum[0],paceData.now.cum[1],paceData.now.cum[9],paceData.now.n]"), [0, 600, 8600, 31]); eq(a.text("#pHalf"), "Yarısı ilk 10 günde")
+    r = a.pg.locator("#pBox").bounding_box(); a.pg.mouse.move(r["x"] + r["width"] * 9 / 30, r["y"] + 40); a.pg.wait_for_timeout(50)
+    eq(a.text("#pNow"), "₺8.600"); assert "5 Ağu" in a.text(".pleg"); a.pg.mouse.move(5, 5); a.pg.wait_for_timeout(50); eq(a.text("#pNow"), AGU)
+    # taksitin eski alışveriş tarihi ilk güne yazılır; ilk dönemin öncesi yok; ekstresi olmayan dönem
+    a.ev("()=>{history.find(t=>t.id==='t1').date='2026-03-01';render()}"); eq(a.ev("paceData.now.cum[0]"), 600)
+    a.period("2026-05"); eq(a.pg.locator("#pWas").count(), 0); a.pg.click("#mBars"); assert a.pg.is_visible("#months") and a.pg.is_hidden("#pace")
+    a.ev("()=>{excluded.add('Market');$('period').value='2026-08';paceOn=true;render()}"); eq(a.text("#pNow"), "₺1.450", "çıkarılan kategori sayılmaz")
+    eq(a.errors, []); a.close()
+
+
+@test
+def para_akisi(b, info):
+    butce = {"items": [{"id": "g", "kind": "income", "name": "Maaş", "amts": [{"from": "2026-01", "v": 30000}]}, {"id": "k", "kind": "expense", "name": "Kira", "amts": [{"from": "2026-01", "v": 9000}]},
+                       {"id": "n", "kind": "expense", "name": "Netflix", "card": True, "amts": [{"from": "2026-01", "v": 200}]}], "assets": [], "rates": {}}
+    a = App(b, width=360); gorsel_kayit(a, budget=butce); a.screen("budget"); assert a.pg.is_visible(".lchart"); a.pg.click("[data-bv=flow]"); a.pg.wait_for_timeout(100)
+    AK = "(()=>{const f=flowOf(monthBudget(bView.month));return [f.L,f.R].map(l=>Object.fromEntries(l.map(x=>[x.n,x.v])))})()"
+    L, R = a.ev(AK); eq(L, {"Maaş": 30000, "İadeler": 150})
+    eq(R, {"Kira": 9000, "Market": 8800, "Akaryakıt": 800, "Taksitler": 600, "Abonelik": 200, "Kalan": 10750}, "kartla ödenen sabit gider iki kez sayılmaz"); eq(sum(L.values()), sum(R.values()))
+    assert "₺10.750" in a.text("#flowBox") and a.text("#bLeft") == "₺10.750", "Kalan, üstteki rakamla aynı"
+    assert a.ev("document.documentElement.scrollWidth") <= 360
+    a.pg.click("[data-flow=Kira]"); assert a.pg.is_visible("#bKpiList")
+    a.pg.click("[data-flow='Akaryakıt']"); a.pg.wait_for_timeout(100); eq([a.ev("tab"), a.ev("$('period').value")], ["spend", "2026-08"]); eq(a.pg.get_attribute("#cats .row[data-cat='Akaryakıt']", "aria-expanded"), "true")
+    # gelir yetmezse aşan tutar solda ayrı kaynak; iki taraf yine eşit. Gelir yokken de açılır
+    a.ev("()=>{budget.items[0].amts[0].v=15000;setTab('budget')}"); L, R = a.ev(AK); eq((L["Gelir aşımı"], "Kalan" in R, sum(L.values())), (4250, False, sum(R.values())))
+    a.ev("()=>{budget.items=[];renderBudget()}"); L, R = a.ev(AK); eq((L["Harcama"], sum(L.values())), (10250, sum(R.values())))
+    eq(a.errors, []); a.close()
+
+
+@test
+def hikaye(b, info):
+    a = App(b, width=360); a.pg.set_viewport_size({"width": 360, "height": 640}); gorsel_kayit(a, budget={"items": [{"id": "g", "kind": "income", "name": "Maaş", "amts": [{"from": "2026-01", "v": 30000}]}], "assets": [], "rates": {}})
+    once = a.ev("()=>{const d=JSON.parse(snapshot());delete d.updated;return JSON.stringify(d)}"); a.pg.click("#storyBtn"); kart = lambda: a.pg.get_attribute(".scard", "data-card")
+    gor = {}
+    while True:
+        a.pg.wait_for_timeout(50); gor[kart()] = a.text(".scard"); assert a.ev("document.documentElement.scrollWidth") <= 360
+        if a.pg.get_attribute("#sNext", "aria-label") == "Kapat": break
+        a.pg.keyboard.press("ArrowRight")
+    eq(list(gor), ["total", "cat", "place", "day", "big", "change", "end"])
+    for k, v in (("total", [AGU, "₺1.050 fazla"]), ("cat", ["Market", "₺8.800", "%85"]), ("place", ["MIGROS", "₺8.500", "2 işlem"]), ("day", ["Çarşamba", "5 Ağustos", "₺8.800"]), ("big", ["₺8.000", "MIGROS"]), ("change", ["+₺1.000", "−₺400"]), ("end", ["₺19.750", "₺600"])):
+        for x in v: assert x in gor[k], f"{k}: {x} yok → {gor[k]}"
+    # geri: sol yarı, kaydırma, Esc; telefonun geri tuşu sayfadan çıkmaz, hikâyeyi kapatır
+    a.pg.mouse.click(40, 300); eq(kart(), "change"); a.pg.mouse.click(300, 300); eq(kart(), "end")
+    KAY = "([x0,x1])=>{const e=document.querySelector('.story'),t=x=>new Touch({identifier:1,target:e,clientX:x,clientY:300});e.dispatchEvent(new TouchEvent('touchstart',{touches:[t(x0)],bubbles:true}));e.dispatchEvent(new TouchEvent('touchend',{changedTouches:[t(x1)],bubbles:true,cancelable:true}))}"
+    a.ev(KAY, [100, 250]); a.pg.wait_for_timeout(50); eq(kart(), "change"); a.ev(KAY, [250, 100]); a.pg.wait_for_timeout(50); eq(kart(), "end")
+    a.pg.keyboard.press("Escape"); a.pg.wait_for_timeout(150); eq(a.pg.locator(".story").count(), 0); eq(a.ev("document.activeElement.id"), "storyBtn")
+    a.pg.click("#storyBtn"); a.pg.wait_for_timeout(50); a.pg.go_back(); a.pg.wait_for_timeout(150); eq([a.pg.locator(".story").count(), a.total()], [0, AGU])
+    a.pg.click("#storyBtn"); eq(kart(), "total"); a.pg.click("#sClose"); a.pg.wait_for_timeout(150)
+    # yıl hikâyesi; tüm zamanlarda son dönem; tarih aralığında ve gelecek dönemde düğme yok
+    a.open_fold("yearFold"); a.pg.click("#yStory"); assert "₺36.650" in a.text(".scard") and "2026" in a.text(".stop"), a.text(".scard"); a.pg.click("#sClose"); a.pg.wait_for_timeout(150)
+    a.screen("spend"); a.period(""); a.pg.click("#storyBtn"); assert AGU in a.text(".scard"), "yalnızca tahmini taksit bulunan Eylül değil, son gerçek dönem"; a.pg.click("#sClose"); a.pg.wait_for_timeout(150)
+    a.period("range"); assert a.pg.is_hidden("#storyBtn"); a.period("2026-09"); assert a.pg.is_hidden("#storyBtn"); a.period("2026-08")
+    eq(a.ev("()=>{const d=JSON.parse(snapshot());delete d.updated;return JSON.stringify(d)}"), once, "hikâye kayda dokunmaz"); eq(a.errors, []); a.close()
+
+
+@test
+def kategori_ici_grafik(b, info):
+    a = App(b, width=360); gorsel_kayit(a); a.pg.click("#cats .row[data-cat=Market]"); a.pg.wait_for_timeout(100)
+    eq(a.ev("[...document.querySelectorAll('.cmini button')].map(e=>[e.dataset.ck,e.querySelector('small').textContent])"), [["2026-05", "5,8 B"], ["2026-06", "6,8 B"], ["2026-07", "7,8 B"], ["2026-08", "8,8 B"]])
+    eq(a.ev("document.querySelector('.cmini .sel').dataset.ck"), "2026-08"); a.pg.click(".cmini [data-ck='2026-06']"); a.pg.wait_for_timeout(100); eq(a.ev("$('period').value"), "2026-06")
+    eq(a.ev("[950,6960,12400,1234567].map(kNum)"), ["950", "7 B", "12 B", "1,2 Mn"]); assert a.ev("document.documentElement.scrollWidth") <= 360
+    eq(a.errors, []); a.close()
+
+
 def main():
     only = sys.argv[1:]
     print("Sentetik PDF'ler üretiliyor…")
