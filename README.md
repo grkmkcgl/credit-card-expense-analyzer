@@ -53,7 +53,7 @@ Files are never uploaded anywhere; parsing and calculations run in the browser, 
 **Son eklenenler**
 - Son ödeme günü ve asgari tutar ekstreden okunur, Özet'te görünür; "Ödendi" ile kalkar.
 - "+ Harcama" ile nakit harcama elle eklenir.
-- Birikim'de aylara göre kalan grafiği, gelecek ayların tahmini, birikim dağılımı ve birikim hedefi.
+- Birikim'de aylara göre kalan grafiği, gelecek ayların tahmini, birikim dağılımı ve birikim hedefi. Aylık hedef: gelirin istediğiniz yüzdesini biriktirmek için kart sınırı ve tutup tutmadığı.
 - Aylar'da harcama takvimi.
 - "Yedekle birleştir" iki cihazın kaydını birleştirir; "Excel'e aktar" dosyayı cihazda üretir.
 
@@ -83,7 +83,7 @@ The whole app is `index.html`. SheetJS, PDF.js and Preact + htm are embedded (gz
 `index.html` içinde iki `<script>` bloğu vardır: ilki gömülü kütüphaneleri açar (ve service worker'ı kaydeder), ikincisi uygulama kodudur. Kod yapısı, kurallar ve dikkat edilecek noktalar `CLAUDE.md` içindedir.
 
 **Testler / Tests:** `pip install -r tests/requirements.txt && python -m playwright install chromium && python tests/run_tests.py`
-Sentetik ekstre PDF'leri üretip aracı Chromium'da uçtan uca test eder (125 senaryo, yaklaşık 3–4 dakika). `python tests/run_tests.py taksit` yalnızca adında "taksit" geçenleri çalıştırır; `BROWSER=webkit` Safari motorunda çalıştırır. Ayrıntılar `CLAUDE.md` içinde.
+Sentetik ekstre PDF'leri üretip aracı Chromium'da uçtan uca test eder (126 senaryo, yaklaşık 3–4 dakika). `python tests/run_tests.py taksit` yalnızca adında "taksit" geçenleri çalıştırır; `BROWSER=webkit` Safari motorunda çalıştırır. Ayrıntılar `CLAUDE.md` içinde.
 
 ## Canlı sayfa / Live page
 

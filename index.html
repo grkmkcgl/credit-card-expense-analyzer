@@ -24,7 +24,7 @@
 :root{--fs-xs:.7rem;--fs-s:.85rem;--fs-m:1rem;--fs-l:1.25rem;--fs-xl:2.25rem;--r-s:6px;--r-m:12px;--r-l:20px}
 :root{--bg:#f5f6fc;--ink:#171a2b;--muted:#5a607d;--line:#dfe2f0;--acc:#4a4fe0;--accInk:#fff;--good:#13804f;--mustard:#8a5a00;--red:#c2410c;--paper:#fff;--field:#eceef8;
 --okBg:#e7f3ec;--okLine:#b9dcc8;--okInk:#15553a;--warnBg:#fff4dc;--warnLine:#ecd29a;--warnInk:#6b4500;--toastBg:#171a2b;--toastInk:#fff;--shadow:rgba(40,40,110,.12);
---band:linear-gradient(135deg,#2563eb,#5b45e6 55%,#8b3fe0);--bandInk:#fff;--bandMuted:#eef0ff;--bandChip:rgba(16,10,80,.24);--bandLine:rgba(255,255,255,.3);--bandAcc:#fff;--bandAccInk:#3d3fc9;--bandRed:#ffd3c9;--barSel:linear-gradient(#7c3fe2,#2f62ea);--flow1:#ffc53d;--flow2:#ff8fc7;--flow3:#fff;--icoInk:#fff;color-scheme:light}
+--band:linear-gradient(135deg,#2563eb,#5b45e6 55%,#8b3fe0);--bandInk:#fff;--bandMuted:#eef0ff;--bandChip:rgba(16,10,80,.24);--bandLine:rgba(255,255,255,.3);--bandAcc:#fff;--bandAccInk:#3d3fc9;--bandRed:#ffd3c9;--barSel:linear-gradient(#7c3fe2,#2f62ea);--flow1:#ffc53d;--flow2:#ff8fc7;--flow3:#fff;--fmark:#1b1464;--fmarkEdge:#fff;--icoInk:#fff;color-scheme:light}
 :root[data-theme=dark]{--bg:#000;--ink:#eceefa;--muted:#a0a5bd;--line:#2a2d3f;--acc:#9aa0ff;--accInk:#0c0d2b;--good:#35C2AC;--mustard:#F0B93A;--red:#F0736B;--paper:#12131c;--field:#1d1f2e;
 --okBg:#0C2420;--okLine:#1C4A42;--okInk:#CFE9E3;--warnBg:#241a0a;--warnLine:#5a4418;--warnInk:#F7E3B0;--toastBg:#1d1f2e;--toastInk:#eceefa;--shadow:rgba(0,0,0,.5);--band:linear-gradient(135deg,#1d4ed8,#4733c4 55%,#6f2bc0);--barSel:linear-gradient(#a06bf5,#5b7ff5);color-scheme:dark}
 @media (prefers-color-scheme:dark){:root[data-theme=auto]{--bg:#000;--ink:#eceefa;--muted:#a0a5bd;--line:#2a2d3f;--acc:#9aa0ff;--accInk:#0c0d2b;--good:#35C2AC;--mustard:#F0B93A;--red:#F0736B;--paper:#12131c;--field:#1d1f2e;
@@ -32,7 +32,7 @@
 /* Naruto teması: animeden esinlenen renkler (turuncu, lacivert, sarı, kırmızı). Logo/karakter görseli yok; süsler kendi çizdiğimiz basit şekiller. */
 :root[data-theme=naruto]{--bg:#fff6ea;--ink:#1c1a17;--muted:#6a5f52;--line:#f0d9bd;--acc:#e8590c;--accInk:#fff;--good:#2f8a1f;--mustard:#b07a00;--red:#c92a2a;--paper:#fffdf8;--field:#fdeedb;
 --okBg:#eaf6e3;--okLine:#bfe0ae;--okInk:#24561a;--warnBg:#fff1c2;--warnLine:#f2c94c;--warnInk:#6b4a00;--toastBg:#1e2a4a;--toastInk:#fff;--shadow:rgba(120,60,0,.15);--navy:#1e2a4a;
---band:var(--paper);--bandInk:var(--ink);--bandMuted:var(--muted);--bandChip:var(--field);--bandLine:var(--line);--bandAcc:var(--acc);--bandAccInk:#fff;--bandRed:var(--red);--barSel:linear-gradient(var(--acc),var(--mustard));--flow1:var(--navy);--flow2:#e8590c;--flow3:#2f9e6e;color-scheme:light}
+--band:var(--paper);--bandInk:var(--ink);--bandMuted:var(--muted);--bandChip:var(--field);--bandLine:var(--line);--bandAcc:var(--acc);--bandAccInk:#fff;--bandRed:var(--red);--barSel:linear-gradient(var(--acc),var(--mustard));--flow1:var(--navy);--flow2:#e8590c;--flow3:#2f9e6e;--fmark:#1e2a4a;--fmarkEdge:#fff;color-scheme:light}
 @media screen{
 :root[data-theme=naruto] body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbdcbc' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.2 12.0L13.3 12.3L13.3 12.6L13.2 12.9L13.1 13.2L12.9 13.5L12.6 13.8L12.2 14.0L11.8 14.1L11.3 14.1L10.9 14.0L10.4 13.8L10.0 13.5L9.6 13.1L9.3 12.6L9.2 12.0L9.1 11.4L9.2 10.8L9.4 10.1L9.8 9.6L10.3 9.1L10.9 8.7L11.6 8.4L12.4 8.3L13.2 8.4L14.0 8.6L14.7 9.0L15.3 9.6L15.9 10.3L16.3 11.1L16.5 12.0L16.5 13.0L16.3 13.9L15.9 14.8L15.3 15.6L14.5 16.3L13.6 16.9L12.5 17.2L11.4 17.3L10.3 17.2L9.2 16.8L8.2 16.2L7.3 15.4L6.6 14.4L6.1 13.2L5.9 12.0L5.9 10.7L6.2 9.4L6.8 8.2L7.6 7.1L8.7 6.2L9.9 5.6L11.3 5.2L12.7 5.1L14.2 5.3L15.6 5.8L16.9 6.6L18.0 7.6L18.9 8.9L19.5 10.4L19.7 12.0L19.7 13.6L19.3 15.2L18.5 16.7L17.5 18.1L16.1 19.2L14.6 20.0L12.9 20.5L11.1 20.6L9.3 20.3L7.6 19.6L6.0 18.6L4.7 17.3L3.6 15.7L2.9 13.9L2.6 12.0L2.7 10.0L3.2 8.1L4.2 6.3L5.4 4.7L7.0 3.4L8.9 2.5L10.9 1.9L13.1 1.8L15.2 2.2L17.2 2.9L19.1 4.1L20.6 5.7L21.9 7.6L22.7 9.7L23.0 12.0L22.9 14.3L22.2 16.6L21.2 18.7L19.7 20.5L17.8 22.0L15.6 23.1'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:340px;background-position:right -110px top -90px;background-attachment:fixed}
 :root[data-theme=naruto] .head h1::before{content:"";display:inline-block;width:.9em;height:.9em;margin-right:.3em;vertical-align:-.1em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8590c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.2 12.0L13.3 12.3L13.3 12.6L13.2 12.9L13.1 13.2L12.9 13.5L12.6 13.8L12.2 14.0L11.8 14.1L11.3 14.1L10.9 14.0L10.4 13.8L10.0 13.5L9.6 13.1L9.3 12.6L9.2 12.0L9.1 11.4L9.2 10.8L9.4 10.1L9.8 9.6L10.3 9.1L10.9 8.7L11.6 8.4L12.4 8.3L13.2 8.4L14.0 8.6L14.7 9.0L15.3 9.6L15.9 10.3L16.3 11.1L16.5 12.0L16.5 13.0L16.3 13.9L15.9 14.8L15.3 15.6L14.5 16.3L13.6 16.9L12.5 17.2L11.4 17.3L10.3 17.2L9.2 16.8L8.2 16.2L7.3 15.4L6.6 14.4L6.1 13.2L5.9 12.0L5.9 10.7L6.2 9.4L6.8 8.2L7.6 7.1L8.7 6.2L9.9 5.6L11.3 5.2L12.7 5.1L14.2 5.3L15.6 5.8L16.9 6.6L18.0 7.6L18.9 8.9L19.5 10.4L19.7 12.0L19.7 13.6L19.3 15.2L18.5 16.7L17.5 18.1L16.1 19.2L14.6 20.0L12.9 20.5L11.1 20.6L9.3 20.3L7.6 19.6L6.0 18.6L4.7 17.3L3.6 15.7L2.9 13.9L2.6 12.0L2.7 10.0L3.2 8.1L4.2 6.3L5.4 4.7L7.0 3.4L8.9 2.5L10.9 1.9L13.1 1.8L15.2 2.2L17.2 2.9L19.1 4.1L20.6 5.7L21.9 7.6L22.7 9.7L23.0 12.0L22.9 14.3L22.2 16.6L21.2 18.7L19.7 20.5L17.8 22.0L15.6 23.1'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -913,7 +913,7 @@ body.has-data[data-tab=spend] #msg:not(:empty){padding:14px 0 10px}
 .budget .hero{display:block;margin:0}
 .bhero h2{margin:12px 0 0;font-size:var(--fs-m);font-weight:600}
 .bhero .pnav{max-width:none}.bhero .total{margin:0 0 4px}
-.flow{display:flex;gap:3px;height:20px;padding:3px;border-radius:var(--r-s);background:var(--field);margin:12px 0 2px}.flow i{border-radius:var(--r-s);min-width:4px;transition:width .45s ease}
+.flow{position:relative;display:flex;gap:3px;height:20px;padding:3px;border-radius:var(--r-s);background:var(--field);margin:12px 0 2px}.flow i{border-radius:var(--r-s);min-width:4px;transition:width .45s ease}
 /* Üç parça üç ayrı renk; aynı renkteki nokta adın yanında durur */
 .f1{--f:var(--flow1)}.f2{--f:var(--flow2)}.f3{--f:var(--flow3)}.flow i{background:var(--f)}
 .b3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
@@ -929,6 +929,15 @@ body.has-data[data-tab=spend] #msg:not(:empty){padding:14px 0 10px}
 .lchart .neg i{bottom:auto;top:var(--up);border-radius:0 0 var(--r-s) var(--r-s);background:color-mix(in srgb,var(--red) 40%,var(--paper))}
 .lchart .sel i{background:var(--barSel)}.lchart .sel.neg i{background:var(--red)}
 .lchart .fut:not(.sel) i{background:none;border:1.5px dashed color-mix(in srgb,var(--acc) 60%,var(--paper))}
+.lcol em{position:absolute;left:0;right:0;height:2px;margin-top:-1px;background:var(--ink);box-shadow:0 0 0 1px var(--paper)}
+#sStreak{display:inline-block;margin-left:10px;color:var(--muted);font-weight:400}#sStreak::before{content:"";display:inline-block;width:14px;height:2px;margin-right:5px;vertical-align:middle;background:var(--ink)}
+.fmark{position:absolute;top:-3px;bottom:-3px;left:calc(3px + (100% - 6px)*var(--x));width:3px;margin-left:-1.5px;border-radius:999px;background:var(--fmark);box-shadow:0 0 0 1.5px var(--fmarkEdge)}
+.srow{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;width:100%;margin:8px 0 4px;padding:7px 34px 7px 12px;position:relative;text-align:left;border-radius:var(--r-m);background:var(--field);color:var(--ink);font-weight:400}
+.srow b{flex:1 0 auto;white-space:nowrap;font-size:var(--fs-s)}.srow small{flex:0 0 100%;color:var(--muted)}.srow .chev{position:absolute;right:14px;top:50%;margin-top:-5px}.srow .pill{background:color-mix(in srgb,var(--ink) 12%,transparent);padding:3px 10px;flex:none;border-radius:var(--r-l)}
+.sopen{margin:8px 0 2px;min-height:36px;padding:5px 14px;font-size:var(--fs-s)}
+.sform{margin:8px 0 4px;padding:10px 12px;border-radius:var(--r-m);background:var(--field)}.spre,.sact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sact{margin-top:10px}
+.sform button{margin:0;min-height:40px;padding:6px 14px}.spre button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+.spre label{display:flex;align-items:center;gap:4px;margin:0;color:var(--ink);font-weight:700}.spre label{flex:none;width:auto}.spre #sPct{flex:none;width:4.2em!important;min-width:0;margin:0;text-align:center}
 .lchart small{display:block;font-size:var(--fs-xs);line-height:1.6}.lchart .sel small{color:var(--ink);font-weight:700}
 .btab{margin-top:6px}.btab>summary,.rates>summary{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer;list-style:none;font-size:var(--fs-s);color:var(--muted)}
 :is(.btab,.rates)>summary::-webkit-details-marker{display:none}:is(.btab,.rates)[open]>summary .chev{transform:rotate(90deg)}
@@ -1010,7 +1019,7 @@ body.has-data[data-tab=budget] .head h1{position:absolute;width:1px;height:1px;o
 @media print{html,html[data-size]{font-size:12px}h2:has(+.search){display:none}.fold{break-inside:auto}.fold>summary{break-after:avoid}#cardSel button[aria-pressed=true]{background:none;color:#111;padding:0}
 .tbars span{background:color-mix(in srgb,var(--c) 38%,#fff)}.tbars span.on{outline:0;background:var(--c)}.tnum{display:grid;grid-template-columns:repeat(3,1fr)}.tnum :is(small,b){display:block}.tfoot{display:flex;justify-content:space-between}
 .pay{display:flex;gap:12px;align-items:center;margin:8px 0}.paytxt small{display:block}.paydate{display:grid;justify-items:center}.top .cico{flex:none}
-.b3,.lchart,.addbtn,#gOpen,#txAdd,#cardSel button[aria-pressed=false],.pay button,.pstep,#calFold{display:none!important}.aring,.ring{display:none}}
+.b3,.lchart,.addbtn,#gOpen,#sOpen,.sform,#txAdd,#cardSel button[aria-pressed=false],.pay button,.pstep,#calFold{display:none!important}.aring,.ring{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <script>
@@ -1370,7 +1379,7 @@ async function restoreRecord(d){
 }
 /* Başka cihazın yedeğindeki eksikler eklenir; bu cihazdaki hiçbir seçim değişmez, silinen bir şey olmaz. Aynı işlem aynı kimliği taşır */
 function mergeRecord(d){
-  const n0=history.filter(t=>!t.est).length, before=snapshot(), size=()=>JSON.stringify([budget.items.length,budget.assets.length,Object.keys(statements).length,Object.keys(notes).length,Object.keys(overrides).length,$("rules").value.length,!!budget.goal]);
+  const n0=history.filter(t=>!t.est).length, before=snapshot(), size=()=>JSON.stringify([budget.items.length,budget.assets.length,Object.keys(statements).length,Object.keys(notes).length,Object.keys(overrides).length,$("rules").value.length,!!budget.goal,!!budget.save]);
   const s0=size(), b=normBudget(d.budget), byId=new Map(history.map(t=>[t.id,t]));
   dropImportUndo();
   for(const [k,S] of Object.entries(d.statements||{})){if(!S||typeof S!=="object")continue;const key=stKey(stDate(k),S.card);if(!statements[key])statements[key]={...S};else if(S.paid)statements[key].paid=true}
@@ -1391,6 +1400,7 @@ function mergeRecord(d){
   b.assets.forEach(a=>{if(!budget.assets.some(x=>x.id===a.id||x.type===a.type&&nm(x)===nm(a)))budget.assets.push(a)});
   for(const k in b.rates)if(!budget.rates[k])budget.rates[k]=b.rates[k];
   if(b.goal&&!budget.goal)budget.goal=b.goal;
+  if(b.save&&!budget.save)budget.save=b.save;
   migrate(); expandInstallments(); parseRules();
   const n=history.filter(t=>!t.est).length-n0;
   if(!n&&size()===s0){applyData(JSON.parse(before));render();renderToast("Eklenecek yeni bir şey yok");return}
@@ -2570,8 +2580,8 @@ function renderKpis({p,isRange,rf,rt,tx,total,upcoming,posCats,gross,cmp,byCat})
       card("Ekstre kontrolü",bad==null?"✓ Tutuyor":`Fark ${fmt2(bad)}`,bad==null?"Dönem borcuyla aynı":"",bad==null?"good":"bad",{id:"kpiRecon",title:"Ekstre kontrolünü göster",onClick:()=>{const ds=[...$("recon").querySelectorAll("details")], d=ds[0];if(d){ds.forEach(x=>{x.open=true});d.scrollIntoView({behavior:"smooth",block:"start"})}}});
     }
     /* Bu ay için gelir tanımlıysa: gelir − sabit giderler − bu ekstre (Birikim ve bütçe sekmesiyle aynı hesap) */
-    const bm=monthBudget(p);
-    if(bm.income>0)card("Gelirden kalan",fmt(bm.left),`${fmt(bm.income)} gelirden`,bm.left>=0?"good":"bad",{id:"kpiLeft",title:"Birikim ve bütçe sekmesinde göster",onClick:()=>{bView.month=p;setTab("budget")}});
+    const bm=monthBudget(p), sg=saveTarget(bm);
+    if(bm.income>0)card("Gelirden kalan",fmt(bm.left),`${fmt(bm.income)} gelirden${sg&&sg.known?` · hedef ${saveText(sg,bm)}`:""}`,bm.left>=0?"good":"bad",{id:"kpiLeft",title:"Birikim ve bütçe sekmesinde göster",onClick:()=>{bView.month=p;setTab("budget")}});
   }else{
     const n=new Set(tx.map(periodKey).filter(Boolean)).size;
     if(n>1)card("Dönem ortalaması",fmt(total/n),`${n} dönem`);
@@ -2984,10 +2994,11 @@ let tab="spend";   /* açık sekme (yalnızca bellekte) */
 /* Süzgeçler: yalnızca bellekte, yalnızca gösterilenleri daraltır. Kalem süzgecinin ayı üstteki "Ay" (bView.month);
    hesap özeti süzgecinin kendi dönem listesi var (per), çünkü o kutu "Ay"ın üstünde duruyor */
 const FI_NEW=()=>({dir:"",q:"",type:"",month:false,min:"",max:""}), FB_NEW=()=>({dir:"",min:"",max:"",per:"",why:""});
-const bView={month:"",open:new Set(),add:{income:{name:"",amt:"",from:""},expense:{name:"",amt:"",from:"",card:false}},asset:{name:"",type:"TRY",qty:""},msg:null,goal:null,ratesOpen:null,bank:null,bankMsg:"",
+const bView={month:"",open:new Set(),add:{income:{name:"",amt:"",from:""},expense:{name:"",amt:"",from:"",card:false}},asset:{name:"",type:"TRY",qty:""},msg:null,goal:null,save:null,ratesOpen:null,bank:null,bankMsg:"",
   fi:FI_NEW(), fb:FB_NEW()};   /* fi: sabit kalemler süzgeci, fb: hesap özeti süzgeci */
 const ASSET_TYPES={TRY:{l:"TL",u:"₺"},USD:{l:"Dolar",u:"$"},EUR:{l:"Euro",u:"€"},GAU:{l:"Gram altın (24 ayar)",u:"gr"},G22:{l:"Gram altın (22 ayar)",u:"gr"},CEYREK:{l:"Çeyrek altın",u:"adet"}};
 const GOLD=new Set(["GAU","G22","CEYREK"]);
+const validPct=p=>p>=1&&p<=90;
 const isMonth=s=>/^\d{4}-\d{2}$/.test(s||"");
 let uidN=0; const uid=()=>Date.now().toString(36)+"-"+(uidN++).toString(36);
 /* Önceki sürüm, hesap özetinden eklenen kalemin tutarını dönem toplamından alıyordu: bir dönemde iki ödeme olunca (maaş kesimden
@@ -3019,7 +3030,9 @@ function normBudget(b){
   const rates={}; for(const k of Object.keys(ASSET_TYPES)){const r=b.rates&&b.rates[k];if(k!=="TRY"&&r&&num(r.v)>0)rates[k]={v:num(r.v),date:typeof r.date==="string"?r.date:"",...(r.auto===true?{auto:true}:{})}}
   /* bankLast: hesap özetinin en son okunduğu gün (yalnızca tarih; hareketler kaydedilmez) */
   const g=b.goal&&typeof b.goal==="object"&&num(b.goal.target)>0?{name:String(b.goal.name||"").trim()||"Hedef",target:num(b.goal.target)}:null;
-  return {items,assets,rates,...(g?{goal:g}:{}),...(/^\d{4}-\d{2}-\d{2}$/.test(b.bankLast)?{bankLast:b.bankLast}:{})};
+  /* save: her ay gelirin yüzde kaçı biriktirilsin; yüzde değişince önceki aylar eskisiyle kalır */
+  const sv=(Array.isArray(b.save)?b.save:[]).filter(x=>x&&isMonth(x.from)&&validPct(+x.p)).map(x=>({from:x.from,p:+x.p})).sort((x,y)=>x.from.localeCompare(y.from));
+  return {items,assets,rates,...(g?{goal:g}:{}),...(sv.length?{save:sv}:{}),...(/^\d{4}-\d{2}-\d{2}$/.test(b.bankLast)?{bankLast:b.bankLast}:{})};
 }
 /* Türkçe yazılmış tutar: "45.000" (binlik nokta), "1.234,56", "41,5", "₺15000" */
 function parseMoney(v){
@@ -3068,6 +3081,15 @@ function monthBudget(m){
   const card=inc.reduce((s,t)=>s+t.amt,0)+exp;
   return {m,income,fixed,cardPaid,card,exp,left:income-fixed-card,hasStmt,tx};
 }
+/* Aylık biriktirme hedefi: tek hesap yeri (Birikim, sütun grafiği ve Özet aynı sonucu kullanır).
+   known: o ayın kart harcaması biliniyor ya da tahmin ediliyor; ekstresi eksik geçmiş ayda "tuttu" denmez */
+function saveTarget(bm){
+  let p=0; for(const x of budget.save||[])if(x.from<=bm.m)p=x.p;
+  if(!p||!(bm.income>0))return null;
+  const target=bm.income*p/100, miss=Math.max(0,target-bm.left), limit=bm.income-bm.fixed-target;
+  return {p,target,miss,ok:miss<.5,limit,free:limit-bm.card,known:bm.hasStmt||bm.m>=iso(new Date()).slice(0,7)};
+}
+const saveText=(x,bm)=>`${bm.hasStmt?"":"tahmini "}${x.ok?"✓":`${fmt(x.miss)} eksik`}`;
 function budgetMonths(){
   const now=iso(new Date()).slice(0,7), set=new Set([now]);
   history.forEach(t=>{if(t.kind!=="payment"){const k=periodKey(t);if(k)set.add(k)}});
@@ -3752,11 +3774,32 @@ function KpiItems({kind,m}){
     ${off.length?hx`<p class="bnote"><small>Bu ay etkin değil: ${off.map(({i})=>`${i.name} (${i.amts[0].from>m?`${monthName(i.amts[0].from)} başından`:i.to&&m>i.to?`${monthName(i.to)} sonunda bitti`:(i.every||1)>1?`${everyLabel(i.every)}, sonraki ${monthName(shiftMonth(m+"-01",i.every-mDiff(i.amts[0].from,m)%i.every).slice(0,7))}`:"tutar 0"})`).join(", ")}</small></p>`:null}
   </div>`;
 }
+function SaveRow({bm,sg}){
+  const f=bView.save, close=()=>{bView.save=null;bView.msg=null;renderBudget()};
+  const open=()=>{bView.save={p:sg?fmtNum(sg.p):"20"};bView.msg=null;renderBudget();$("sPct").focus()};
+  if(f){
+    const v=parseMoney(f.p), ok=validPct(v), set=p=>{f.p=p;bView.msg=null;renderBudget()};
+    const save=()=>{
+      if(!ok)return bMsg("save","1 ile 90 arasında bir yüzde girin.");
+      const p=Math.round(v*10)/10; bView.save=null; bView.msg=null;
+      undoable(`${monthName(bm.m)} ve sonrası: gelirin %${fmtNum(p)}'${ekI(Math.round(p))}`,()=>{budget.save=(budget.save||[]).filter(x=>x.from<bm.m).concat({from:bm.m,p})});
+    };
+    return hx`<div class="sform"><div class="spre">${["10","20","30"].map(p=>hx`<button key=${p} class="ghost" data-sp=${p} aria-pressed=${String(v===+p)} onClick=${()=>set(p)}>%${p}</button>`)}
+        <label>%<input type="text" inputmode="decimal" id="sPct" aria-label="Gelirin yüzde kaçı" value=${f.p} onInput=${e=>set(e.target.value)} onKeyDown=${e=>{if(e.key==="Enter")save()}}/></label><b id="sAmt">${ok?`ayda ${fmt(bm.income*v/100)}`:""}</b></div>
+      ${bView.msg&&bView.msg.k==="save"?hx`<p class="rmsg err">${bView.msg.text}</p>`:null}
+      <div class="sact"><button id="sSave" onClick=${save}>Kaydet</button><button class="ghost" id="sCancel" onClick=${close}>Vazgeç</button>
+        ${budget.save?hx`<button class="ghost" id="sDel" onClick=${()=>{bView.save=null;bView.msg=null;undoable("Aylık hedef kaldırıldı",()=>{delete budget.save})}}>Kaldır</button>`:null}</div></div>`;
+  }
+  if(!sg)return bm.income>0?hx`<button class="ghost sopen" id="sOpen" onClick=${open}>+ Her ay biriktir</button>`:null;
+  return hx`<button class="srow" id="sRow" title="Aylık hedefi düzenle" onClick=${open}><b>Aylık hedef %${fmtNum(sg.p)}</b>
+    ${sg.known?hx`<span class="pill" id="sState">${sg.ok?(bm.hasStmt?"✓ Tuttu":"tahmini ✓"):saveText(sg,bm)}</span>`:null}<span class="chev" aria-hidden="true"></span>
+    <small>${fmt(sg.target)}${sg.limit>0?` · kart sınırı ${fmt(sg.limit)}${sg.known&&sg.free>=.5?` · ${fmt(sg.free)} boş`:""}`:""}</small></button>`;
+}
 function BudgetTab(){
   if(!rateFetch.state&&needRates()){rateFetch={state:"queued"};setTimeout(fetchRates,0)}
   const now=iso(new Date()).slice(0,7), months=budgetMonths();
   if(!months.includes(bView.month))bView.month=defaultBudgetMonth();
-  const m=bView.month, bm=monthBudget(m), fut=m>now;
+  const m=bView.month, bm=monthBudget(m), fut=m>now, sg=saveTarget(bm);
   const all=months.map(monthBudget);
   const rows=all.filter(x=>x.m<=now&&(x.income||x.fixed||x.cardPaid||x.card)).slice(-12).concat(all.filter(x=>x.m>now).slice(0,3));
   const vals=budget.assets.map(a=>({a,v:assetValue(a)})), total=vals.reduce((s,x)=>s+(x.v||0),0);
@@ -3764,6 +3807,8 @@ function BudgetTab(){
   const past=all.filter(x=>x.m<=now), withStmt=past.filter(x=>x.hasStmt);
   const outs=(withStmt.length?withStmt:past.filter(x=>x.fixed)).slice(-6), avgOut=outs.length?outs.reduce((s,x)=>s+x.fixed+x.card,0)/outs.length:0;
   const pays=withStmt.filter(x=>x.income).slice(-6), pace=pays.length?pays.reduce((s,x)=>s+x.left,0)/pays.length:0;
+  /* hedefi ve ekstresi olan son 6 ay */
+  const kept=withStmt.map(saveTarget).filter(Boolean).slice(-6), okN=kept.filter(x=>x.ok).length;
   const kpiT=k=>()=>{bView.kpi=bView.kpi===k?null:k;renderBudget()};
   const cards=[{label:"Gelir",value:fmt(bm.income),sub:`${budget.items.filter(i=>i.kind==="income"&&amtAt(i,m)).length} kalem`,id:"bIncome",title:"Bu ayın gelir kalemlerini listele",cls:bView.kpi==="income"?"on":"",onClick:kpiT("income")},
     {label:"Sabit gider",value:fmt(bm.fixed),sub:bm.cardPaid?`+ ${fmt(bm.cardPaid)} kartla ödenen`:"kart dışı",id:"bFixed",title:"Bu ayın sabit gider kalemlerini listele",cls:"f1"+(bView.kpi==="expense"?" on":""),onClick:kpiT("expense")},
@@ -3778,14 +3823,15 @@ function BudgetTab(){
       <div class="pnav"><button class="ghost pstep" id="bPrev" aria-label="Önceki ay" disabled=${mi<=0} onClick=${go(months[mi-1])}>‹</button><select id="bMonth" aria-label="Ay" onChange=${e=>{bView.month=e.target.value;renderBudget()}}>${months.slice().reverse().map(k=>hx`<option key=${k} value=${k} selected=${k===m}>${monthName(k)}${k>now?" (tahmini)":""}</option>`)}</select><button class="ghost pstep" id="bNext" aria-label="Sonraki ay" disabled=${mi>=months.length-1} onClick=${go(months[mi+1])}>›</button></div>
       <h2 class=${bm.left>0?"f3":""}>Ay sonunda kalan</h2><p class=${"total"+(bm.left<0?" neg":"")} id="bLeft">${fmt(bm.left)}</p>
       ${bm.income>0?hx`<span class="pill" id="bRate">${bm.left<0?`Gelir ${fmt(-bm.left)} aşıldı`:`Gelirin %${Math.round(bm.left/bm.income*100)}'${ekI(Math.round(bm.left/bm.income*100))}`}</span>`:null}
-      ${seg.length?hx`<div class="flow" aria-hidden="true">${seg.map(([c,v])=>hx`<i key=${c} class=${c} style=${`width:${v/base*100}%`}></i>`)}</div>`:null}
+      ${seg.length?hx`<div class="flow" aria-hidden="true">${seg.map(([c,v])=>hx`<i key=${c} class=${c} style=${`width:${v/base*100}%`}></i>`)}${sg?hx`<b class="fmark" style=${`--x:${(bm.income-sg.target)/base}`}></b>`:null}</div>`:null}
+      <${SaveRow} bm=${bm} sg=${sg}/>
       <div class="b3">${cards.map(c=>hx`<${KpiCard} key=${c.label} ...${c}/>`)}</div></div></div>
     ${bView.kpi?hx`<${KpiItems} kind=${bView.kpi} m=${m}/>`:null}
     ${bm.hasStmt?null:hx`<p class="bnote" id="bStatus"><small>${bm.exp?`Ekstre henüz yok; tahmin: ${plan?`${fmt(plan)} taksit + `:""}${fmt(bm.exp)} harcama`:plan?`Ekstre henüz yok; planlanan taksitler (${fmt(plan)}) sayıldı`:"Bu ay için ekstre yok"}</small></p>`}
     ${exNow.length?hx`<p class="bnote"><small class="bwarn">${exNow.join(", ")} dahil değil</small></p>`:null}
 
     <div class="bgrid"><div class="bcol">
-    ${rows.some(x=>x.income||x.fixed||x.card)?hx`<section class="bcard"><h2>Aylara göre kalan</h2><${LeftChart} rows=${rows} m=${m} now=${now}/>
+    ${rows.some(x=>x.income||x.fixed||x.card)?hx`<section class="bcard"><h2>Aylara göre kalan${rows.some(saveTarget)?hx`<small id="sStreak">${kept.length>1?`${kept.length} ayın ${okN}'${ekI(okN)} tuttu`:"hedef"}</small>`:null}</h2><${LeftChart} rows=${rows} m=${m} now=${now}/>
     <details class="btab" id="bMonths"><summary><span class="chev" aria-hidden="true"></span>Tablo</summary>
     <${Help}>* Ekstre henüz yok: planlanan taksitler ve son 6 dönemin ortalama harcaması. – O ay için ekstre yok. Kartla ödenen sabit giderler Kart sütunundadır.<//>
     <div class="scroll"><table class="btable"><thead><tr><th>Ay</th><th class="n">Gelir</th><th class="n">Sabit</th><th class="n">Kart</th><th class="n">Kalan</th></tr></thead>
@@ -3804,9 +3850,10 @@ const ekI=n=>n%10?["","i","si","ü","ü","i","sı","si","i","u"][n%10]:n===0?"ı
 /* Aylık kalan: sıfır çizgisinin üstünde kalan, altında açık; gelecek aylar kesikli (tahmin). Sütuna dokununca o ay seçilir */
 function LeftChart({rows,m,now}){
   const l=rows.filter(x=>x.m<=now).slice(-6).concat(rows.filter(x=>x.m>now)); if(l.length<2)return null;
-  const up=Math.max(0,...l.map(x=>x.left)), dn=Math.max(0,...l.map(x=>-x.left)), all=up+dn||1;
-  return hx`<div class="lchart" style=${`--up:${up/all*100}%`}>${l.map(x=>hx`<button key=${x.m} data-lm=${x.m} class=${[x.m===m?"sel":"",x.m>now?"fut":"",x.left<0?"neg":""].join(" ").trim()} title=${`${monthName(x.m)}: ${fmt(x.left)}`} aria-label=${`${monthName(x.m)}: ${fmt(x.left)}${x.m>now?" (tahmini)":""}`} aria-pressed=${String(x.m===m)} onClick=${()=>{bView.month=x.m;renderBudget()}}>
-    <span class="lcol"><i style=${`height:${Math.max(1.5,Math.abs(x.left)/all*100)}%`}></i></span><small>${pMonth(x.m).slice(0,3)}</small></button>`)}</div>`;
+  const tg=new Map(l.map(x=>[x.m,(saveTarget(x)||{}).target||0]));
+  const up=Math.max(0,...l.map(x=>x.left),...tg.values()), dn=Math.max(0,...l.map(x=>-x.left)), all=up+dn||1;
+  return hx`<div class="lchart" style=${`--up:${up/all*100}%`}>${l.map(x=>hx`<button key=${x.m} data-lm=${x.m} class=${[x.m===m?"sel":"",x.m>now?"fut":"",x.left<0?"neg":""].join(" ").trim()} title=${`${monthName(x.m)}: ${fmt(x.left)}${tg.get(x.m)?`, hedef ${fmt(tg.get(x.m))}`:""}`} aria-label=${`${monthName(x.m)}: ${fmt(x.left)}${x.m>now?" (tahmini)":""}${tg.get(x.m)?`, hedef ${fmt(tg.get(x.m))}`:""}`} aria-pressed=${String(x.m===m)} onClick=${()=>{bView.month=x.m;renderBudget()}}>
+    <span class="lcol"><i style=${`height:${Math.max(1.5,Math.abs(x.left)/all*100)}%`}></i>${tg.get(x.m)?hx`<em style=${`top:${(up-tg.get(x.m))/all*100}%`}></em>`:null}</span><small>${pMonth(x.m).slice(0,3)}</small></button>`)}</div>`;
 }
 /* ---------- Kategori kuralları düzenleyicisi ----------
    Metin ($("rules")) tek doğruluk kaynağı kalır; düzenleyici onu okuyup yazar, her değişiklik undoable. */

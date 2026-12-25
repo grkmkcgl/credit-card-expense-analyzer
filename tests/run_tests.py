@@ -1219,6 +1219,51 @@ def birikim_yeni_gorunum(b, info):
 
 
 @test
+def aylik_biriktirme_hedefi(b, info):
+    """Gelirin %… kadarı: hedef, kart sınırı, tuttu/eksik, aydan itibaren değişme, geri al, saklama, Özet."""
+    a = _butce_app(b); a.pg.click("#tabBudget"); a.pg.wait_for_timeout(100); W = lambda: a.pg.wait_for_timeout(120)
+    eq(a.text("#sOpen"), "+ Her ay biriktir"); eq(a.pg.locator(".lcol em,.fmark,#sStreak").count(), 0, "hedef yokken işaret yok")
+    # geçersiz yüzde kaydedilmez, vazgeç bir şey değiştirmez
+    a.pg.click("#sOpen"); W(); eq(a.text("#sAmt"), "ayda ₺9.000", "45.000'in %20'si")
+    for bad in ("0", "95", "abc", "", "-20"):
+        a.pg.fill("#sPct", bad); a.pg.click("#sSave"); W(); assert "1 ile 90" in a.text(".sform"), bad; eq(a.ev("budget.save"), None, bad)
+    a.pg.click("#sCancel"); W(); eq(a.ev("budget.save"), None, "vazgeç")
+    # Ağustos'tan itibaren %20: 45.000 − 15.000 − 9.000 = 21.000 kart sınırı
+    a.pg.select_option("#bMonth", "2026-08"); a.pg.click("#sOpen"); a.pg.click("[data-sp='10']"); W(); eq(a.text("#sAmt"), "ayda ₺4.500"); a.pg.click("[data-sp='20']"); a.pg.click("#sSave"); W()
+    eq(a.ev("budget.save"), [{"from": "2026-08", "p": 20}]); eq(a.text("#bLeft"), "₺28.500", "hedef kalanı değiştirmez")
+    eq(a.text("#sRow small"), "₺9.000 · kart sınırı ₺21.000 · ₺19.500 boş"); eq(a.text("#sState"), "✓ Tuttu"); eq(a.text("#sStreak"), "2 ayın 2'si tuttu")
+    assert "sonrası" in a.text("#toast") and "%20'si" in a.text("#toast"), a.text("#toast")
+    # Eylül'den itibaren %65: 29.250 hedef, 27.350 kalan → 1.900 eksik; Ağustos eskisi gibi
+    a.pg.select_option("#bMonth", "2026-09"); a.pg.click("#sRow"); a.pg.fill("#sPct", "65"); a.pg.press("#sPct", "Enter"); W()
+    eq(a.text("#sState"), "₺1.900 eksik"); eq(a.text("#sRow small"), "₺29.250 · kart sınırı ₺750"); eq(a.text("#sStreak"), "2 ayın 1'i tuttu")
+    x = a.ev("()=>{const f=document.querySelector('.flow').getBoundingClientRect(),k=document.querySelector('.fmark').getBoundingClientRect();return (k.x+k.width/2-f.x-3)/(f.width-6)}"); assert abs(x - .35) < .01, x
+    eq(a.ev("[...document.querySelectorAll('.lchart button')].filter(e=>e.querySelector('em')).map(e=>e.dataset.lm)"), ["2026-08", "2026-09", "2026-10", "2026-11", "2026-12"], "yalnızca hedefli aylar")
+    a.pg.select_option("#bMonth", "2026-10"); W(); assert a.text("#sState").startswith("tahmini ₺"), a.text("#sState")
+    a.pg.select_option("#bMonth", "2026-08"); W(); assert "%20" in a.text("#sRow") and a.text("#sState") == "✓ Tuttu", a.text("#sRow")
+    a.pg.select_option("#bMonth", "2026-07"); W(); assert a.pg.is_visible("#sOpen"), "önceki aylar etkilenmez"
+    # sabit gider hedefe yer bırakmıyorsa kart sınırı yazılmaz
+    a.ev("()=>{bView.month='2026-09';budget.save[1].p=70;render()}"); eq(a.text("#sRow small"), "₺31.500"); a.ev("()=>{budget.save[1].p=65;render()}")
+    # Özet aynı sonucu gösterir
+    a.screen("spend"); a.period("2026-09"); assert "₺45.000 gelirden · hedef ₺1.900 eksik" in a.text("#kpiLeft"), a.text("#kpiLeft")
+    a.period("2026-08"); assert "hedef ✓" in a.text("#kpiLeft"), a.text("#kpiLeft")
+    # saklanır, paylaşımda yok; bozuk değerler ayıklanır, eski dosya açılır
+    a.ev("()=>{const s=snapshot();applyData(JSON.parse(s));render()}"); eq(a.ev("budget.save"), [{"from": "2026-08", "p": 20}, {"from": "2026-09", "p": 65}])
+    assert '"save"' not in a.ev("shareSnapshot()"); eq(a.ev("normBudget({save:[{from:'x',p:20},{from:'2026-01',p:95},{from:'2026-02',p:'15'},null]}).save"), [{"from": "2026-02", "p": 15}])
+    eq(a.ev("['save' in normBudget({}),'save' in normBudget({save:'x'})]"), [False, False])
+    # yedekle birleştirme: yalnızca burada hedef yoksa gelir
+    yedek = a.ev("snapshot()"); a.ev("s=>{budget.save=[{from:'2026-06',p:5}];mergeRecord(JSON.parse(s))}", yedek); eq(a.ev("budget.save"), [{"from": "2026-06", "p": 5}], "buradaki kalır")
+    a.ev("s=>{delete budget.save;mergeRecord(JSON.parse(s))}", yedek); eq(len(a.ev("budget.save")), 2, "eksikse eklenir")
+    # kaldır ve geri al
+    a.screen("budget"); a.pg.select_option("#bMonth", "2026-09"); a.pg.click("#sRow"); a.pg.click("#sDel"); W(); eq(a.ev("budget.save"), None); assert a.pg.is_visible("#sOpen")
+    a.pg.click("#undoBtn"); W(); eq(a.text("#sState"), "₺1.900 eksik", "geri al")
+    # ekstresi eksik geçmiş ayda "tuttu" denmez; gelir yoksa hiçbir şey görünmez
+    a.ev("()=>{budget.save=[{from:'2026-01',p:20}];render()}"); a.ev("()=>{bView.month='2026-05';render()}"); assert a.pg.is_visible("#sRow") and a.pg.locator("#sState").count() == 0
+    a.ev("()=>{budget.items=budget.items.filter(i=>i.kind!=='income');bView.month='2026-09';render()}"); eq(a.pg.locator("#sRow,#sOpen,.fmark").count(), 0, "gelir yok")
+    assert not a.errors, a.errors
+    a.close()
+
+
+@test
 def harcama_takvimi(b, info):
     a = App(b); a.import_("gun_a.pdf"); a.period("2026-08"); a.open_fold("calFold")
     D = a.ev("[...document.querySelectorAll('#cal .cday')].map(e=>e.dataset.day)"); eq([D[0], D[-1]], ["2026-07-27", "2026-08-26"], "dönem kesimden kesime")
