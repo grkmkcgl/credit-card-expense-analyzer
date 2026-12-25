@@ -1197,14 +1197,21 @@ def birikim_yeni_gorunum(b, info):
     """Renkli üst alan, aylık kalan sütunları, birikim halkası ve hedef."""
     a = _butce_app(b); a.pg.click("#tabBudget"); a.pg.wait_for_timeout(100)
     eq(a.text("#bRate"), "Gelirin %61'i"); eq(a.ev("[1,3,6,9,10,20,40,60,90,100].map(ekI)"), ["i", "ü", "sı", "u", "u", "si", "ı", "ı", "ı", "ü"], "ekler")
+    # üç parça üç ayrı renk, her nokta kendi parçasıyla aynı renkte (Naruto'da da)
+    for th in ("light", "dark", "naruto"):
+        a.ev("t=>{prefs.theme=t;applyPrefs()}", th)
+        seg = a.ev("[...document.querySelectorAll('.flow i')].map(e=>getComputedStyle(e).backgroundColor)")
+        dots = a.ev("['#bFixed small','#bCardKpi small','.bhero h2'].map(q=>getComputedStyle(document.querySelector(q),'::before').backgroundColor)")
+        eq(len(set(seg)), 3, f"{th}: parçalar ayrı renk"); eq(dots, seg, f"{th}: noktalar parçalarla aynı renk")
+    a.ev("()=>{prefs.theme='light';applyPrefs()}"); eq(a.pg.locator("#gOpen").count(), 0, "birikim yokken hedef düğmesi yok")
     eq(a.ev("[...document.querySelectorAll('.lchart button')].map(e=>e.dataset.lm)")[-4:], ["2026-09", "2026-10", "2026-11", "2026-12"], "son aylar ve 3 aylık tahmin")
     a.pg.click(".lchart [data-lm='2026-10']"); a.pg.wait_for_timeout(100); eq(a.ev("$('bMonth').value"), "2026-10", "sütun ayı seçer")
     assert "taksit" in a.text("#bStatus") and "₺1.688 harcama" in a.text("#bStatus"), a.text("#bStatus")
     a.pg.click("#bPrev"); a.pg.wait_for_timeout(100); eq(a.text("#bLeft"), "₺27.350", "‹ önceki ay")
     a.ev("()=>{budget.items[0].amts=[{from:'2026-01',v:16000}];render()}"); assert a.pg.locator(".lchart .sel.neg").count() == 1 and "aşıldı" in a.text("#bRate"), "açık veren ay çizginin altında"
     a.ev("()=>{budget.items[0].amts=[{from:'2026-01',v:45000}];budget.assets=[{id:'x',name:'Vadesiz',type:'TRY',qty:60000,upd:''}];render()}")
-    a.pg.click("#gOpen"); a.pg.click("#gSave"); assert "Hedef tutarını" in a.text("#budget"); a.pg.fill("#gName", "Tatil"); a.pg.fill("#gTarget", "150.000"); a.pg.click("#gSave"); a.pg.wait_for_timeout(150)
-    t = a.text("#goalBox"); assert "%40" in t and "₺90.000 kaldı" in t and "Ocak 2027" in t, t   # ayda ~28.1 bin → 4 ay
+    eq(a.text("#gOpen"), "+ Birikim hedefi"); a.pg.click("#gOpen"); a.pg.click("#gSave"); assert "Hedef tutarını" in a.text("#budget"); a.pg.fill("#gName", "Tatil"); a.pg.fill("#gTarget", "150.000"); a.pg.click("#gSave"); a.pg.wait_for_timeout(150)
+    t = a.text("#goalBox"); assert "%40" in t and "₺90.000 kaldı · tahmini" in t and "Ocak 2027" in t, t   # ayda ~28.1 bin → 4 ay
     a.ev("()=>{const s=snapshot();applyData(JSON.parse(s));render()}"); eq(a.ev("budget.goal"), {"name": "Tatil", "target": 150000}, "saklanır")
     assert "Tatil" not in a.ev("shareSnapshot()"); a.pg.click("#goalBox button"); a.pg.click("#gDel"); a.pg.wait_for_timeout(100); assert a.pg.is_visible("#gOpen")
     assert not a.errors, a.errors

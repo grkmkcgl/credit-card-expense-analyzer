@@ -24,7 +24,7 @@
 :root{--fs-xs:.7rem;--fs-s:.85rem;--fs-m:1rem;--fs-l:1.25rem;--fs-xl:2.25rem;--r-s:6px;--r-m:12px;--r-l:20px}
 :root{--bg:#f5f6fc;--ink:#171a2b;--muted:#5a607d;--line:#dfe2f0;--acc:#4a4fe0;--accInk:#fff;--good:#13804f;--mustard:#8a5a00;--red:#c2410c;--paper:#fff;--field:#eceef8;
 --okBg:#e7f3ec;--okLine:#b9dcc8;--okInk:#15553a;--warnBg:#fff4dc;--warnLine:#ecd29a;--warnInk:#6b4500;--toastBg:#171a2b;--toastInk:#fff;--shadow:rgba(40,40,110,.12);
---band:linear-gradient(135deg,#2563eb,#5b45e6 55%,#8b3fe0);--bandInk:#fff;--bandMuted:#eef0ff;--bandChip:rgba(16,10,80,.24);--bandLine:rgba(255,255,255,.3);--bandAcc:#fff;--bandAccInk:#3d3fc9;--bandRed:#ffd3c9;--barSel:linear-gradient(#7c3fe2,#2f62ea);--icoInk:#fff;color-scheme:light}
+--band:linear-gradient(135deg,#2563eb,#5b45e6 55%,#8b3fe0);--bandInk:#fff;--bandMuted:#eef0ff;--bandChip:rgba(16,10,80,.24);--bandLine:rgba(255,255,255,.3);--bandAcc:#fff;--bandAccInk:#3d3fc9;--bandRed:#ffd3c9;--barSel:linear-gradient(#7c3fe2,#2f62ea);--flow1:#ffc53d;--flow2:#ff8fc7;--flow3:#fff;--icoInk:#fff;color-scheme:light}
 :root[data-theme=dark]{--bg:#000;--ink:#eceefa;--muted:#a0a5bd;--line:#2a2d3f;--acc:#9aa0ff;--accInk:#0c0d2b;--good:#35C2AC;--mustard:#F0B93A;--red:#F0736B;--paper:#12131c;--field:#1d1f2e;
 --okBg:#0C2420;--okLine:#1C4A42;--okInk:#CFE9E3;--warnBg:#241a0a;--warnLine:#5a4418;--warnInk:#F7E3B0;--toastBg:#1d1f2e;--toastInk:#eceefa;--shadow:rgba(0,0,0,.5);--band:linear-gradient(135deg,#1d4ed8,#4733c4 55%,#6f2bc0);--barSel:linear-gradient(#a06bf5,#5b7ff5);color-scheme:dark}
 @media (prefers-color-scheme:dark){:root[data-theme=auto]{--bg:#000;--ink:#eceefa;--muted:#a0a5bd;--line:#2a2d3f;--acc:#9aa0ff;--accInk:#0c0d2b;--good:#35C2AC;--mustard:#F0B93A;--red:#F0736B;--paper:#12131c;--field:#1d1f2e;
@@ -32,7 +32,7 @@
 /* Naruto teması: animeden esinlenen renkler (turuncu, lacivert, sarı, kırmızı). Logo/karakter görseli yok; süsler kendi çizdiğimiz basit şekiller. */
 :root[data-theme=naruto]{--bg:#fff6ea;--ink:#1c1a17;--muted:#6a5f52;--line:#f0d9bd;--acc:#e8590c;--accInk:#fff;--good:#2f8a1f;--mustard:#b07a00;--red:#c92a2a;--paper:#fffdf8;--field:#fdeedb;
 --okBg:#eaf6e3;--okLine:#bfe0ae;--okInk:#24561a;--warnBg:#fff1c2;--warnLine:#f2c94c;--warnInk:#6b4a00;--toastBg:#1e2a4a;--toastInk:#fff;--shadow:rgba(120,60,0,.15);--navy:#1e2a4a;
---band:var(--paper);--bandInk:var(--ink);--bandMuted:var(--muted);--bandChip:var(--field);--bandLine:var(--line);--bandAcc:var(--acc);--bandAccInk:#fff;--bandRed:var(--red);--barSel:linear-gradient(var(--acc),var(--mustard));color-scheme:light}
+--band:var(--paper);--bandInk:var(--ink);--bandMuted:var(--muted);--bandChip:var(--field);--bandLine:var(--line);--bandAcc:var(--acc);--bandAccInk:#fff;--bandRed:var(--red);--barSel:linear-gradient(var(--acc),var(--mustard));--flow1:var(--navy);--flow2:#e8590c;--flow3:#2f9e6e;color-scheme:light}
 @media screen{
 :root[data-theme=naruto] body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbdcbc' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.2 12.0L13.3 12.3L13.3 12.6L13.2 12.9L13.1 13.2L12.9 13.5L12.6 13.8L12.2 14.0L11.8 14.1L11.3 14.1L10.9 14.0L10.4 13.8L10.0 13.5L9.6 13.1L9.3 12.6L9.2 12.0L9.1 11.4L9.2 10.8L9.4 10.1L9.8 9.6L10.3 9.1L10.9 8.7L11.6 8.4L12.4 8.3L13.2 8.4L14.0 8.6L14.7 9.0L15.3 9.6L15.9 10.3L16.3 11.1L16.5 12.0L16.5 13.0L16.3 13.9L15.9 14.8L15.3 15.6L14.5 16.3L13.6 16.9L12.5 17.2L11.4 17.3L10.3 17.2L9.2 16.8L8.2 16.2L7.3 15.4L6.6 14.4L6.1 13.2L5.9 12.0L5.9 10.7L6.2 9.4L6.8 8.2L7.6 7.1L8.7 6.2L9.9 5.6L11.3 5.2L12.7 5.1L14.2 5.3L15.6 5.8L16.9 6.6L18.0 7.6L18.9 8.9L19.5 10.4L19.7 12.0L19.7 13.6L19.3 15.2L18.5 16.7L17.5 18.1L16.1 19.2L14.6 20.0L12.9 20.5L11.1 20.6L9.3 20.3L7.6 19.6L6.0 18.6L4.7 17.3L3.6 15.7L2.9 13.9L2.6 12.0L2.7 10.0L3.2 8.1L4.2 6.3L5.4 4.7L7.0 3.4L8.9 2.5L10.9 1.9L13.1 1.8L15.2 2.2L17.2 2.9L19.1 4.1L20.6 5.7L21.9 7.6L22.7 9.7L23.0 12.0L22.9 14.3L22.2 16.6L21.2 18.7L19.7 20.5L17.8 22.0L15.6 23.1'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:340px;background-position:right -110px top -90px;background-attachment:fixed}
 :root[data-theme=naruto] .head h1::before{content:"";display:inline-block;width:.9em;height:.9em;margin-right:.3em;vertical-align:-.1em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8590c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.2 12.0L13.3 12.3L13.3 12.6L13.2 12.9L13.1 13.2L12.9 13.5L12.6 13.8L12.2 14.0L11.8 14.1L11.3 14.1L10.9 14.0L10.4 13.8L10.0 13.5L9.6 13.1L9.3 12.6L9.2 12.0L9.1 11.4L9.2 10.8L9.4 10.1L9.8 9.6L10.3 9.1L10.9 8.7L11.6 8.4L12.4 8.3L13.2 8.4L14.0 8.6L14.7 9.0L15.3 9.6L15.9 10.3L16.3 11.1L16.5 12.0L16.5 13.0L16.3 13.9L15.9 14.8L15.3 15.6L14.5 16.3L13.6 16.9L12.5 17.2L11.4 17.3L10.3 17.2L9.2 16.8L8.2 16.2L7.3 15.4L6.6 14.4L6.1 13.2L5.9 12.0L5.9 10.7L6.2 9.4L6.8 8.2L7.6 7.1L8.7 6.2L9.9 5.6L11.3 5.2L12.7 5.1L14.2 5.3L15.6 5.8L16.9 6.6L18.0 7.6L18.9 8.9L19.5 10.4L19.7 12.0L19.7 13.6L19.3 15.2L18.5 16.7L17.5 18.1L16.1 19.2L14.6 20.0L12.9 20.5L11.1 20.6L9.3 20.3L7.6 19.6L6.0 18.6L4.7 17.3L3.6 15.7L2.9 13.9L2.6 12.0L2.7 10.0L3.2 8.1L4.2 6.3L5.4 4.7L7.0 3.4L8.9 2.5L10.9 1.9L13.1 1.8L15.2 2.2L17.2 2.9L19.1 4.1L20.6 5.7L21.9 7.6L22.7 9.7L23.0 12.0L22.9 14.3L22.2 16.6L21.2 18.7L19.7 20.5L17.8 22.0L15.6 23.1'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -913,14 +913,15 @@ body.has-data[data-tab=spend] #msg:not(:empty){padding:14px 0 10px}
 .budget .hero{display:block;margin:0}
 .bhero h2{margin:12px 0 0;font-size:var(--fs-m);font-weight:600}
 .bhero .pnav{max-width:none}.bhero .total{margin:0 0 4px}
-.flow{display:flex;gap:3px;height:12px;margin:12px 0 2px}.flow i{border-radius:var(--r-s);min-width:4px;transition:width .45s ease}
-.f1{--f:45%}.f2{--f:72%}.f3{--f:100%}.flow i{background:color-mix(in srgb,var(--ink) var(--f),transparent)}
+.flow{display:flex;gap:3px;height:20px;padding:3px;border-radius:var(--r-s);background:var(--field);margin:12px 0 2px}.flow i{border-radius:var(--r-s);min-width:4px;transition:width .45s ease}
+/* Üç parça üç ayrı renk; aynı renkteki nokta adın yanında durur */
+.f1{--f:var(--flow1)}.f2{--f:var(--flow2)}.f3{--f:var(--flow3)}.flow i{background:var(--f)}
 .b3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .b3 .kpi{display:block;background:none;border:0;border-radius:var(--r-m);padding:8px 6px;margin:0;text-align:left;color:var(--ink);min-height:44px;overflow-wrap:anywhere}
 .b3 .kpi:hover,.b3 .kpi.on{background:var(--field);filter:none}
 .b3 .kpi>*{display:block;text-align:left}.b3 .kpi b{font-size:var(--fs-m);margin:1px 0;white-space:nowrap}.b3 .kpi b::after{content:none}
 .b3 .kpi small{font-size:var(--fs-xs);color:var(--muted);line-height:1.3}
-.b3 .kpi:is(.f1,.f2)>small:first-child::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:color-mix(in srgb,var(--ink) var(--f),transparent)}
+.b3 .kpi:is(.f1,.f2)>small:first-child::before,.bhero h2.f3::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:var(--f)}
 .lchart{display:flex;gap:6px;margin-top:10px}
 .lchart button{flex:1;min-width:0;margin:0;padding:0;background:none;color:var(--muted);border-radius:var(--r-s);font-weight:400}.lchart button:hover{filter:none}
 .lcol{position:relative;display:block;height:96px;background:linear-gradient(var(--line),var(--line)) 0 var(--up)/100% 1px no-repeat}
@@ -3251,7 +3252,8 @@ function addAsset(){
   bView.msg=null; bView.asset={name:"",type,qty:""};
   undoable(`${name} eklendi`,()=>budget.assets.push({id:uid(),name,type,qty:v,upd:iso(new Date())}));
 }
-const ASSET_COL={TRY:PAL[2],USD:PAL[0],EUR:PAL[4],GAU:PAL[3],G22:PAL[5],CEYREK:PAL[1]};
+/* Altı tür ikişer ikişer ayırt edilsin diye ölçülerek seçildi (PAL'in iki yeşili ve hardal–turuncusu yan yana karışıyordu) */
+const ASSET_COL={TRY:PAL[2],USD:PAL[0],EUR:"#7443cc",GAU:PAL[3],G22:"#96501f",CEYREK:"#e0609a"};
 /* Birikim hedefi: kalan süre, son 6 ekstre döneminin ortalama "kalan"ından bulunur (gelir girilmişse) */
 function saveGoal(){
   const f=bView.goal, v=parseMoney(f.target), name=f.name.trim()||"Hedef";
@@ -3266,10 +3268,10 @@ function GoalBox({total,pace}){
       <button id="gSave" onClick=${saveGoal}>Kaydet</button><button class="ghost" onClick=${()=>{bView.goal=null;bView.msg=null;renderBudget()}}>Vazgeç</button>
       ${g?hx`<button class="ghost danger" id="gDel" onClick=${()=>{bView.goal=null;undoable("Hedef silindi",()=>{delete budget.goal})}}>Hedefi sil</button>`:null}</div>
       ${bView.msg&&bView.msg.k==="goal"?hx`<p class="rmsg err">${bView.msg.text}</p>`:null}</div>`;
-  if(!g)return hx`<button class="ghost more" id="gOpen" onClick=${edit}>+ Hedef koy</button>`;
+  if(!g)return hx`<button class="ghost more" id="gOpen" onClick=${edit}>+ Birikim hedefi</button>`;
   const pct=Math.min(100,Math.floor(total/g.target*100)), left=g.target-total, n=left>0&&pace>0?Math.ceil(left/pace):0;
   return hx`<div class="goal" id="goalBox"><button class="goalhead" onClick=${edit} title="Hedefi düzenle"><span class="ring" style=${`--p:${pct}`} aria-hidden="true"><b>%${pct}</b></span>
-    <span><b>${g.name}</b><small>${fmt(total)} / ${fmt(g.target)}</small><small>${left<=0?"✓ Hedefe ulaşıldı":`${fmt(left)} kaldı${n&&n<=600?` · bu hızla ${monthName(shiftMonth(iso(new Date()).slice(0,7)+"-01",n).slice(0,7))}`:""}`}</small></span></button></div>`;
+    <span><b>${g.name}</b><small>${fmt(total)} / ${fmt(g.target)}</small><small>${left<=0?"✓ Hedefe ulaşıldı":`${fmt(left)} kaldı${n&&n<=600?` · tahmini ${monthName(shiftMonth(iso(new Date()).slice(0,7)+"-01",n).slice(0,7))}`:""}`}</small></span></button></div>`;
 }
 /* Birikimin türlere dağılımı: ince halka, ortada toplam */
 const ASSET_SYM={TRY:"₺",USD:"$",EUR:"€",GAU:"24",G22:"22",CEYREK:"¼"};
@@ -3299,7 +3301,7 @@ function AssetsBox({total,vals,pace,runway,avgOut}){
       <td class="n">${v==null?hx`<small>kur yok</small>`:hx`<b>${fmt(v)}</b>`}</td>
       <td class="n"><button class="x" data-del title="Sil" aria-label=${a.name+" sil"} onClick=${()=>{if(confirm(`"${a.name}" birikimlerden silinsin mi?`))undoable(`${a.name} silindi`,()=>{budget.assets=budget.assets.filter(x=>x.id!==a.id)})}}>✕</button></td></tr>`)}</tbody></table>`
       :hx`<div class="empty"><small>Henüz birikim eklenmedi</small></div>`}
-    ${!f.open?budget.goal||bView.goal?null:hx`<${GoalBox}/>`:hx`<div class="bform">
+    ${!f.open?!vals.length||budget.goal||bView.goal?null:hx`<${GoalBox}/>`:hx`<div class="bform">
       <input type="text" id="aName" placeholder="Ad (ör. Vadeli hesap)" aria-label="Birikim adı" value=${f.name} onInput=${e=>{f.name=e.target.value}}/>
       <select id="aType" aria-label="Tür" onChange=${e=>{f.type=e.target.value}}>${Object.entries(ASSET_TYPES).map(([k,t])=>hx`<option key=${k} value=${k} selected=${k===f.type}>${t.l}</option>`)}</select>
       <input type="text" inputmode="decimal" id="aQty" placeholder="Miktar" aria-label="Miktar" value=${f.qty} onInput=${e=>{f.qty=e.target.value}} onKeyDown=${e=>{if(e.key==="Enter")addAsset()}}/>
@@ -3774,7 +3776,7 @@ function BudgetTab(){
   return hx`<div class="budget">
     <div class="hero"><div class="bhero paint">
       <div class="pnav"><button class="ghost pstep" id="bPrev" aria-label="Önceki ay" disabled=${mi<=0} onClick=${go(months[mi-1])}>‹</button><select id="bMonth" aria-label="Ay" onChange=${e=>{bView.month=e.target.value;renderBudget()}}>${months.slice().reverse().map(k=>hx`<option key=${k} value=${k} selected=${k===m}>${monthName(k)}${k>now?" (tahmini)":""}</option>`)}</select><button class="ghost pstep" id="bNext" aria-label="Sonraki ay" disabled=${mi>=months.length-1} onClick=${go(months[mi+1])}>›</button></div>
-      <h2>Ay sonunda kalan</h2><p class=${"total"+(bm.left<0?" neg":"")} id="bLeft">${fmt(bm.left)}</p>
+      <h2 class=${bm.left>0?"f3":""}>Ay sonunda kalan</h2><p class=${"total"+(bm.left<0?" neg":"")} id="bLeft">${fmt(bm.left)}</p>
       ${bm.income>0?hx`<span class="pill" id="bRate">${bm.left<0?`Gelir ${fmt(-bm.left)} aşıldı`:`Gelirin %${Math.round(bm.left/bm.income*100)}'${ekI(Math.round(bm.left/bm.income*100))}`}</span>`:null}
       ${seg.length?hx`<div class="flow" aria-hidden="true">${seg.map(([c,v])=>hx`<i key=${c} class=${c} style=${`width:${v/base*100}%`}></i>`)}</div>`:null}
       <div class="b3">${cards.map(c=>hx`<${KpiCard} key=${c.label} ...${c}/>`)}</div></div></div>
