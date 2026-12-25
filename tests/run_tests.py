@@ -533,11 +533,12 @@ def harcama_analizi_listelerden_acilir(b, info):
 @test
 def veri_yuklenince_sade_ust_kisim_ve_ozet_kartlari(b, info):
     a = App(b)
-    assert a.pg.is_visible("#how") and not a.pg.is_visible("#toolbar"), "boşken adımlar görünmeli"
+    assert a.pg.is_visible("#drop") and not a.pg.is_visible("#toolbar"), "boşken ekstre alanı görünmeli"
     a.import_("wp_ayri.pdf")
-    for sel in ["#startBox button", "#drop", "#how", ".intro"]:
+    for sel in ["#startBox button", "#drop", ".intro"]:
         assert not a.pg.is_visible(sel), f"veri varken {sel} gizlenmeli"
-    assert a.pg.is_visible("#toolbar") and a.pg.is_visible("#tabs"), "araç çubuğu ve menü görünmeli"
+    assert not a.pg.is_visible("#toolbar") and a.pg.is_visible("#tabs"), "Özet'te yer kaplayan araç çubuğu yok"
+    a.screen("more"); assert a.pg.is_visible("#toolbar"); a.screen("spend")
     a.screen("more"); assert a.pg.is_visible("#hist"), "kayıt bölümü Daha fazla ekranında"
     assert not a.pg.is_visible("#cats"), "başka ekrandayken kategori listesi gizli"
     a.screen("spend")
@@ -803,7 +804,7 @@ def menu_ve_ekranlar(b, info):
     a.screen("tx")
     eq(a.text("#pageTitle"), "İşlemler", "başlık ekranla değişir")
     eq(a.ev("$('msg').textContent"), "", "eski yükleme sonucu yeni ekranın üstünde kalmaz")
-    assert not a.pg.is_visible("#toolbar"), "dosya kutusu yalnızca Özet ve Daha fazla'da"
+    assert not a.pg.is_visible("#toolbar"), "dosya kutusu yalnızca Daha fazla'da"
     assert a.ev("$('allFold').open") and a.pg.is_visible("#alltx"), "İşlemler ekranında tüm işlemler açık"
     assert not a.pg.is_visible("#cats") and a.pg.is_visible("#period"), "dönem seçici İşlemler'de de var"
     a.screen("trend"); assert a.ev("$('monthsFold').open") and a.pg.is_visible("#yearFold") and a.pg.is_visible("#recurFold")
@@ -854,7 +855,7 @@ def telefonda_ilk_ekstre_eklenir(b, info):
     assert a.pg.is_visible("#drop"), "ekstre alanı ilk açılışta görünür"
     a.pg.set_input_files("#file", f("arti.pdf"))
     a.pg.wait_for_function("!document.getElementById('setup').classList.contains('hide')", timeout=20000)
-    assert "Ekle ve göster" in a.text("#msg"), a.text("#msg")
+    assert "işlem bulundu" in a.text("#msg") and a.pg.is_visible("#runTop"), a.text("#msg")
     a.pg.click("#runTop"); a.pg.wait_for_timeout(200)
     assert a.ev("history.length") > 0 and not a.pg.is_visible("#saveBar"), "üstteki düğme de ekler; kaydetmek istenmez"
     a.pg.set_input_files("#file", [f("r_tutuyor.pdf"), f("bozuk.pdf")])
@@ -971,7 +972,7 @@ def gelecek_taksit_takvimi(b, info):
     eq(len(rows), 2, "iki gelecek dönem")
     assert rows[0].startswith("Eki") and "₺800" in rows[0] and "2 taksit" in rows[0] and "1 seri biter" in rows[0], rows
     assert rows[1].startswith("Kas") and "₺500" in rows[1] and "1 seri biter" in rows[1], rows
-    assert "Toplam kalan: ₺1.300" in a.text("#instCal")
+    assert "Toplam kalan₺1.300" in a.ev("$('instCal').textContent")
     eq(a.text("#instCount"), "(₺1.300 kalan)", "başlıkta kalan")
     ser = a.ev("[...document.querySelectorAll('#instCal .iser')].map(r=>r.textContent)")
     eq(len(ser), 2, "iki devam eden seri")
@@ -1089,7 +1090,7 @@ def kart_ayrimi(b, info):
 def yazdirma_gorunumu(b, info):
     a = App(b); a.import_("arti.pdf")
     called = a.ev("()=>{window._p=0;window.print=()=>{window._p++};return 0}")
-    a.pg.click("#tbPrint"); eq(a.ev("window._p"), 1, "Yazdır düğmesi print çağırmalı")
+    a.screen("more"); a.pg.click("#tbPrint"); eq(a.ev("window._p"), 1, "Yazdır düğmesi print çağırmalı")
     a.pg.emulate_media(media="print")
     css = lambda sel, prop: a.ev(f"getComputedStyle(document.querySelector('{sel}')).{prop}")
     eq(css("body", "backgroundColor"), "rgb(255, 255, 255)", "baskıda beyaz zemin")
@@ -1584,7 +1585,7 @@ def _butce_app(b, budget=True):
 
 
 def _row(a, m):
-    return a.pg.locator(f"#budget tr[data-m='{m}']").inner_text()
+    return a.pg.locator(f"#budget tr[data-m='{m}']").text_content()  # "Aylara göre" kapalı durur
 
 
 @test
@@ -1601,6 +1602,7 @@ def birikim_gelir_gider_kalan(b, info):
     assert "₺23.500" in _row(a, "2026-07"), "Temmuz: eski maaş 40.000"
     assert "₺29.600" in _row(a, "2026-10") and "fut" in a.ev("document.querySelector(\"#budget tr[data-m='2026-10']\").className"), "Ekim tahmini"
     assert "–" in _row(a, "2026-03"), "ekstresiz ay"
+    a.pg.click("#bMonths > summary")
     a.pg.click("#budget tr[data-m='2026-10']"); a.pg.wait_for_timeout(100)
     assert "henüz yok" in a.text("#bStatus") and "₺400" in a.text("#bStatus"), a.text("#bStatus")
     a.pg.select_option("#bMonth", "2026-09"); a.pg.wait_for_timeout(100)
@@ -1637,6 +1639,7 @@ def birikim_varliklar_ve_kur(b, info):
     eq(a.ev("JSON.stringify(budget)"), '{"items":[],"assets":[],"rates":{}}', "boş bütçe")
     a.pg.click("#tabBudget"); a.pg.wait_for_timeout(100)
     def add(name, typ, qty):
+        if a.pg.locator("#aOpen").count(): a.pg.click("#aOpen")
         a.pg.fill("#aName", name); a.pg.select_option("#aType", typ); a.pg.fill("#aQty", qty); a.pg.click("#aAdd"); a.pg.wait_for_timeout(120)
     add("Vadeli hesap", "TRY", "50.000"); add("Dolar", "USD", "1.000"); add("Bilezik", "GAU", "10")
     eq(a.text("#aTotal"), "₺50.000", "kursuz varlıklar toplama katılmaz")
@@ -1656,7 +1659,7 @@ def birikim_varliklar_ve_kur(b, info):
     a.pg.click(f"[data-asset='{gau}'] [data-del]"); a.pg.wait_for_timeout(120); eq(a.text("#aTotal"), "₺112.250", "silindi")
     assert "Birikim yeter" in a.text("#budget .hero"), "birikim / ortalama gider"
     # 22 ayar gram altın: ayrı tür, kendi kuru
-    assert "Gram altın (22 ayar)" in a.text("#aType"), a.text("#aType")
+    a.pg.click("#aOpen"); assert "Gram altın (22 ayar)" in a.text("#aType"), a.text("#aType")
     add("Bilezik 22", "G22", "20")
     a.pg.fill("#rate-G22", "3.850"); a.pg.press("#rate-G22", "Enter"); a.pg.wait_for_timeout(120)
     eq(a.text("#aTotal"), "₺189.250", "112.250 + 20 gr × 3.850")
@@ -1675,15 +1678,48 @@ def birikim_ekstresiz_telefonda(b, info):
     assert a.pg.is_visible("#tabs"), "ekstre yokken de menü var"
     a.pg.click("#tabBudget"); a.pg.wait_for_timeout(100)
     assert not a.pg.is_visible("#drop") and not a.pg.is_visible("#startBox button")
+    assert not a.pg.is_visible("#iName"), "form düğmeyle açılır"; a.pg.click("#iOpen")
     a.pg.fill("#iName", "Maaş"); a.pg.fill("#iAmt", "45.000"); a.pg.click("#iAdd"); a.pg.wait_for_timeout(120)
-    a.pg.fill("#eName", "Kira"); a.pg.fill("#eAmt", "15000"); a.pg.click("#eAdd"); a.pg.wait_for_timeout(120)
+    a.pg.click("#eOpen"); a.pg.fill("#eName", "Kira"); a.pg.fill("#eAmt", "15000"); a.pg.click("#eAdd"); a.pg.wait_for_timeout(120)
     eq(a.text("#bLeft"), "₺30.000", "gelir − kira")
-    a.pg.fill("#eName", ""); a.pg.click("#eAdd"); a.pg.wait_for_timeout(100)
+    a.pg.click("#eOpen"); a.pg.fill("#eName", ""); a.pg.click("#eAdd"); a.pg.wait_for_timeout(100)
     assert "ad ve sıfırdan" in a.text("#budget").lower() or "Bir ad" in a.text("#budget"), "boş form uyarısı"
     assert not a.pg.is_visible("#saveBar"); a.pg.wait_for_function("!mem.pending"); a.reload()
     assert a.pg.is_visible("#startBackup") and a.pg.is_visible("#startForget"), "ekstre yokken de yedek ve silme var"
     a.pg.click("#tabBudget"); a.pg.wait_for_timeout(100)
     eq(a.text("#bLeft"), "₺30.000", "tekrar açınca bütçe yerinde")
+    a.close()
+
+
+@test
+def yazilar_kisa_ve_ekranlar_sikisik(b, info):
+    """Uygulama kendini anlatmaz: görünen hiçbir metin paragraf değil; bilgi kapalı "?" altında. Ekranlar telefonda aşırı uzamaz."""
+    UZUN = """()=>[...document.querySelectorAll('main p,main small,main span,main li,main label')].filter(e=>e.checkVisibility()&&e.innerText&&
+      !e.querySelector('p,small,span,button,div')&&e.innerText.trim().length>75).map(e=>e.innerText)"""
+    a = App(b, width=390); a.pg.set_viewport_size({"width": 390, "height": 844})
+    eq(a.ev(UZUN), [], "ilk ekran"); assert a.ev("document.documentElement.scrollHeight") <= 844, "ilk ekran kaydırmadan sığar"
+    a.pg.click(".lock > summary"); assert "hiçbir yere gönderilmez" in a.text(".lock"), "? açılınca bilgi görünür"
+    a.upload_many(["ekstre7.pdf", "ekstre9.pdf", "buyuk.pdf", "taksit.pdf", "arti.pdf"]); a.ev("$('msg').textContent=''")
+    boy = {}
+    for t in ("spend", "tx", "trend", "budget", "more"):
+        a.screen(t); a.pg.wait_for_timeout(100); eq(a.ev(UZUN), [], t); boy[t] = round(a.ev("document.documentElement.scrollHeight") / 844, 1)
+    for t, en in (("spend", 2.4), ("tx", 4.2), ("trend", 2.4), ("budget", 1.8), ("more", 1.2)):
+        assert boy[t] <= en, f"{t} ekranı çok uzun: {boy}"
+    # uzun liste parça parça; arama her zaman hepsinde
+    a.screen("tx"); N = "$('alltx').tBodies[0].rows.length"
+    eq(a.ev(N), 30); a.pg.click("#txMoreBtn"); a.pg.wait_for_timeout(100); eq(a.ev(N), 60)
+    a.ev("()=>{window.dispatchEvent(new Event('beforeprint'))}"); assert a.ev(N) > 200, "yazdırınca hepsi"
+    a.ev("()=>{window.dispatchEvent(new Event('afterprint'))}"); eq(a.ev(N), 30)
+    a.close()
+
+
+@test
+def eksik_donemin_yaninda_ekle(b, info):
+    a = App(b, width=360); a.import_("e_temmuz.pdf"); row = "#addCard li[data-card='4321']"
+    ekle, kapat = a.pg.locator(f"{row} [data-add]").bounding_box(), a.pg.locator(f"{row} [data-close]").bounding_box()
+    assert ekle["x"] + ekle["width"] + 12 <= kapat["x"], f"Ekle solda, arada boşluk: {ekle} {kapat}"
+    assert kapat["height"] < ekle["height"] and a.ev(f"parseFloat(getComputedStyle(document.querySelector(\"{row} [data-close]\")).fontSize)") < 14, "Kullanmıyorum küçük"
+    _choose(a, f"{row} [data-add]", "e_eylul.pdf"); a.pg.wait_for_selector("#setup", state="visible")  # Ekle dosya seçtirir
     a.close()
 
 
@@ -1707,7 +1743,7 @@ def hesap_ozeti_duzenli_kalemleri_onerir(b, info):
     hist = a.ev("JSON.stringify(history)")
     _bank(a, "hesap_isaretli.pdf")
     eq(a.ev(SUGS), BEKLENEN, "öneriler: maaş, kira, aidat; kart ödemesi ve tek seferlikler yok")
-    t = a.text("#bankInfo"); assert "20 hareket" in t and "3 kredi kartı ödemesi (₺24.650) atlandı" in t and "kaydedilmedi" in t, t
+    t = a.text("#bankInfo"); assert "20 hareket" in t and "3 kredi kartı ödemesi (₺24.650) atlandı" in t, t
     eq(a.ev("budget.items.length"), 0, "Ekle'den önce bütçe değişmez")
     a.pg.uncheck("[data-sug='expense|AIDAT SITE YONETIMI'] [data-on]")
     a.pg.uncheck("[data-sug='expense|BES'] [data-on]")
@@ -1745,7 +1781,6 @@ def hesap_ozeti_isaret_bakiyeden_ve_csv(b, info):
         eq(a.ev("[bView.bank.n,bView.bank.unk,bView.bank.cardN]"), [20, 0, 3], f"{name}: tüm satırların yönü bulundu")
     a.pg.click("#bankCancel"); a.pg.wait_for_timeout(100)
     eq(a.ev("budget.items.length"), 0, "vazgeçince bir şey değişmez")
-    assert "değişmedi" in a.text("#bankMsg")
     a.close()
 
 
@@ -1875,14 +1910,15 @@ def birikim_suzgec(b, info):
     items = lambda: a.ev("[...document.querySelectorAll('[data-item]')].map(e=>e.dataset.item)")
     clear = lambda: (a.pg.click("#ifClear"), a.pg.wait_for_timeout(100))
     eq(a.pg.locator("#bFilter, #bfRange").count(), 0, "ikinci ay seçimi yok")
-    eq(a.ev("(e=>e.tagName+' '+e.textContent)($('iFilter').nextElementSibling)"), "H2 Sabit gelirler", "süzgeç listelerin hemen üstünde")
+    eq(a.ev("$('iFilter').nextElementSibling.textContent.startsWith('Sabit gelirler')"), True, "süzgeç listelerin hemen üstünde")
     _bank(a, "hesap_isaretli.pdf")
     sugs = lambda: a.ev("[...document.querySelectorAll('#bankBox [data-sug]')].map(e=>e.dataset.sug)")
     all_sugs = sugs()
     assert a.ev("!!($('bkFilter').compareDocumentPosition(document.querySelector('#bankBox [data-sug]'))&4)"), "hesap süzgeci önerilerin üstünde"
     # kalem süzgeci: yön
+    assert not a.pg.is_visible("#ifQ"), "süzgeç kapalı başlar"; a.pg.click("#iFilter > summary")
     a.pg.click("#iFilter [data-dir='expense']"); a.pg.wait_for_timeout(100)
-    eq(a.pg.locator("#iAdd").count(), 0, "sabit gelirler gizli"); assert a.pg.locator("#eAdd").count() == 1
+    eq(a.pg.locator("#iOpen").count(), 0, "sabit gelirler gizli"); assert a.pg.locator("#eOpen").count() == 1
     eq(sugs(), all_sugs, "kalem süzgeci hesap önerilerini etkilemez")
     assert "4 / 5 kalem gösteriliyor" in a.text("#iFilter"), a.text("#iFilter")
     clear()
@@ -2136,7 +2172,7 @@ def tl2(v):
 def birikim_kurlar_internetten(b, info):
     a, reqs = _kur_app(b, lambda r: r.fulfill(status=200, headers=CORS, json=KUR))
     eq(len(reqs), 0, "Harcamalar sekmesi istek atmaz")
-    a.pg.click("#tabBudget"); a.pg.wait_for_function("document.querySelector('#rateStatus')&&/güncellendi/.test(document.querySelector('#rateStatus').textContent)", timeout=10000)
+    a.pg.click("#tabBudget"); a.pg.wait_for_function("document.querySelector('#rateStatus')&&/Güncellendi/.test(document.querySelector('#rateStatus').textContent)", timeout=10000)
     eq(len(reqs), 1, "tek istek (ilk adres çalışınca yedek denenmez)")
     r = reqs[0]
     eq(r.url, RATE_JSD, "sabit adres, veri eklenmez"); eq(r.method, "GET")
@@ -2145,9 +2181,9 @@ def birikim_kurlar_internetten(b, info):
     eq(a.ev("budget.rates"), {"USD": {"v": 41.5, "date": "2026-09-27", "auto": True}, "EUR": {"v": round(41.5 / 0.86, 2), "date": "2026-09-27", "auto": True},
                               "GAU": {"v": round(gram, 2), "date": "2026-09-27", "auto": True}, "G22": {"v": round(gram * 22 / 24, 2), "date": "2026-09-27", "auto": True},
                               "CEYREK": {"v": round(gram * 1.6038, 2), "date": "2026-09-27", "auto": True}}, "kurlar (22 ayar = 24 ayar × 22/24)")
-    t = a.text("#budget .rates")
+    t = a.ev("document.querySelector('#budget .rates').textContent")
     assert "internetten" in t and "27.09.2026" in t and "ons fiyatından" in t and "cdn.jsdelivr.net" in t, t
-    assert "yedek" not in t and "korundu" not in t, t
+    assert "pages.dev" not in t and "korundu" not in t, t
     # güncellemeden sonra kısa özet: dört kurun yeni fiyatı
     s = a.text("#rateSum")
     for want in ("Yeni kurlar", "Dolar", tl2(41.5), "Euro", tl2(round(41.5 / 0.86, 2)), "Gram altın (24 ayar)", tl2(round(GRAM, 2)),
@@ -2166,17 +2202,17 @@ def birikim_kurlar_internetten(b, info):
 def birikim_kurlar_internet_yoksa_kayitli(b, info):
     a, reqs = _kur_app(b, lambda r: r.abort())
     a.ev("()=>{budget.rates={USD:{v:40,date:'2026-09-20',auto:true},GAU:{v:5000,date:'2026-09-28'}}}")
-    a.pg.click("#tabBudget"); a.pg.wait_for_function("/ulaşılamadı/.test((document.querySelector('#rateStatus')||{}).textContent||'')", timeout=10000)
+    a.pg.click("#tabBudget"); a.pg.wait_for_function("/güncellenemedi/.test((document.querySelector('#rateStatus')||{}).textContent||'')", timeout=10000)
     eq(a.ev("budget.rates"), {"USD": {"v": 40, "date": "2026-09-20", "auto": True}, "GAU": {"v": 5000, "date": "2026-09-28"}}, "kayıtlı kurlar korunur")
     assert "kayıtlı" in a.text("#budget .rates") and "elle girildi" in a.text("#budget .rates"), a.text("#budget .rates")
     a.close()
     # internet varken: elle girilen kur tarihi ne olursa olsun ezilmez (sahibin kararı), eski otomatik dolar güncellenir
     a, reqs = _kur_app(b, lambda r: r.fulfill(status=200, headers=CORS, json=KUR))
     a.ev("()=>{budget.rates={USD:{v:40,date:'2026-09-20',auto:true},GAU:{v:5000,date:'2026-09-28'},EUR:{v:45,date:'2026-09-01'}}}")
-    a.pg.click("#tabBudget"); a.pg.wait_for_function("/güncellendi/.test((document.querySelector('#rateStatus')||{}).textContent||'')", timeout=10000)
+    a.pg.click("#tabBudget"); a.pg.wait_for_function("/Güncellendi/.test((document.querySelector('#rateStatus')||{}).textContent||'')", timeout=10000)
     eq(a.ev("[budget.rates.USD.v,budget.rates.GAU.v,!!budget.rates.GAU.auto,budget.rates.EUR.v,!!budget.rates.EUR.auto]"), [41.5, 5000, False, 45, False],
        "elle girilen kurlar (yeni ve eski tarihli) korunur")
-    assert "Elle girdiğiniz 2 kur korundu" in a.text("#rateStatus"), a.text("#rateStatus")
+    assert "elle girdiğiniz 2 kur korundu" in a.text("#rateStatus"), a.text("#rateStatus")
     s = a.text("#rateSum")
     assert "▲ %3,8" in s and "önceki ₺40,00" in s, s
     assert "elle girdiğiniz ₺5.000,00 korunuyor" in s and f"internette {tl2(round(GRAM, 2))}" in s, s
@@ -2218,8 +2254,8 @@ def birikim_kurlar_yedek_adres(b, info):
         a.pg.click("#tabBudget")
         a.pg.wait_for_function(RATE_DONE, timeout=15000)
         eq([r.url for r in reqs], RATE_URLS, f"{name}: önce jsDelivr, sonra yedek")
-        t = a.text("#rateStatus")
-        assert "güncellendi" in t and "latest.currency-api.pages.dev" in t and "yedek" in t, f"{name}: {t}"
+        t = a.ev("$('rateStatus').textContent")
+        assert "Güncellendi" in t and "Kaynak: latest.currency-api.pages.dev" in t, f"{name}: {t}"
         assert "cdn.jsdelivr.net" in t and want in t, f"{name}: {t}"
         eq(a.ev("budget.rates.USD"), {"v": 41.5, "date": "2026-09-27", "auto": True}, f"{name}: yedekten gelen kur")
         for r in hang:
@@ -2247,8 +2283,8 @@ def birikim_kurlar_hata_ayrintisi(b, info):
         a.pg.click("#tabBudget")
         a.pg.wait_for_function(RATE_DONE, timeout=15000)
         eq([r.url for r in reqs], RATE_URLS, f"{name}: iki adres de denenir")
-        t = a.text("#rateStatus")
-        assert "Kayıt dosyanızdaki kurlar" in t and "cdn.jsdelivr.net" in t and "latest.currency-api.pages.dev" in t, f"{name}: {t}"
+        t = a.ev("$('rateStatus').textContent")
+        assert "Kayıtlı kurlar kullanılıyor" in t and "cdn.jsdelivr.net" in t and "latest.currency-api.pages.dev" in t, f"{name}: {t}"
         assert t.count(want) == 2, f"{name}: her adresin nedeni yazılır: {t}"
         eq(a.ev("budget.rates.USD.v"), 40, f"{name}: kayıtlı kur korunur")
         for r in hang:
@@ -2274,7 +2310,7 @@ def ekstre_ekle_karti_eksik_donemler(b, info):
     # 28.09: Ağustos (26.08) ve Eylül (26.09 + 2 gün) gelmiş olmalı; Haziran ilk ile son ekstre arasında eksik
     eq(a.text(row + " [data-miss]"), "Ağustos, Eylül dönemi eklenmedi")
     eq(a.text(row + " [data-gap]"), "arada eksik: Haziran")
-    eq(a.text("#acMissN"), "3 dönem eklenmedi")
+    eq(a.text("#acMissN"), "3 dönem eksik")
     assert "henüz eklenmedi" in a.text("#addCard li[data-bank]")
     assert "Sırada: Kart •4321 → Haziran, Ağustos, Eylül dönemi" in a.text("#nextStep"), a.text("#msg")
     # Özet'te tek ekleme yeri kart; üst çubuktaki düğme Daha fazla'da kalır; kart başka ekranda görünmez
@@ -2285,7 +2321,7 @@ def ekstre_ekle_karti_eksik_donemler(b, info):
     # karttan tek dosya: önizleme (son adım uyarısı) → Ekle ve göster → sonuç kartı ve sıradaki dönem
     _choose(a, "#acCard", "e_eylul.pdf")
     a.pg.wait_for_function("!document.getElementById('setup').classList.contains('hide')", timeout=20000)
-    assert "basmadan hiçbir şey kaydedilmez" in a.text("#setupLast")
+    assert "Henüz eklenmedi" in a.text("#setupLast")
     assert not a.pg.is_visible("#bankHint"), "kart ekstresinde hesap özeti uyarısı yok"
     a.pg.click("#run"); a.pg.wait_for_timeout(150)
     t = a.text("#msg .flist"); assert "e_eylul.pdf" in t and "Kesim 26.09.2026 · 1 yeni" in t and "✓ Tutuyor" in t, t
@@ -2328,14 +2364,14 @@ def ekstre_ekle_karti_hesap_ozeti(b, info):
     a.pg.wait_for_function("bView.bank&&!bView.bank.busy", timeout=20000); a.pg.wait_for_timeout(100)
     a.pg.click("#bankApply"); a.pg.wait_for_timeout(150)
     eq(a.ev("budget.bankLast"), "2026-09-22", "okunan en yeni hareketin günü")
-    assert "En son 22.09.2026 tarihine kadar okundu" in a.text("#bankLastInfo")
+    assert "Son hareket 22.09.2026" in a.text("#bankLastInfo")
     snap = json.loads(a.ev("snapshot()"))
     eq(snap["budget"]["bankLast"], "2026-09-22", "kayıt dosyasına yazılır")
     assert "KREDI KARTI ODEMESI" not in json.dumps(snap) and "ATM PARA" not in json.dumps(snap), "hareketler yazılmaz"
     eq(a.ev("JSON.stringify(history)"), hist, "kart geçmişi değişmez")
     a.screen("spend")
     a.ev("$('acMore').open=true")
-    assert "en son 22.09.2026 tarihine kadar okundu" in a.text("#addCard li[data-bank]")
+    assert "son hareket 22.09.2026" in a.text("#addCard li[data-bank]")
     # dosyadan yeniden açılınca korunur; geri al ile silinir
     a.ev("s=>{applyData(JSON.parse(s));render()}", json.dumps(snap))
     eq(a.ev("budget.bankLast"), "2026-09-22", "yeniden açılınca")
@@ -2355,7 +2391,7 @@ def ekstre_ekle_karti_hesap_ozeti(b, info):
         c.uncheck()
     a.pg.click("#bankApply"); a.pg.wait_for_timeout(150)
     eq([a.ev("budget.bankLast"), a.ev("budget.items.length")], ["2026-09-22", 0], "seçilmese de okundu")
-    assert "22.09.2026 tarihine kadar okunduğu not edildi" in a.text("#bankMsg"), a.text("#bankMsg")
+    assert "22.09.2026" in a.text("#bankLastInfo"), a.text("#bankLastInfo")
     a.close()
 
 
@@ -2427,24 +2463,24 @@ def ekstre_ekle_karti_ekstresiz_guncel_demez(b, info):
 def ekstre_ekle_karti_artik_kullanmiyorum(b, info):
     a = App(b)
     a.upload_many(["kart_a.pdf", "kart_b.pdf"])
-    eq(a.text("#acMissN"), "2 dönem eklenmedi")
+    eq(a.text("#acMissN"), "2 dönem eksik")
     a.pg.click("#addCard li[data-card='5678'] [data-close]"); a.pg.wait_for_timeout(150)
-    eq(a.text("#acMissN"), "1 dönem eklenmedi")
+    eq(a.text("#acMissN"), "1 dönem eksik")
     assert "5678" not in a.ev("nextHint()"), a.ev("nextHint()")
     eq(a.ev("history.filter(t=>t.card==='5678').length"), 2, "işlemler silinmez")
     snap = a.ev("snapshot()")
     a.pg.click("#undoBtn"); a.pg.wait_for_timeout(150)
-    eq(a.text("#acMissN"), "2 dönem eklenmedi", "geri al")
+    eq(a.text("#acMissN"), "2 dönem eksik", "geri al")
     # dosyadan açılınca korunur, "Yeniden takip et" ile döner
     a.ev("s=>{applyData(JSON.parse(s));render()}", snap)
-    eq(a.text("#acMissN"), "1 dönem eklenmedi", "dosyada korunur")
+    eq(a.text("#acMissN"), "1 dönem eksik", "dosyada korunur")
     a.pg.click("#acClosed > summary"); a.pg.wait_for_timeout(100)
     assert "•5678" in a.text("#acClosed")
     a.pg.click("#acClosed [data-reopen='5678']"); a.pg.wait_for_timeout(150)
-    eq(a.text("#acMissN"), "2 dönem eklenmedi", "yeniden takip")
+    eq(a.text("#acMissN"), "2 dönem eksik", "yeniden takip")
     # kapatılan karta yeni ekstre gelirse kendiliğinden yeniden takip edilir
     a.ev("()=>{closedCards={'5678':'2026-07-20'};render()}")
-    eq(a.text("#acMissN"), "2 dönem eklenmedi", "yeni ekstre gelince")
+    eq(a.text("#acMissN"), "2 dönem eksik", "yeni ekstre gelince")
     # eski dosyada alan yoksa sorunsuz açılır; kategori paylaşımına girmez
     a.ev("()=>{const d=JSON.parse(snapshot());delete d.closedCards;applyData(d);render()}")
     eq(a.ev("Object.keys(closedCards).length"), 0)
@@ -2500,7 +2536,7 @@ def cevrimdisi_yazisi_yok(b, info):
     a = App(b)
     no = lambda: "çevrimdışı" not in a.ev("(document.title+document.body.innerText+[...document.querySelectorAll('[title]')].map(e=>e.title).join()).toLocaleLowerCase('tr')")
     assert no(), "giriş ekranı"
-    assert "cihazınızdan çıkmaz" in a.text(".lock"), a.text(".lock")
+    assert "cihazınızda kalır" in a.text(".lock"), a.text(".lock")
     a.import_("e_eylul.pdf")
     for s in ("spend", "tx", "trend", "budget", "more"):
         a.screen(s); assert no(), s
@@ -2602,7 +2638,7 @@ def kendiliginden_hatirlanir(b, info):
             eq(len(json.loads(_kayit(a)["text"])["history"]), n, "yeni ekstre saklandı")
             a.pg.click("#undoImport"); a.pg.wait_for_timeout(150)
             eq(len(json.loads(_kayit(a)["text"])["history"]), len(icerik["history"]), "geri alma saklandı")
-            a.screen("more"); assert "görebilir" in a.text("#recCard"), "cihazı kullananın görebileceği yazar"
+            a.screen("more"); a.pg.click("#recCard .help > summary"); assert "görebilir" in a.text("#recCard"), "cihazı kullananın görebileceği yazar"
             eq(a.ev("window._klasor"), 0, "klasör penceresi hiç açılmaz")
             a.close()
 
@@ -2645,14 +2681,14 @@ def yedekten_geri_yuklerken_onay(b, info):
         # yedeklenmemiş değişiklik varken yeni yedek de sorulur
         a.ev("undoable('x',()=>{notes.x='y'})")
         a.answer(False); _dosya_ac(a, _dosya("k_yeni2.json", {"updated": "2027-01-01T00:00:00.000Z", "history": H("YENI2")}))
-        assert "yedeklenmemiş" in a.prompts[0], a.prompts; eq(a.ev("history[0].desc"), "YENI")
+        assert "Yedeklenmemiş" in a.prompts[0], a.prompts; eq(a.ev("history[0].desc"), "YENI")
         # yedek olmayan dosya (kategori paylaşımı, bozuk) hiçbir şeyi değiştirmez
         for name, body in (("k_kat.json", {"type": "kategoriler", "rules": "Market: X", "overrides": {}}), ("k_dizi.json", [1])):
             a.answer(True); _dosya_ac(a, _dosya(name, body))
             assert "okunamadı" in a.text("#msg"), a.text("#msg"); eq(a.ev("history[0].desc"), "YENI", name)
         # geçmişi sil: önceki hal tutulmuyor
         a.screen("more"); a.open_fold("hist"); a.answer(False); a.pg.click("#clr")
-        assert "yedek" in a.prompts[0].lower(), a.prompts
+        assert "geri alınamaz" in a.prompts[0], a.prompts
         a.close()
 
 
@@ -2663,10 +2699,10 @@ def bozuk_kayit_silinmez(b, info):
         a.import_("arti.pdf"); _kayit(a)
         _depoya(a, "r.text=r.text.slice(0,200)"); bozuk = _kayit(a)["text"]
         a.reload()
-        assert "açılamadı" in a.text("#msg") and "Silinmedi" in a.text("#msg"), a.text("#msg")
+        assert "açılamadı" in a.text("#msg") and "silinmedi" in a.text("#msg"), a.text("#msg")
         a.import_("e_eylul.pdf")
         eq(_kayit(a)["text"], bozuk, "üzerine kendiliğinden yazılmaz")
-        assert a.pg.is_visible("#saveBar") and "açılamadığı" in a.text("#saveBar"), a.text("#saveBar")
+        assert a.pg.is_visible("#saveBar") and "kaydedilmiyor" in a.text("#saveBar"), a.text("#saveBar")
         yedek = _dosya("k_bozuk_yerine.json", {"updated": "2026-09-20T09:00:00.000Z", "history": [{"id": "x", "date": "2026-08-01", "desc": "ORNEK", "amt": 10}]})
         a.answer(False); _dosya_ac(a, yedek)
         assert "açılamayan" in a.prompts[0], a.prompts; eq(_kayit(a)["text"], bozuk)
@@ -2746,6 +2782,7 @@ def eski_klasordeki_kayit_tek_tikla_gelir(b, info):
         kayit = json.dumps({"updated": "2026-09-20T09:00:00.000Z", "history": [{"id": "x", "date": "2026-08-01", "desc": "ORNEK", "amt": 10}]})
         a.ev(ESKI, kayit); a.reload()
         assert a.pg.is_visible("#oldRestore") and "bulundu" in a.text("#oldBox"), a.text("#oldBox"); eq(a.ev("window._mod"), [], "tıklamadan izin istenmez")
+        a.pg.click("#oldLater"); assert not a.pg.is_visible("#oldBox .membox"), "Şimdi değil gizler"; a.reload(); assert a.pg.is_visible("#oldRestore"), "ama unutmaz"
         # tema değiştirmek (ilk yazma) eski kaydın yerini unutturmaz
         a.ev("setPref('size','l')"); _kayit(a); a.reload(); assert a.pg.is_visible("#oldRestore")
         # izin verilmezse bir şey kaybolmaz
@@ -2772,7 +2809,7 @@ def eski_klasordeki_kayit_okunamazsa(b, info):
         a.ev(ESKI, json.dumps({"history": [{"id": "x", "date": "2026-08-01", "desc": "ORNEK", "amt": 10}]}))
         a.answer(False); a.pg.click("#recCard #oldRestore"); a.pg.wait_for_timeout(200)
         eq(len(a.prompts), 1); eq(a.ev("history.length"), n); assert a.pg.is_visible("#recCard #oldRestore"), "vazgeçince öneri durur"
-        a.pg.click("#recCard #oldForget"); a.reload(); eq(a.ev("!!oldDir"), False, "Gerek yok: bir daha sorulmaz"); eq(a.ev("history.length"), n)
+        a.pg.click("#recCard #oldForget"); a.pg.wait_for_function("async()=>!(await dbGet('dir'))"); a.reload(); eq(a.ev("!!oldDir"), False, "Kaldır: bir daha sorulmaz"); eq(a.ev("history.length"), n)
         a.close()
 
 

@@ -8,7 +8,7 @@ A single-file web tool that analyzes credit card statements and bank exports **e
 - Dosyalar hiçbir sunucuya gönderilmez; tüm okuma ve hesaplama tarayıcıda yapılır. Sayfa açıldıktan sonra internet kapatılsa da çalışır.
 - Ağ kilidi: sayfadaki güvenlik kuralı (`Content-Security-Policy`, `connect-src`) yalnızca kur servisinin iki sabit dosyasına (aşağıdaki istisna) bağlantıya izin verir. Kilit sunucuya değil tam dosya adresine açıktır: aynı sunuculardaki başka bir dosyaya da, başka hiçbir adrese de bağlantı kurulamaz; kod istese bile ekstre ve kayıt verisi dışarı gidemez.
 - **Tek istisna, kurlar:** Birikim sekmesinde döviz/altın birikimi varsa, internet açıkken günlük kurlar sabit bir dosyadan okunur: önce jsDelivr'den (`cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json`), oraya ulaşılamazsa aynı dosyanın yedek adresinden (`latest.currency-api.pages.dev/v1/currencies/usd.json`). Bu isteğe hiçbir veriniz eklenmez, ama servis IP adresinizi ve uygulamayı ne zaman açtığınızı görebilir. İnternet yoksa kayıtlı son kurlar kullanılır; kurları elle de girebilirsiniz. Ağ kilidi bu iki dosya dışındaki her yere kapalıdır.
-- Harcamalarınız **bu sitenin tarayıcınızdaki kendi deposunda** durur ve kendiliğinden hatırlanır; klasör ya da dosya seçilmez, hiçbir yere gönderilmez. O cihazı ve tarayıcıyı kullanan herkes görebilir; "Daha fazla → Tüm verilerimi sil" ile kaldırılır. Bunun dışında tarayıcıda yalnızca uygulamanın kendi dosyaları (sayfa, ikonlar) bulunur.
+- Harcamalarınız **bu sitenin tarayıcınızdaki kendi deposunda** durur ve kendiliğinden hatırlanır; klasör ya da dosya seçilmez, hiçbir yere gönderilmez. O cihazı ve tarayıcıyı kullanan herkes görebilir; "Daha fazla → Tüm verileri sil" ile kaldırılır. Bunun dışında tarayıcıda yalnızca uygulamanın kendi dosyaları (sayfa, ikonlar) bulunur.
 - PDF şifreleri sadece sayfa açıkken bellekte tutulur.
 - `.gitignore`, ekstre ve kayıt dosyalarının yanlışlıkla depoya girmesini engeller. **Bu depoya asla gerçek ekstre veya `harcama-verisi.json` eklemeyin.**
 
@@ -17,7 +17,7 @@ Files are never uploaded anywhere; parsing and calculations run in the browser, 
 ## Kullanım / Usage
 
 - Canlı sayfayı açın, "Dosya seç" ile ekstrenizi ekleyin. Hepsi bu: harcamalarınız sonraki açılışlarda hazır gelir. Bilgisayarda da telefonda da aynıdır (iOS 16.4+).
-- **Eski sürümden geçiş:** Önceden klasör seçtiyseniz aynı tarayıcıda "Önceki harcamalarınız bulundu" çıkar; "Geri getir"e basın. Çıkmazsa "Yedekten geri yükle" ile `harcama-verisi.json` dosyanızı bir kez seçin.
+- **Eski sürümden geçiş:** Önceden klasör seçtiyseniz aynı tarayıcıda "Önceki harcamalarınız bulundu" çıkar; "Geri yükle"ye basın. Çıkmazsa "Yedekten geri yükle" ile `harcama-verisi.json` dosyanızı bir kez seçin.
 - **Yedek (isteğe bağlı):** "Daha fazla" ekranındaki "Yedek indir". Tarayıcı verilerini temizlerseniz harcamalarınız da silinir; cihazlar kendiliğinden eşitlenmez. Başka cihaza geçmek için yedeği orada "Yedekten geri yükle" ile açın.
 - **iPhone:** Önce ana ekrana ekleyip oradan kullanın; Safari uzun süre açılmayan sitelerin kayıtlarını silebilir ve ana ekrandaki uygulama ayrı kayıt tutar.
 - **Telefona uygulama olarak kurma (internetsiz çalışır):** Canlı sayfayı bir kez açın ve ana ekrana ekleyin: iPhone'da Safari → *Paylaş → Ana Ekrana Ekle*, Android'de Chrome → *⋮ → Uygulamayı yükle / Ana ekrana ekle*. Bundan sonra ikondan açılır, uçak modunda da çalışır. İnternet varken açıldığında yeni sürüm kendiliğinden alınır; dosya paylaşmaya gerek yoktur.
@@ -31,7 +31,7 @@ Files are never uploaded anywhere; parsing and calculations run in the browser, 
 **Görünüm**
 - Açık tema (varsayılan), koyu, "Oto" (telefonun ayarına uyar) ve turuncu-lacivert "Naruto" teması; küçük / normal / büyük yazı. Seçiminiz hatırlanır.
 - Telefonda altta, bilgisayarda solda menü: Özet, İşlemler, Aylar, Birikim, Daha fazla.
-- Büyük, simgeli kategori kartları; kategori değiştirmek için alttan açılan büyük düğmeler; işlemler gün gün kartlar hâlinde.
+- Simgeli, ince satırlar; uzun listeler parça parça açılır. Kategori değiştirmek için alttan açılan büyük düğmeler; işlemler gün gün.
 
 **Okuma**
 - PDF (şifreli dahil), Excel ve CSV; birden çok ekstreyi aynı anda yükleme (sayfanın herhangi bir yerine sürükle-bırak)
@@ -76,7 +76,7 @@ The whole app is `index.html`. SheetJS, PDF.js and Preact + htm are embedded (gz
 `index.html` içinde iki `<script>` bloğu vardır: ilki gömülü kütüphaneleri açar (ve service worker'ı kaydeder), ikincisi uygulama kodudur. Kod yapısı, kurallar ve dikkat edilecek noktalar `CLAUDE.md` içindedir.
 
 **Testler / Tests:** `pip install -r tests/requirements.txt && python -m playwright install chromium && python tests/run_tests.py`
-Sentetik ekstre PDF'leri üretip aracı Chromium'da uçtan uca test eder (110 senaryo, yaklaşık 3–4 dakika). `python tests/run_tests.py taksit` yalnızca adında "taksit" geçenleri çalıştırır; `BROWSER=webkit` Safari motorunda çalıştırır. Ayrıntılar `CLAUDE.md` içinde.
+Sentetik ekstre PDF'leri üretip aracı Chromium'da uçtan uca test eder (112 senaryo, yaklaşık 3–4 dakika). `python tests/run_tests.py taksit` yalnızca adında "taksit" geçenleri çalıştırır; `BROWSER=webkit` Safari motorunda çalıştırır. Ayrıntılar `CLAUDE.md` içinde.
 
 ## Canlı sayfa / Live page
 

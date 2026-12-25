@@ -50,7 +50,7 @@ h1{font-size:1.9rem;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
 h2{font-size:1.15rem;margin:40px 0 12px;letter-spacing:-.01em}
 p{margin:0 0 10px;max-width:68ch}
 code{background:var(--field);padding:1px 5px;border-radius:4px}
-.lock{display:flex;gap:10px;align-items:flex-start;background:var(--okBg);border:1px solid var(--okLine);color:var(--okInk);padding:14px 16px;border-radius:10px;margin:16px 0 24px;font-size:.93rem}
+.lock{background:var(--okBg);border:1px solid var(--okLine);color:var(--okInk);padding:14px 16px;border-radius:10px;margin:16px 0 24px;font-size:.93rem}
 .lock b{color:inherit}
 .drop{position:relative;border:2px dashed var(--acc);border-radius:12px;padding:24px 16px;text-align:center;background:var(--paper);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;margin:14px 0 0;color:var(--ink);font-size:1rem}
 .drop:hover,body.dragging .drop{background:color-mix(in srgb,var(--acc) 7%,var(--paper))}
@@ -83,17 +83,12 @@ button.danger{color:var(--red);border-color:var(--red)}
 .stephead p{margin:0}
 .step>button,.step>.btn{margin-left:40px}
 .num{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--accInk);font-weight:700;font-size:.9rem}
-.how{list-style:none;counter-reset:how;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.how li{counter-increment:how;border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px}
-.how li::before{content:counter(how);display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--muted);color:var(--muted);font-size:.8rem;font-weight:700;margin-bottom:8px}
-.how b{display:block}
-.how small{display:block;margin-top:2px}
 .toolbar{display:none;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 16px;margin-top:10px}
 .tbinfo{display:flex;flex-direction:column;min-width:0}
 .tbinfo b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tbact{display:flex;gap:8px;flex-wrap:wrap}
 .tbact button{margin:0;padding:7px 14px;font-size:.9rem}
-.has-data .intro,.has-data #drop,.has-data #how{display:none!important}
+.has-data .intro,.has-data #drop{display:none!important}
 .has-data .toolbar{display:flex}
 body.dragging::after{content:"Dosyaları bırakın";position:fixed;inset:12px;z-index:20;display:flex;align-items:center;justify-content:center;border:3px dashed var(--acc);border-radius:16px;background:color-mix(in srgb,var(--bg) 90%,transparent);color:var(--ink);font-size:1.4rem;font-weight:700;pointer-events:none}
 #msg:not(:empty){margin:14px 0 0}
@@ -143,7 +138,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--mustard);outli
 .catlist{animation:slidedown .25s ease-out}
 @keyframes slidedown{from{opacity:0;transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.strip span,.catlist{transition:none;animation:none}}
-.viewbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
+.viewbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{margin:0;border-radius:0;background:transparent;color:var(--muted);padding:6px 14px;font-size:.85rem;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--field);color:var(--ink)}
@@ -302,7 +297,7 @@ html{color-scheme:light}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important}
 body{background:#fff;color:#111;font-size:12px}
 main{max-width:none;padding:0}
-#msg,.toolbar,#saveBar,.viewopt,#toast,.lock,#how,#tabs,#bankBox,.bform,.bchk,.intro,.seg,.presets,.txbar,.notebtn,.noteedit,#hist,#unkFold,#rulesFold,#qOut,#q,#qClear,button.x,#exclInfo button,.anom button,input,.kwsug,.catlist select,.catlist .catbtn,.bfilter,.ratesum button{display:none!important}
+#msg,.toolbar,#saveBar,.viewopt,#toast,.lock,.help .q,.help>small,#tabs,#bankBox,.bform,.bchk,.intro,.seg,.presets,.txbar,.notebtn,.noteedit,#hist,#unkFold,#rulesFold,#qOut,#q,#qClear,button.x,#exclInfo button,.anom button,input,.kwsug,.catlist select,.catlist .catbtn,.bfilter,.ratesum button{display:none!important}
 .periodbar select{border:0;background:none;color:#111;font-weight:600;appearance:none;padding:0;width:auto}
 .periodbar label{display:none}
 .hero,.panel,.kpi,.qcard{background:#fff;border-color:#cfd4d2}
@@ -338,7 +333,6 @@ a{color:inherit}
 .keyadd button,.rnew button,.rtools button{margin:0}
 .rnew{margin-top:12px}
 .rmsg{margin:8px 0 0;font-size:.85rem}.rmsg button{margin:0 0 0 8px;padding:3px 10px;font-size:.8rem}
-.rhint{display:block;margin:8px 0}
 .rsamp{display:flex;flex-direction:column;gap:2px;margin:8px 0;font-size:.85rem}
 .rtools{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 .rtest{margin:14px 0 10px}
@@ -354,7 +348,7 @@ a{color:inherit}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
 .tabs button:hover{color:var(--ink);filter:none}
 body:not(.tab-budget) #budget{display:none}
-.tab-budget #out,.tab-budget .intro,.tab-budget #drop,.tab-budget #how,.tab-budget #setup{display:none!important}
+.tab-budget #out,.tab-budget .intro,.tab-budget #drop,.tab-budget #setup{display:none!important}
 #budget{animation:fadein .3s ease-out}
 .bbar{display:flex;align-items:center;gap:12px;margin-top:20px}
 .bbar label{margin:0;white-space:nowrap}
@@ -424,8 +418,6 @@ body:not(.tab-budget) #budget{display:none}
 .bcount .linkish{color:var(--acc);font-size:inherit}
 .bankhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .bankbox .bankhead label.btn{margin:0}
-.bhelp{margin-top:4px}
-.bhelp>small{display:block;margin-top:4px}
 .bflip{margin:2px 0 4px;padding:2px 10px;font-size:.78rem}
 .brest{margin-top:12px}
 .bfrow input[type=search]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--ink)}
@@ -527,10 +519,24 @@ body.has-nav #toast{bottom:100px}
 #startBox{text-align:center;margin-top:12px;overflow-wrap:anywhere}
 #startBox .membtns{justify-content:center}
 #startBox .linkish{text-decoration:underline;text-underline-offset:3px}
+/* "?": bilinmesi gereken kısa bilgi, kapalı durur (Help). Ekranda açıklama paragrafı olmaz */
+.help>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
+.help>summary::-webkit-details-marker{display:none}
+.help>summary h2,.help>summary p{margin:0}
+.help>small{display:block;margin:2px 0 10px;line-height:1.5;overflow-wrap:anywhere}
+.help .q{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font-size:.8rem;font-weight:700}
+.help>summary:hover .q,.help[open] .q{color:var(--acc);border-color:var(--acc)}
+.help>summary>.q:only-child{margin-left:auto}
+.budget>.help:not(:first-child){margin-top:28px}
+.bankhead>.help{flex:1 1 12em;min-width:0}
+.lock.help .q{margin-left:auto;border-color:var(--okLine);color:inherit}
+.lock.help>small{color:inherit;margin:8px 0 0}
+#startBox .iostip>summary{justify-content:center}
+@media (pointer:coarse){.dragtip{display:none}}
 #booting{display:none;padding:40px 0;text-align:center;color:var(--muted)}
 .booting #booting{display:block;animation:bootin .2s .3s both}
 @keyframes bootin{from{opacity:0}}
-.booting .intro,.booting #drop,.booting #how{display:none!important}
+.booting .intro,.booting #drop{display:none!important}
 .morecard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0}
 .morecard h2{margin:0 0 10px;font-size:1.1rem}
 .vrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -707,6 +713,89 @@ input,select,textarea{max-width:100%}
 .total{font-size:2.5rem}
 }
 @media print{.pstep,#totalCmp{display:none!important}.cat{border:0;border-bottom:1px solid #cfd4d2;border-radius:0}.cico{width:28px;height:28px}.cico svg{width:18px;height:18px}}
+/* 7. adım: sıkı düzen. Az kaydırma için ince satırlar; uzun listeler parça parça (TX_PAGE, SER_MAX), formlar düğmeyle açılır */
+@media screen{
+body.has-data[data-tab=spend] .toolbar{display:none!important}
+main{padding-top:14px}
+h2{margin:24px 0 8px}
+button,.btn{min-height:42px;padding:7px 16px}
+select,input[type=number],input[type=date],#budget input[type=text],#budget input[type=month]{min-height:42px;padding:6px 10px}
+.more{display:block;width:100%;margin:8px 0 0;font-size:.92rem}
+.periodbar{margin-top:12px}.pnav select,.pstep{min-height:44px}.pstep{min-width:44px}
+.hero{padding:14px 16px;margin-top:10px;border-radius:16px;gap:10px 20px}
+.total{font-size:2.3rem;margin:0 0 2px}#totalCmp{margin:0 0 4px}
+.kpis{gap:8px}.kpi{padding:8px 10px;border-radius:12px}.kpi b{font-size:1.08rem;margin:0}.kpi small{font-size:.76rem}
+.viewbar{margin:10px 0 0}.viewbar .seg button{min-height:34px;padding:3px 12px}
+.strip{height:12px;margin:10px 0 8px}
+.cat{border-radius:12px;margin:0 0 5px}
+.row{grid-template-columns:34px 1fr auto auto 12px;padding:7px 12px 7px 8px;gap:0 10px}
+.cico{width:34px;height:34px;border-radius:10px}.cico svg{width:20px;height:20px}
+.cbar{height:5px;margin-top:4px}
+.row .amt{font-size:1rem}
+.folds{margin-top:14px}details.fold{padding:4px 14px;margin:6px 0;border-radius:12px}details.fold[open]{padding-bottom:12px}
+details.fold[open]>summary{margin-bottom:4px}#topFold{margin-top:10px}
+.fold>.help:not([open]){float:right;margin-left:8px}
+.morecard,.addcard,.membox{padding:12px 14px;margin:10px 0;border-radius:12px}
+.mchart{height:170px}.mhead b{font-size:1.4rem}
+.ihero b{font-size:1.5rem}.ihero{gap:2px}
+.imonths{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-bottom:10px}
+.imonths .mrow{padding:6px 8px;border-radius:10px;font-size:.78rem}.imonths .mrow b{font-size:.95rem}.imonths .mrow small{font-size:.7rem}
+.iser{padding:8px 10px;margin-bottom:6px;border-radius:12px}.ihead .cico{width:32px;height:32px}.ihead .cico svg{width:18px;height:18px}
+.idots{margin:6px 0 3px}.idots i{height:5px}.ifoot{font-size:.8rem}
+.iname small{font-size:.76rem}
+/* işlem satırı */
+#alltx td{padding:4px 6px}
+#alltx .tdesc{align-items:center}#alltx .tdesc>.cico{width:30px;height:30px;border-radius:9px}#alltx .tdesc>.cico svg{width:18px;height:18px}
+#alltx .tdesc .linkish{font-weight:600}
+#alltx .tx2{white-space:nowrap}
+#alltx .notecell{display:inline}
+#alltx .tx2m{display:none}
+.bihead br{display:none}.bihead small{margin-left:6px}
+#alltx .notebtn{min-height:30px;min-width:30px;padding:0 6px;margin:0 0 0 4px;border:0}#alltx .notebtn::after{content:none}
+#alltx .catbtn,.rowcat .catbtn{min-height:32px;padding:2px 8px 2px 2px;border-width:1px;border-radius:9px;font-size:.8rem;gap:6px}
+#alltx .catbtn .cico{display:none}#alltx .catbtn{padding-left:8px}
+.rowcat .catbtn .cico{width:26px;height:26px;border-radius:7px}.rowcat .catbtn .cico svg{width:16px;height:16px}
+#alltx button.x{min-height:30px;padding:0 8px;font-size:.72rem;border-color:transparent}
+/* Yeni ekstre ekle */
+.aclist{margin:6px 0 8px;gap:8px}
+.achead b{font-size:1rem}.achead .pill{font-size:.78rem;padding:2px 10px}
+.acmiss{flex:1 1 100%;display:flex;align-items:center;gap:16px;min-width:0}
+.acmiss>span{display:flex;flex-direction:column;min-width:0}
+.acadd{margin:0;min-height:34px;padding:2px 16px;font-size:.88rem;flex:none}
+.acoff{margin-left:auto;min-height:26px;font-size:.68rem;text-decoration:none;opacity:.8;flex:none}
+.acbtns button,.addcard.fresh .acbtns button{display:block;text-align:center;padding:6px 4px;min-height:38px;font-size:.88rem}
+/* Birikim */
+.bihead{padding:7px 12px}.blist{gap:5px}
+#iFilter{padding:0 12px}#iFilter>summary{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}#iFilter[open]{padding-bottom:8px}
+.btable td,.btable th{white-space:nowrap}
+.budget>.help:not(:first-child){margin-top:16px}
+.rates .grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 10px}
+.panel{padding:12px 14px;margin-top:10px}
+}
+@media screen and (min-width:1000px){#cats{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start}#cats .cat{margin:0;min-width:0}#cats .cat:has(.catlist),.catview.pie #cats .cat{grid-column:1/-1}.acmiss{flex:1 1 auto}}
+@media screen and (max-width:640px){
+#tabs button{min-height:52px;padding:4px 2px}body.has-nav{padding-bottom:78px}
+.periodbar label:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.total{font-size:2rem}
+.kpis{grid-template-columns:1fr 1fr}.kpi:last-child:nth-child(odd){grid-column:1/-1}
+.row{grid-template-columns:34px 1fr auto 12px}.row .pct{font-size:.75rem;line-height:1.2}.row .cico{align-self:center}.inc{padding:0 0 0 10px;align-items:center}
+.row .cn{line-height:1.2}
+body[data-tab=tx] .txbar input,body[data-tab=tx] .txbar select{min-height:42px;font-size:.92rem}
+.txbar{flex-wrap:nowrap}.txbar input{flex:1 1 55%}.txbar select{flex:1 1 45%;min-width:0}
+#alltx thead tr{flex-wrap:nowrap;gap:5px;margin-bottom:4px}#alltx th .sortbtn{min-height:32px;padding:0 8px;font-size:.74rem;white-space:nowrap}
+#alltx tbody tr{gap:0 8px;padding:6px 10px;margin:0 0 4px;border-radius:10px}
+#alltx .tcat{padding-left:40px!important}
+#alltx td.n{font-size:.98rem;align-self:center}
+#alltx .tdesc>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center}
+#alltx .tdesc>div:has(.notebtn) .linkish{max-width:calc(100% - 36px)}#alltx tbody tr:not(:has(button.x)) .tcat{grid-column:1/-1}
+#alltx .tdesc .linkish{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#alltx .tdesc .tx2{display:none}#alltx .tcat{display:flex;align-items:center;gap:8px}#alltx .tcat .tx2m{display:block;overflow:hidden;text-overflow:ellipsis}
+#alltx .notecell{display:contents}#alltx .note{order:2;flex-basis:100%}#alltx .noteedit{flex-basis:100%}
+.addcard .acbtns,.addcard:not(.fresh) .acbtns{grid-template-columns:1fr 1fr;gap:8px}
+.row .cn{font-size:.95rem}.row .nm small{font-size:.72rem}
+#alltx tbody tr.dstart{margin-top:30px}#alltx tbody tr.dstart:first-child{margin-top:26px}#alltx tbody tr.dstart::before{top:-23px;font-size:.72rem}
+.bankhead{flex-wrap:nowrap}.bankhead>.help{flex:1 1 0}.bankhead>.btn,.bankhead>button{flex:none;font-size:.85rem;padding:6px 12px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <script>
@@ -743,13 +832,12 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <div class="vpanel">
 <div><small>Tema</small><div class="seg" role="group" aria-label="Tema"><button data-theme-set="light">Açık</button><button data-theme-set="dark">Koyu</button><button data-theme-set="auto" title="Cihazın açık/koyu ayarını izler">Oto</button><button data-theme-set="naruto" title="Turuncu-lacivert anime renkleri">Naruto</button></div></div>
 <div><small>Yazı boyutu</small><div class="seg" role="group" aria-label="Yazı boyutu"><button data-size-set="s" aria-label="Küçük yazı" style="font-size:15px">A</button><button data-size-set="m" aria-label="Normal yazı" style="font-size:18px">A</button><button data-size-set="l" aria-label="Büyük yazı" style="font-size:22px">A</button></div></div>
-<small>Seçiminiz hatırlanır.</small>
 </div></details></span>
 </header>
 <p id="booting" role="status">Harcamalarınız açılıyor…</p>
 <div class="intro">
 <div class="welcome"><span class="wlogo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></span><p class="wtitle">Harcamalarınızı kolayca görün</p></div>
-<p class="lead">Kredi kartı ekstrenizi (PDF) ya da bankanızdan indirdiğiniz Excel/CSV dökümünü seçin; harcamalar otomatik kategorilere ayrılsın, siz sadece tanınmayanları düzeltin.</p>
+<p class="lead">Kart ekstrenizi ekleyin, kategorilere ayrılsın.</p>
 </div>
 
 <div id="oldBox"></div>
@@ -770,30 +858,22 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 
 <label class="drop" id="drop">
 <svg class="dropico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-<b>Ekstre veya döküm dosyalarını seçin</b>
-<small>PDF hesap özeti (şifreli olabilir), .xlsx, .xls veya .csv. Birden fazla dosyayı aynı anda seçebilirsiniz.</small>
+<b>Ekstre ekleyin</b>
+<small>PDF, Excel ya da CSV</small>
 <span class="btn">Dosya seç</span>
-<small>veya dosyaları buraya sürükleyin</small>
+<small class="dragtip">veya sürükleyip bırakın</small>
 <input type="file" id="file" class="vh" accept=".pdf,.xlsx,.xls,.csv" multiple>
 </label>
 
 <div id="startBox"></div>
 <div class="intro">
-<div class="lock" role="note">
-<span aria-hidden="true">🔒</span>
-<span><b>Ekstreleriniz cihazınızdan çıkmaz.</b> Harcamalarınız bu tarayıcıda hatırlanır, hiçbir yere gönderilmez; sayfayı yeniden açınca hazır gelir. Bu cihazı kullanan herkes görebilir. (Tek istisna: birikimlerinizde döviz/altın varsa, internet açıkken günlük kurlar bir kur servisinden okunur; bu isteğe hiçbir veriniz eklenmez.)</span>
+<details class="lock help"><summary><span aria-hidden="true">🔒</span><b>Verileriniz cihazınızda kalır</b><span class="q" aria-hidden="true">?</span></summary><small>Ekstreleriniz ve harcamalarınız hiçbir yere gönderilmez, bu tarayıcıda durur. Bu cihazı kullanan herkes görebilir. Döviz ya da altın birikiminiz varsa günlük kurlar internetten alınır; bu istekte veriniz bulunmaz.</small></details>
 </div>
-</div>
-<ol class="how" id="how">
-<li><b>Ekstreleri yükleyin</b><small>PDF hesap özeti ya da bankanın Excel/CSV dökümü; birden fazlası aynı anda.</small></li>
-<li><b>Sonuçları inceleyin</b><small>Kategoriler, taksitler, dönemler ve ekstre borcuyla karşılaştırma.</small></li>
-<li><b>Sonra kaldığınız yerden devam edin</b><small>Harcamalarınız bir dahaki açılışta hazır gelir.</small></li>
-</ol>
 <div id="msg"></div>
 
 <section id="setup" class="panel hide">
-<div class="setuptop"><p><b>Okunan işlemleri kontrol edin.</b> Sütunları otomatik tahmin ettim; yanlışsa aşağıdan düzeltin.<br><small id="setupLast">Son adım: kontrol edip "Ekle ve göster"e basın; basmadan hiçbir şey kaydedilmez.</small></p><button id="runTop">Ekle ve göster</button></div>
-<p id="bankHint" class="bankhint hide"><span><b>Bu dosya vadesiz hesap özeti gibi görünüyor</b> (Bakiye sütunu var, dönem borcu yok). Maaş, kira gibi sabit gelir ve giderleri bulmak için hesap özeti olarak okuyun; kart harcaması olarak eklemek istiyorsanız devam edin.</span><button class="ghost" id="asBank">Hesap özeti olarak oku</button></p>
+<div class="setuptop"><p><b>İşlemleri kontrol edin</b><br><small id="setupLast">Henüz eklenmedi</small></p><button id="runTop">Ekle ve göster</button></div>
+<p id="bankHint" class="bankhint hide"><span><b>Bu dosya vadesiz hesap özeti gibi görünüyor</b></span><button class="ghost" id="asBank">Hesap özeti olarak oku</button></p>
 <div class="grid">
 <div><label for="hdr">Başlık satırı</label><input type="number" id="hdr" min="1"></div>
 <div><label for="cDate">Tarih</label><select id="cDate"></select></div>
@@ -801,7 +881,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <div><label for="cAmt">Tutar</label><select id="cAmt"></select></div>
 <div><label for="sign">Harcamalar nasıl görünüyor?</label>
 <select id="sign"><option value="neg">Eksi (-) tutarlar (vadesiz hesap)</option><option value="pos">Artı tutarlar (kredi kartı)</option><option value="all">Hepsini harcama say</option></select><small id="signHint"></small></div>
-<div id="stmtWrap" class="hide"><label for="stmtDate">Hesap kesim tarihi</label><input type="date" id="stmtDate"><small id="stmtSrc"></small><br><small>Bu ekstredeki tüm işlemler ve taksitler bu kesim tarihinin dönemine yazılır.</small></div>
+<div id="stmtWrap" class="hide"><label for="stmtDate">Hesap kesim tarihi</label><input type="date" id="stmtDate"><small id="stmtSrc"></small></div>
 </div>
 <div id="preview" style="margin-top:14px;overflow-x:auto"></div>
 <button id="run">Ekle ve göster</button>
@@ -812,7 +892,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <div id="rangeWrap" class="hide" data-screen="spend tx trend">
 <div class="rangebox"><div><label for="rFrom">Başlangıç</label><input type="date" id="rFrom"></div><div><label for="rTo">Bitiş</label><input type="date" id="rTo"></div></div>
 <div class="presets"><button class="ghost" data-pr="7">Son 7 gün</button><button class="ghost" data-pr="30">Son 30 gün</button><button class="ghost" data-pr="90">Son 3 ay</button><button class="ghost" data-pr="month">Bu takvim ayı</button><button class="ghost" data-pr="year">Bu yıl</button></div>
-<p style="margin-top:8px"><small>Tarih aralığında normal harcamalar işlem tarihine, taksitler ise faturalandıkları ekstrenin kesim tarihine göre sayılır.</small></p>
+<details class="help"><summary aria-label="Bilgi"><span class="q" aria-hidden="true">?</span></summary><small>Harcamalar işlem tarihine, taksitler ekstrenin kesim tarihine göre sayılır.</small></details>
 </div>
 <div data-screen="spend" class="hero">
 <div class="herosum"><h2 id="totalTitle">Toplam harcama</h2>
@@ -824,8 +904,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <div data-screen="spend" id="exclInfo"></div>
 <div data-screen="spend" id="anom"></div>
 <div data-screen="spend" id="recon"></div>
-<div data-screen="spend" class="viewbar"><small id="viewHint">Kutucuğu kaldırarak bir kategoriyi toplamdan çıkarabilirsiniz.</small>
-<div class="seg" role="group" aria-label="Dağılım görünümü"><button id="vBar" aria-pressed="true">Çubuk</button><button id="vPie" aria-pressed="false">Pasta grafik</button></div></div>
+<div data-screen="spend" class="viewbar"><div class="seg" role="group" aria-label="Dağılım görünümü"><button id="vBar" aria-pressed="true">Çubuk</button><button id="vPie" aria-pressed="false">Pasta grafik</button></div></div>
 <div data-screen="spend" class="catview" id="catview">
 <div id="pieBox" class="hide"></div>
 <div><div class="strip" id="strip" aria-hidden="true"></div><div id="cats"></div></div>
@@ -837,7 +916,6 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 
 <div id="qBox" data-screen="spend">
 <h2>Harcama ara</h2>
-<p><small>Bir yerin adını yazın, tüm dönemlerdeki harcamanızı görün. Birden fazla yer için virgül kullanın. Listelerdeki adlara tıklayarak da açabilirsiniz.</small></p>
 <div class="search"><input type="search" id="q" list="qList" placeholder="Harcama ara… (ör. getir)" autocomplete="off"><button class="ghost" id="qClear">Temizle</button></div>
 <datalist id="qList"></datalist>
 <div id="qOut"></div>
@@ -845,7 +923,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 
 <div class="folds">
 <details class="fold" data-screen="trend" id="monthsFold" style="--tint:#3987e5"><summary><span class="chev" aria-hidden="true">▶</span><h2>Dönemlere göre <small id="monthsCount"></small></h2></summary>
-<p><small>Kredi kartı işlemleri, hangi ekstrede göründülerse o ekstrenin dönemine yazılır. Banka bir harcamayı birkaç gün geç işlerse (ör. 25 Temmuz'daki harcama 26 Temmuz kesiminden sonra işlendiyse) sonraki ekstrede görünür; bu normaldir.</small></p>
+<details class="help"><summary aria-label="Bilgi"><span class="q" aria-hidden="true">?</span></summary><small>Harcamalar, göründükleri ekstrenin dönemine yazılır. Banka geç işlerse bir harcama sonraki dönemde görünebilir.</small></details>
 <p style="margin:0 0 6px"><small id="monthsNote" class="err"></small></p>
 <div id="months"></div>
 </details>
@@ -855,7 +933,6 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 </details>
 
 <details class="fold" data-screen="trend" id="trendFold" style="--tint:#7d6bd1"><summary><span class="chev" aria-hidden="true">▶</span><h2>Kategori trendleri <small id="trendCount"></small></h2></summary>
-<p><small>Her kategorinin son 12 ekstre dönemi. Her kart kendi ölçeğindedir; tutarı görmek için çubuğun üzerine gelin. Bir dönem seçiliyse grafik o dönemde biter ve o dönem vurgulanır.</small></p>
 <div id="trends"></div>
 </details>
 
@@ -864,36 +941,33 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 </details>
 
 <details class="fold" data-screen="trend" id="recurFold" style="--tint:#199e70"><summary><span class="chev" aria-hidden="true">▶</span><h2>Düzenli ödemeler <small id="recurCount"></small></h2></summary>
-<p><small>En az 3 ekstre döneminde benzer tutarla (±%15) tekrar eden harcamalar: abonelikler, faturalar, aidatlar. Taksitler dahil değildir. Yıllık tutar, tipik aylık tutarın 12 katıdır.</small></p>
+<details class="help"><summary aria-label="Bilgi"><span class="q" aria-hidden="true">?</span></summary><small>En az 3 dönemdir benzer tutarla tekrar eden harcamalar. Taksitler dahil değildir.</small></details>
 <table id="recur" class="top"></table>
 </details>
 
 <details class="fold" data-screen="tx" id="allFold" style="--tint:#0e8a8a"><summary><span class="chev" aria-hidden="true">▶</span><h2>Tüm işlemler <small id="allCount"></small></h2></summary>
-<p><small>Otomatik atanan kategoriyi buradan değiştirebilirsiniz; aynı açıklamaya sahip tüm işlemler güncellenir. Yanlışlıkla eklenen bir satırı (ör. kart ödemesi) silebilirsiniz.</small></p>
 <div id="tagbar"></div>
 <div class="txbar"><input type="search" id="txq" placeholder="İşlem ara… (ör. market, #tatil)" autocomplete="off" aria-label="İşlemlerde ara"><select id="txcat" aria-label="Kategoriye göre süz"><option value="">Tüm kategoriler</option></select></div>
 <div class="scroll"><table id="alltx"></table></div>
+<div id="txMore"></div>
 </details>
 
 <details class="fold" data-screen="tx" id="unkFold" style="--tint:#d95926"><summary><span class="chev" aria-hidden="true">▶</span><h2>Kategorisi bulunamayanlar <small id="unkCount"></small></h2></summary>
-<p><small>Bir kategori seçtiğinizde aynı açıklamaya sahip tüm işlemler güncellenir.</small></p>
 <table id="unk"></table>
 </details>
 
 <div class="morecard" data-screen="more"><h2>Görünüm</h2>
 <div class="vrow"><small>Tema</small><div class="seg" role="group" aria-label="Tema"><button data-theme-set="light">Açık</button><button data-theme-set="dark">Koyu</button><button data-theme-set="auto">Oto</button><button data-theme-set="naruto">Naruto</button></div></div>
-<div class="vrow"><small>Yazı boyutu</small><div class="seg" role="group" aria-label="Yazı boyutu"><button data-size-set="s" aria-label="Küçük yazı" style="font-size:15px">A</button><button data-size-set="m" aria-label="Normal yazı" style="font-size:18px">A</button><button data-size-set="l" aria-label="Büyük yazı" style="font-size:22px">A</button></div></div>
-<small>Seçiminiz hatırlanır.</small></div>
+<div class="vrow"><small>Yazı boyutu</small><div class="seg" role="group" aria-label="Yazı boyutu"><button data-size-set="s" aria-label="Küçük yazı" style="font-size:15px">A</button><button data-size-set="m" aria-label="Normal yazı" style="font-size:18px">A</button><button data-size-set="l" aria-label="Büyük yazı" style="font-size:22px">A</button></div></div></div>
 <div class="morecard" data-screen="more" id="recCard"></div>
 <details class="fold" data-screen="more" id="rulesFold" style="--tint:#5b6b8a"><summary><span class="chev" aria-hidden="true">▶</span><h2>Kategori kuralları <small id="rulesCount"></small></h2></summary>
-<p><small>Bir kategoriye tıklayıp anahtar kelime ekleyin ya da silin. Açıklamada anahtar kelime geçerse işlem o kategoriye atanır; birden çok kelime eşleşirse en uzunu kazanır.</small></p>
+<details class="help"><summary aria-label="Bilgi"><span class="q" aria-hidden="true">?</span></summary><small>Açıklamasında anahtar kelime geçen işlem o kategoriye girer; birden çok kelime uyarsa en uzunu geçerlidir. 4 harf ve altındaki kelimeler tam kelime olarak aranır.</small></details>
 <div id="rulesEd"></div>
-<details id="rulesText" class="rtext"><summary>Metin olarak düzenle (gelişmiş)</summary>
-<p><small>Her satır: <code>Kategori: ANAHTAR1, ANAHTAR2</code>. Düzenleyip yeniden uygulayabilirsiniz.</small></p>
+<details id="rulesText" class="rtext"><summary>Metin olarak düzenle</summary>
+<p><small><code>Kategori: ANAHTAR1, ANAHTAR2</code></small></p>
 <textarea id="rules" rows="12"></textarea>
 <button class="ghost" id="reapply">Kuralları uygula</button>
 </details>
-<p><small>Başka biriyle kategori paylaşmak için: "Kategorileri paylaş" yalnızca kuralları ve yer seçimlerini içeren bir dosya indirir (işlem ve tutar içermez). Karşı taraf bu dosyayı "Kategorileri içe aktar" ile açar; eklenecekler listelenir ve yalnızca onayladıkları kaydedilir.</small></p>
 <button class="ghost" id="shareCats">Kategorileri paylaş</button>
 <label class="btn ghost">Kategorileri içe aktar<input type="file" id="importCats" accept=".json,application/json" style="display:none"></label>
 <p id="shareMsg"></p>
@@ -1022,9 +1096,9 @@ function storeRecord(o={}){
         try{s.put(rec,"record");set("ok")}catch(e){fail(e)}}});
       if(r==="ok"){Object.assign(mem,{rev:rec.rev,savedAt,backupAt:rec.backupAt,dirty:rec.dirty});saveBar("");keepStore();return true}
       mem.on=false;
-      saveBar(mem.why=r==="gone"?"Verileriniz başka bir sekmede silindi; bu sekmedekiler artık saklanmıyor. Tutmak istiyorsanız dosya olarak indirin."
-        :"Harcamalarınız başka bir sekmede değişti; bu sekmedeki son değişiklik saklanmadı. Sayfayı yenileyin ya da buradaki hali dosya olarak indirin.");
-    }catch(e){saveBar(`Son değişiklik saklanamadı: ${dbErr(e)}. Kaybetmemek için dosya olarak indirin.`)}
+      saveBar(mem.why=r==="gone"?"Verileriniz başka bir sekmede silindi. Buradakiler kaydedilmiyor."
+        :"Harcamalarınız başka bir sekmede değişti, buradaki son değişiklik kaydedilmedi. Sayfayı yenileyin.");
+    }catch(e){saveBar(`Son değişiklik kaydedilemedi: ${dbErr(e)}.`)}
     return false;
   }).finally(()=>{mem.pending--;renderMem();updateHistInfo()});
 }
@@ -1050,7 +1124,7 @@ async function refreshFromStore(){
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshFromStore()});
 window.addEventListener("focus",refreshFromStore);
 async function memForget(){
-  if(!confirm("Harcamalarınız, kategorileriniz, bütçe ve birikimleriniz bu tarayıcıdan silinsin mi? Bu işlem geri alınamaz."+(mem.dirty||!mem.on?" Önce yedek indirmeniz önerilir.":"")))return;
+  if(!confirm("Tüm verileriniz silinsin mi? Bu işlem geri alınamaz."+(mem.dirty||!mem.on?"\n\nYedeklenmemiş değişiklikleriniz var.":"")))return;
   await memQ; const was=mem.on; mem.on=false;
   try{await dbDrop()}catch(e){mem.on=was;mem.note="Silinemedi: "+dbErr(e)+".";renderMem();return}
   Object.assign(mem,{on:true,rev:null,dirty:false,backupAt:"",savedAt:"",note:"",why:"",bad:false}); oldDir=null;
@@ -1059,58 +1133,61 @@ async function memForget(){
 /* Yedek ya da eski klasördeki kayıt, tarayıcıdakinin yerine geçer. Kaybolacak bir şey varsa sorar; vazgeçilirse false */
 async function restoreRecord(d){
   await memQ; const at=typeof d.updated==="string"?d.updated:"", why=[];
-  if(mem.bad)why.push("Bu tarayıcıda açılamayan eski bir kayıt var; silinip yerine yedek gelecek.");
+  if(mem.bad)why.push("Bu cihazdaki açılamayan kayıt silinecek.");
   if(hasData()){
-    if(mem.dirty||!mem.on)why.push("Şu anki kayıtta yedeklenmemiş değişiklikler var.");
-    if(!at||at<mem.savedAt)why.push(at?`Seçtiğiniz yedek daha eski (yedek: ${dt(at)}, şu anki: ${dt(mem.savedAt)}).`:"Seçtiğiniz yedeğin tarihi okunamadı, daha eski olabilir.");
+    if(mem.dirty||!mem.on)why.push("Yedeklenmemiş değişiklikler kaybolacak.");
+    if(!at||at<mem.savedAt)why.push(at?`Bu yedek daha eski (yedek ${dt(at)}, şu anki ${dt(mem.savedAt)}).`:"Yedeğin tarihi bilinmiyor.");
   }
-  if(why.length&&!confirm(why.join(" ")+" Şu anki kaydın yerine yedek geçsin mi?"))return false;
+  if(why.length&&!confirm("Yedek geri yüklensin mi?\n\n"+why.join("\n")))return false;
   if(mem.bad)Object.assign(mem,{on:true,bad:false,why:""});
   dropUndo(); resetData(); applyData(d); openRecord();
   const ok=mem.on&&await storeRecord({dirty:false,backupAt:at}); if(!mem.on)saveBar(mem.why);
-  if(ok||!mem.on)$("msg").innerHTML=`<span class="ok">Harcamalarınız geri geldi: ${history.filter(t=>!t.est).length} işlem.</span>`;
+  if(ok||!mem.on)$("msg").innerHTML=`<span class="ok">${history.filter(t=>!t.est).length} işlem geri yüklendi</span>`;
   return true;
 }
 /* Önceki sürümde klasör seçmiş olan: oradaki kayıt tek tıkla tarayıcıya alınır. Klasöre hiçbir şey yazılmaz */
-let oldDir=null, oldMsg="";
+let oldDir=null, oldMsg="", oldLater=false;   /* oldLater: "Şimdi değil" — yalnızca bu açılışta gizler, Daha fazla'da durur */
 async function oldForget(){oldDir=null;oldMsg="";renderMem();try{await dbOp("readwrite",s=>s.delete("dir"))}catch(e){}}
 async function oldRestore(){
   oldMsg="";
   try{
-    if(await oldDir.requestPermission({mode:"read"})!=="granted")oldMsg='İzin verilmedi. Yeniden "Geri getir"e basıp tarayıcının sorusunda izin verin.';
+    if(await oldDir.requestPermission({mode:"read"})!=="granted")oldMsg="İzin verilmedi. Tekrar deneyin.";
     else{
       const text=await (await (await oldDir.getFileHandle(DATA_FILE)).getFile()).text();
-      let d; try{d=readRecord(text)}catch(e){oldMsg="Eski kayıt okunamadı; dosyaya dokunulmadı."}
+      let d; try{d=readRecord(text)}catch(e){oldMsg="Eski kayıt okunamadı."}
       if(d&&await restoreRecord(d)){await oldForget();return}
     }
-  }catch(e){oldMsg=e.name==="NotFoundError"?"Eski kayıt bulunamadı; taşınmış ya da silinmiş olabilir.":"Eski kayıt açılamadı."}
+  }catch(e){oldMsg=e.name==="NotFoundError"?"Eski kayıt bulunamadı.":"Eski kayıt açılamadı."}
   renderMem();
 }
-function OldBox(){
-  if(!oldDir)return null;
-  return hx`<div class="membox"><p><b>Önceki harcamalarınız bulundu.</b> Tek tıkla buraya gelsin; sonra bir daha sorulmaz.</p>
-    ${oldMsg?hx`<p class="err">${oldMsg} ${/İzin/.test(oldMsg)?"":`"${DATA_FILE}" dosyanız duruyorsa "Yedekten geri yükle" ile seçebilirsiniz.`}</p>`:null}
-    <div class="membtns"><button id="oldRestore" onClick=${oldRestore}>Geri getir</button><button id="oldForget" class="ghost" onClick=${oldForget}>Gerek yok</button></div></div>`;
+/* Kapalı duran kısa bilgi: t başlık (isteğe bağlı), içerik en çok iki üç cümle */
+const Help=({t,cls,children})=>hx`<details class=${"help"+(cls?" "+cls:"")}><summary aria-label=${t?null:"Bilgi"}>${t}<span class="q" aria-hidden="true">?</span></summary><small>${children}</small></details>`;
+function OldBox({start}){
+  if(!oldDir||start&&oldLater)return null;
+  return hx`<div class="membox"><p><b>Önceki harcamalarınız bulundu</b></p>
+    ${oldMsg?hx`<p class="err">${oldMsg} ${/İzin/.test(oldMsg)?"":'"Yedekten geri yükle" ile dosyanızı seçin.'}</p>`:null}
+    <div class="membtns"><button id="oldRestore" onClick=${oldRestore}>Geri yükle</button>${start?hx`<button id="oldLater" class="ghost" onClick=${()=>{oldLater=true;renderMem()}}>Şimdi değil</button>`:hx`<button id="oldForget" class="ghost" onClick=${oldForget}>Kaldır</button>`}</div></div>`;
 }
 const pickBackup=()=>$("openData").click();
 /* iPhone/iPad Safari: ana ekrana eklenmemiş, uzun süre açılmayan sitelerin deposu silinebilir; ana ekrandaki uygulama ayrı kayıt tutar */
-const IosTip=()=>navigator.standalone===false?hx`<p class="iostip"><small>iPhone'da önce <b>Paylaş → Ana Ekrana Ekle</b>, sonra oradan açıp kullanın: Safari, uzun süre açılmayan sitelerin kayıtlarını silebilir.</small></p>`:null;
+const IosTip=()=>navigator.standalone===false?hx`<${Help} cls="iostip" t=${hx`<small>iPhone'da: <b>Paylaş → Ana Ekrana Ekle</b></small>`}>Ana ekrandan kullanın: Safari, uzun süre açılmayan sitelerin verilerini silebilir. Ana ekrandaki uygulama ayrı kayıt tutar.<//>`:null;
 function StartBox(){   /* ekstre yokken Daha fazla ekranı da yok */
   const some=mem.bad||mem.rev&&hasData();
   return hx`<div><${IosTip}/>${mem.note?hx`<p class="err">${mem.note}</p>`:null}<div class="membtns"><button id="startRestore" class="linkish" onClick=${pickBackup}>Yedekten geri yükle</button>
-    ${some&&!mem.bad?hx`<button id="startBackup" class="linkish" onClick=${downloadData}>Yedek indir</button>`:null}${some?hx`<button id="startForget" class="linkish" onClick=${memForget}>Tüm verilerimi sil</button>`:null}</div></div>`;
+    ${some&&!mem.bad?hx`<button id="startBackup" class="linkish" onClick=${downloadData}>Yedek indir</button>`:null}${some?hx`<button id="startForget" class="linkish" onClick=${memForget}>Tüm verileri sil</button>`:null}</div></div>`;
 }
 function RecordInfo(){
-  return hx`<p>${mem.on?"Harcamalarınız bu tarayıcıda hatırlanır; sayfayı açınca hazır gelir. Hiçbir yere gönderilmez.":"Harcamalarınız şu an saklanamıyor; kaybetmemek için yedek indirin."}</p>
-    <small>Bu cihazı kullanan herkes görebilir. Tarayıcı verilerini temizlerseniz harcamalarınız da silinir; başka cihaza geçmek ya da önlem almak için yedek indirebilirsiniz. ${mem.backupAt?`Son yedek: ${dt(mem.backupAt)}.`:""}</small>
+  const b=mem.backupAt&&new Date(mem.backupAt), y=b&&b.getFullYear()!==new Date().getFullYear();
+  return hx`${mem.on?null:hx`<p class="err">Verileriniz kaydedilemiyor. Yedek indirin.</p>`}
+    ${b?hx`<small>Son yedek: ${b.toLocaleDateString("tr-TR",{day:"numeric",month:"long",...(y?{year:"numeric"}:{})})}</small>`:null}
     <${IosTip}/><${OldBox}/>${mem.note?hx`<p class="err">${mem.note}</p>`:null}
-    <div class="membtns"><button id="memBackup" class="ghost" onClick=${downloadData}>Yedek indir</button><button id="memRestore" class="ghost" onClick=${pickBackup}>Yedekten geri yükle</button><button id="memOff" class="ghost danger" onClick=${memForget}>Tüm verilerimi sil</button></div>`;
+    <div class="membtns"><button id="memBackup" class="ghost" onClick=${downloadData}>Yedek indir</button><button id="memRestore" class="ghost" onClick=${pickBackup}>Yedekten geri yükle</button><button id="memOff" class="ghost danger" onClick=${memForget}>Tüm verileri sil</button></div>`;
 }
 function renderMem(){
   if(!window.preact)return;
   const start=appReady&&!history.length&&tab==="spend";
-  preact.render(start?hx`<${OldBox}/>`:null,$("oldBox")); preact.render(start?hx`<${StartBox}/>`:null,$("startBox"));
-  preact.render(hx`<h2>Verileriniz</h2><${RecordInfo}/>`,$("recCard"));
+  preact.render(start?hx`<${OldBox} start/>`:null,$("oldBox")); preact.render(start?hx`<${StartBox}/>`:null,$("startBox"));
+  preact.render(hx`<${Help} t=${hx`<h2>Verileriniz</h2>`}>Bu tarayıcıda durur, hiçbir yere gönderilmez. Bu cihazı kullanan herkes görebilir. Tarayıcı verilerini temizlerseniz silinir; yedeği başka cihazda geri yükleyebilirsiniz.<//><${RecordInfo}/>`,$("recCard"));
 }
 /* Kayıt metnini okur; bu aracın kaydı değilse (bozuk, kategori paylaşım dosyası…) hata verir, hiçbir şeyi değiştirmez */
 function readRecord(text){
@@ -1176,21 +1253,21 @@ function applyImport(plan,sel){
 function updateHistInfo(){
   $("tbWhere").textContent=mem.on?"✓ Kayıtlı":"Kaydedilemiyor";
   $("tbCount").textContent=`${history.filter(t=>!t.est).length} işlem kayıtlı · ${Object.keys(statements).length} ekstre`;
-  if(!history.length){$("histInfo").textContent="Henüz kayıt yok. İlk dökümünüzü yükleyin.";return}
+  if(!history.length){$("histInfo").textContent="Henüz kayıt yok";return}
   const ds=history.map(t=>t.date).filter(Boolean).sort();
-  $("histInfo").textContent=`${history.length} işlem kayıtlı`+(ds.length?`, ${toDate(ds[0]).toLocaleDateString("tr-TR")} – ${toDate(ds.at(-1)).toLocaleDateString("tr-TR")}`:"")+". Yeni dökümleri yükledikçe sadece yeni işlemler eklenir.";
+  $("histInfo").textContent=`${history.length} işlem kayıtlı`+(ds.length?`, ${toDate(ds[0]).toLocaleDateString("tr-TR")} – ${toDate(ds.at(-1)).toLocaleDateString("tr-TR")}`:"");
 }
 /* Yedek açma ya da silme: önceki kayıttan hiçbir şey (ekstre listesi dahil) yenisine taşınmasın */
 function resetData(){history=[];excluded=new Set();statements={};closedCards={};overrides={};lastMap=null;notes={};dismissed=new Set();removedDefaults=new Set();budget=normBudget();$("rules").value=DEFAULT_RULES}
 $("clr").addEventListener("click",async()=>{
-  if(!confirm(`Kayıtlı tüm işlemler silinsin mi? Kategori seçimleriniz, kurallarınız, bütçe ve birikimleriniz korunur.`+" Geri alınamaz: önce yedek indirmeniz önerilir."))return;
+  if(!confirm("Tüm işlemler silinsin mi? Bu işlem geri alınamaz.\n\nKategoriler, bütçe ve birikimler korunur."))return;
   history=[];statements={};await save();render();$("msg").textContent="İşlemler silindi. Özetleri yeniden yükleyebilirsiniz; kategori seçimleriniz korundu.";
 });
 function openRecord(){rateFetch={state:""};$("msg").textContent="";render()}   /* yeni kayıt: kurlar yeniden denenir */
 $("openData").addEventListener("change",async e=>{
   const f=e.target.files[0]; if(!f)return;
   await window.bootReady;
-  let d; try{d=readRecord(await f.text())}catch(err){$("msg").innerHTML='<span class="err">Bu dosya okunamadı. "Yedek indir" ile indirilmiş harcama-verisi.json dosyasını seçin.</span>'}
+  let d; try{d=readRecord(await f.text())}catch(err){$("msg").innerHTML='<span class="err">Bu dosya okunamadı. Yedek dosyanızı seçin.</span>'}
   e.target.value="";
   if(d)await restoreRecord(d);
 });
@@ -1698,7 +1775,7 @@ function fileRow(r){
   const d=r.stmt?reconDiff(r.stmt):null;
   const check=d==null?"<small>dönem borcu yok</small>":Math.abs(d)<1?'<span class="ok">✓ Tutuyor</span>':`<span class="err">Fark ${fmt2(d)}</span>`;
   const st=d!=null&&Math.abs(d)>=1||r.warn||r.bank?"fwarn":r.added?"fok":"fsame";
-  return `<div class="frow ${st}"><span class="fst" aria-hidden="true">${st==="fwarn"?"!":"✓"}</span><div><b>${esc(r.name)}</b><br><small>${r.stmt?`Kesim ${toDate(r.stmt).toLocaleDateString("tr-TR")}`:"Kesim tarihi yok"}${r.warn?' <span class="err">(tahmini, kontrol edin)</span>':""} · ${r.added} yeni${r.dup?`, ${r.dup} zaten kayıtlı`:""}</small>${r.bank?'<br><small class="err">Vadesiz hesap özeti gibi görünüyor; sabit gelir/gider için Birikim → "Hesap özeti ekle"yi kullanın.</small>':""}</div><div class="fchk">${check}</div></div>`;
+  return `<div class="frow ${st}"><span class="fst" aria-hidden="true">${st==="fwarn"?"!":"✓"}</span><div><b>${esc(r.name)}</b><br><small>${r.stmt?`Kesim ${toDate(r.stmt).toLocaleDateString("tr-TR")}`:"Kesim tarihi yok"}${r.warn?' <span class="err">(tahmini, kontrol edin)</span>':""} · ${r.added} yeni${r.dup?`, ${r.dup} zaten kayıtlı`:""}</small>${r.bank?'<br><small class="err">Vadesiz hesap özeti gibi görünüyor</small>':""}</div><div class="fchk">${check}</div></div>`;
 }
 /* Yüklemeyi geri al: yükleme öncesi işlemler ve ekstre listesi bellekte durur; sonraki bir değişiklikte düğme kalkar
    (geri alma o değişikliği de silmesin). */
@@ -1708,7 +1785,7 @@ function dropImportUndo(){importPrev=null;const b=$("undoImport");if(b)b.remove(
 function undoImport(){
   if(!importPrev)return;
   ({history,statements,lastMap}=JSON.parse(importPrev)); importPrev=null;
-  save(); render(); $("msg").innerHTML='<span class="ok">Yükleme geri alındı; kayıtlar önceki halinde.</span>';
+  save(); render(); $("msg").innerHTML='<span class="ok">Yükleme geri alındı</span>';
 }
 /* Ekledikten sonra: sırada hangi dönemler var, geri alma; sonuç ekranda görünür (yapışkan Kaydet çubuğu üstünü kapatmaz) */
 function afterAdd(){
@@ -1736,7 +1813,7 @@ async function handleFiles(files){
       if(/\.pdf$/i.test(f.name))$("msg").textContent="PDF okunuyor…";
       await loadFile(f);
       $("setup").classList.remove("hide");
-      $("msg").textContent=`${f.name} okundu: ${raw.length-1} işlem bulundu. Listeyi kontrol edip "Ekle ve göster"e basın.`;
+      $("msg").textContent=`${f.name} · ${raw.length-1} işlem bulundu`;
       $("setup").scrollIntoView({behavior:"smooth",block:"start"});
     }catch(err){$("msg").innerHTML=`<span class="err">${fileErr(err)}</span>`}
     return;
@@ -1760,7 +1837,7 @@ async function handleFiles(files){
   $("msg").innerHTML=`<span class="${done?"ok":"err"}">${done}/${files.length} dosya işlendi, ${tot("added")} yeni kayıt eklendi.</span>
     <div class="flist">${results.map(fileRow).join("")}</div>
     ${bankFiles.length?`<p class="nextstep"><button class="ghost" id="msgBank">Hesap özeti olarak oku${bankFiles.length>1?` (${bankFiles.length} dosya)`:""}</button></p>`:""}
-    <small>Kesim tarihi tahmini olan ya da fark çıkan bir ekstreyi tek başına yükleyip önizlemede kontrol edebilirsiniz; kayıtlı işlemler tekrar eklenmez.</small>${afterAdd()}`;
+    ${afterAdd()}`;
   showResult();
 }
 $("hdr").addEventListener("change",fillCols);
@@ -1780,13 +1857,13 @@ function autoSign(){
   let pos=0,neg=0;
   raw.slice(h+1).forEach(r=>{const a=parseAmount(r[ca]);if(isFinite(a)&&a){a>0?pos++:neg++}});
   $("sign").value=pos>=neg?"pos":"neg";
-  $("signHint").textContent=`${pos} artı, ${neg} eksi tutar var. `+(pos>=neg?"Kredi kartı özeti gibi görünüyor; eksi tutarlar (ödeme, iade) harcama sayılmayacak.":"Hesap dökümü gibi görünüyor; artı tutarlar (gelen para) harcama sayılmayacak.");
+  $("signHint").textContent=`${pos} artı, ${neg} eksi tutar. `+(pos>=neg?"Eksi tutarlar harcama sayılmaz.":"Artı tutarlar harcama sayılmaz.");
 }
 function preview(){
   const h=Math.max(0,(+$("hdr").value||1)-1), cd=+$("cDate").value, cs=+$("cDesc").value, ca=+$("cAmt").value;
   const rows=raw.slice(h+1).filter(r=>r[cs]!==""&&r[ca]!=="");
-  let html=rows.length?`<small>Okunan işlemlerin tamamı (${rows.length} satır). Kaydırarak kontrol edebilirsiniz:</small><div style="max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:6px;margin-top:6px"><table>`+rows.map((r,i)=>`<tr><td><small>${i+1}</small></td><td>${esc(r[cd]??"")}</td><td>${esc(r[cs]??"")}</td><td class="n">${esc(r[ca]??"")}</td><td><small>${esc(r[5]??"")}</small></td></tr>`).join("")+'</table></div>':"";
-  if(pdfMissed.length) html+=`<details style="margin-top:10px"><summary><b>İşlem olarak okunamayan ${pdfMissed.length} satır</b> <small>(tutar içeren ama tarihi bulunamayan satırlar)</small></summary><div style="max-height:240px;overflow:auto;font-size:.85rem;margin-top:6px">${pdfMissed.slice(0,300).map(t=>`<div style="padding:3px 0;border-bottom:1px solid var(--line)">${esc(t)}</div>`).join("")}</div></details>`;
+  let html=rows.length?`<small>Okunan işlemler (${rows.length})</small><div style="max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:6px;margin-top:6px"><table>`+rows.map((r,i)=>`<tr><td><small>${i+1}</small></td><td>${esc(r[cd]??"")}</td><td>${esc(r[cs]??"")}</td><td class="n">${esc(r[ca]??"")}</td><td><small>${esc(r[5]??"")}</small></td></tr>`).join("")+'</table></div>':"";
+  if(pdfMissed.length) html+=`<details style="margin-top:10px"><summary><b>Okunamayan ${pdfMissed.length} satır</b></summary><div style="max-height:240px;overflow:auto;font-size:.85rem;margin-top:6px">${pdfMissed.slice(0,300).map(t=>`<div style="padding:3px 0;border-bottom:1px solid var(--line)">${esc(t)}</div>`).join("")}</div></details>`;
   $("preview").innerHTML=html;
 }
 ["cDate","cDesc"].forEach(id=>$(id).addEventListener("change",preview));
@@ -1954,7 +2031,7 @@ function ReconBox({stmt,multi}){
     if(Math.abs(diff)<1)verdict=hx`<p class="ok" style="margin-top:8px">Tutuyor. Ekstredeki tüm tutarlar okunmuş.</p>`;
     else verdict=hx`<${preact.Fragment}>
       <p style="margin-top:8px"><b class="err">Fark: ${fmt2(diff)}</b><br/><small>${hasPrev?"":`Ekstrede önceki dönem borcu bulunamadığı için devreden borç hesaba katılamadı${D?` (bu ekstrede ${fmt2(D)} ödemeniz var)`:""}. Önceki borcunuzu tam ödediyseniz fark sıfıra yakın olmalı; kısmi ödediyseniz fark, ödenmeyen kısım kadardır. `}${diff>0?"Ekstrede, araçta harcama olarak görünmeyen tutarlar var. Genelde faiz, BSMV/KKDF, kart ücreti ya da tarihi olmadığı için okunamayan satırlardır.":"Araç, ekstredekinden fazla harcama saymış. Aynı işlem iki kez okunmuş ya da bir ödeme/iade harcama sanılmış olabilir; aşağıdaki işlem listesini kontrol edin."}</small></p>
-      ${S.missed&&S.missed.length?hx`<p><small>Bu ekstrede işlem olarak okunamayan, tutar içeren satırlar:</small></p><div class="scroll" style="max-height:200px;font-size:.85rem">${S.missed.map((t,i)=>hx`<div key=${i+t} style="padding:4px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:center"><span>${t}</span><button class="x" data-mi=${i} title="Bu satırı bu ekstreye harcama olarak ekle" onClick=${()=>addMissed(stmt,i)}>Ekle</button></div>`)}</div>`:null}
+      ${S.missed&&S.missed.length?hx`<p><small>Okunamayan satırlar:</small></p><div class="scroll" style="max-height:200px;font-size:.85rem">${S.missed.map((t,i)=>hx`<div key=${i+t} style="padding:4px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:center"><span>${t}</span><button class="x" data-mi=${i} title="Bu satırı bu ekstreye harcama olarak ekle" onClick=${()=>addMissed(stmt,i)}>Ekle</button></div>`)}</div>`:null}
     <//>`;
   }else verdict=hx`<p><small>Ekstrede dönem borcu bulunamadı, karşılaştırma yapılamadı.</small></p>`;
   const dd=S.due!=null?Math.round((S.due-calc)*100)/100:null, okR=dd!=null&&Math.abs(dd)<1;
@@ -1965,7 +2042,7 @@ function ReconBox({stmt,multi}){
       ${row("+ Bu ekstredeki harcamalar ve taksitler",B)}${row("− İadeler ve indirimler",C)}${hasPrev?row("− Ödemeleriniz",D):null}
       ${row(hasPrev?"= Hesaplanan dönem borcu":"= Bu dönemin net harcaması",calc,true)}${row("Ekstredeki dönem borcu",S.due,true)}
     </tbody></table>
-    ${S.rows&&own.length<S.rows?hx`<p><small class="err">Ekstrede ${S.rows} satır okundu ama bu ekstreye bağlı ${own.length} kayıt var. Ekstreyi bir kez daha yükleyin; eksik bağlantılar düzelir.</small></p>`:null}
+    ${S.rows&&own.length<S.rows?hx`<p><small class="err">${S.rows} işlemden ${own.length} tanesi kayıtlı. Ekstreyi yeniden yükleyin.</small></p>`:null}
     ${verdict}
   </details></div>`;
 }
@@ -2070,7 +2147,7 @@ function renderQuery(){
   const match=t=>{const d=norm(t.desc);return terms.some(q=>d.includes(q)||sq2(d).includes(sq2(q)))};
   const allHits=base.filter(match);
   const hits=allHits.filter(sc.in);
-  const scopeLine=hx`<p style="margin:10px 0 0"><small>Kapsam: <b>${sc.label}</b> (yukarıdaki Dönem seçimine göre).</small></p>`;
+  const scopeLine=hx`<p style="margin:10px 0 0"><small>Kapsam: <b>${sc.label}</b></small></p>`;
   if(!hits.length){
     preact.render(hx`<${preact.Fragment}>${scopeLine}<p style="margin-top:6px"><small>"${raw}" ile eşleşen harcama bu kapsamda bulunamadı.${allHits.length?` Tüm zamanlarda ${allHits.length} işlem var; Dönem'i "Tüm zamanlar" yapın.`:` Daha kısa yazmayı deneyin (ör. sadece "pide").`}</small></p><//>`,out);
     return;
@@ -2092,7 +2169,7 @@ function renderQuery(){
     cards=[card(fmt(total),"Bu dönemde"),card(`${n} kez`,"işlem"),card(fmt(avgVisit),"İşlem başına ortalama"),card(fmt(oAvg),"Diğer ayların ortalaması")];
     tip=`Bu dönemde <b>${fmt(total)}</b>`+(d==null?".":d>0?`, diğer ayların ortalamasından <b>%${d} fazla</b>.`:d<0?`, diğer ayların ortalamasından %${-d} az.`:", diğer ayların ortalamasıyla aynı.")+
       `<br>Bu dönemin harcamaları içindeki payı: %${share.toLocaleString("tr-TR",{maximumFractionDigits:1})}.`+(total>oAvg&&oAvg?` Ortalamaya inseydiniz bu dönem <b>${fmt(total-oAvg)}</b> daha az harcardınız.`:"");
-    chartTitle="Diğer aylarla karşılaştırma (seçili dönem sarı):";
+    chartTitle="Diğer aylarla karşılaştırma";
   }else{
     months=sc.mode==="range"?monthSpan(sc.rf.slice(0,7),sc.rt.slice(0,7)):monthSpan(allKeys[0],allKeys.at(-1));
     const src=sc.mode==="range"?inM:byM;
@@ -2105,7 +2182,7 @@ function renderQuery(){
     cards=[card(fmt(total),`Toplam, ${months.length} ayda`),card(fmt(avg),"Aylık ortalama"),card(`${n} kez`,`${active.length} farklı ayda`),card(fmt(avgVisit),"İşlem başına ortalama")];
     tip=(months.length>1?`${periodLabel(lastK,true)}: <b>${fmt(lastV)}</b>`+(d==null?".":d>0?`, önceki ayların ortalamasından <b>%${d} fazla</b>.`:d<0?`, önceki ayların ortalamasından %${-d} az.`:", önceki ayların ortalamasıyla aynı.")+(maxK?` En çok harcanan ay: ${periodLabel(maxK,true)} (${fmt(src[maxK])}).`:"")+"<br>":"")+
       `${sc.mode==="range"?"Bu aralıktaki":"Tüm"} harcamalarınız içindeki payı: %${share.toLocaleString("tr-TR",{maximumFractionDigits:1})}. Bu harcamayı yarıya indirirseniz yılda yaklaşık <b>${fmt(avg*6)}</b> tasarruf edersiniz.`;
-    chartTitle=sc.mode==="range"?"Aralıktaki aylar (son ay sarı; ilk ve son ay kısmi olabilir):":"Aylara göre (son ay sarı):";
+    chartTitle=sc.mode==="range"?"Aralıktaki aylar":"Aylara göre";
     Object.keys(byM).forEach(k=>{if(sc.mode==="range")byM[k]=inM[k]||0});
   }
   const mx=Math.max(...months.map(k=>byM[k]||0),1);
@@ -2116,7 +2193,7 @@ function renderQuery(){
     <div class="qtip" dangerouslySetInnerHTML=${{__html:tip}}></div>
     <p style="margin:4px 0"><small>${chartTitle}</small></p>
     <div>${months.map(k=>{const v=byM[k]||0;return hx`<div class="mrow" key=${k}><span>${periodLabel(k,true)}</span><div class="bar" style=${`width:${v/mx*100}%;`+(k===hl?"background:var(--mustard)":"")+(v?"":";background:transparent")}></div><b style="text-align:right">${v?fmt(v):hx`<small>–</small>`}</b></div>`})}</div>
-    ${names.length>1?hx`<p style="margin-top:10px"><small>Eşleşen ${names.length} farklı açıklama: ${names.slice(0,8).join(", ")}${names.length>8?"…":""}. Yanlış eşleşme varsa aramayı daraltın.</small></p>`:null}
+    ${names.length>1?hx`<p style="margin-top:10px"><small>Eşleşen ${names.length} farklı açıklama: ${names.slice(0,8).join(", ")}${names.length>8?"…":""}</small></p>`:null}
     <details style="margin-top:8px"><summary><small>Bu kapsamdaki işlemleri göster (${hits.length})</small></summary><div class="scroll" style="margin-top:6px"><table><tbody>${hits.slice().sort((a,b)=>b.date.localeCompare(a.date)).map((t,n)=>hx`<tr key=${t.id||"i"+n}><td style="white-space:nowrap"><small>${toDate(t.date).toLocaleDateString("tr-TR")}</small></td><td>${t.desc}${t.inst?hx`<br/><small>${t.inst.n}/${t.inst.m}. taksit</small>`:null}</td><td class="n">${fmt(t.amt)}</td></tr>`)}</tbody></table></div></details>
   <//>`,out);
 }
@@ -2139,8 +2216,8 @@ function renderKpis({p,isRange,rf,rt,tx,total,upcoming,posCats,gross,cmp,byCat})
     if(bm.income>0)card("Gelirden kalan",fmt(bm.left),`${fmt(bm.income)} gelirden · ayrıntı için tıklayın`,bm.left>=0?"good":"bad",{id:"kpiLeft",title:"Birikim ve bütçe sekmesinde göster",onClick:()=>{bView.month=p;setTab("budget")}});
   }else{
     const n=new Set(tx.map(periodKey).filter(Boolean)).size;
-    if(n>1)card("Dönem başına ortalama",fmt(total/n),`${n} dönem`);
-    if(upcoming.length)card("Gelecek taksitler",fmt(upcoming.reduce((s,t)=>s+t.amt,0)),`${upcoming.length} taksit; dönem seçerek görün`);
+    if(n>1)card("Dönem ortalaması",fmt(total/n),`${n} dönem`);
+    if(upcoming.length)card("Gelecek taksitler",fmt(upcoming.reduce((s,t)=>s+t.amt,0)),`${upcoming.length} taksit`);
   }
   if(cmp){
     const ups=Object.keys(byCat).filter(c=>!excluded.has(c)&&c!=="İadeler ve indirimler").map(c=>[c,byCat[c]-(cmp.prev[c]||0)]).sort((a,b)=>b[1]-a[1]);
@@ -2179,7 +2256,7 @@ function CatSheet({t,catOpts}){
     <h3 id="sheetTitle">Hangi kategoriye ait?</h3>
     <p class="sheetsub"><b>${t.desc}</b> · ${fmt2(t.amt)}${t.d?` · ${t.d.toLocaleDateString("tr-TR",{day:"numeric",month:"long"})}`:""}</p>
     <div class="pick">${catOpts.map(c=>hx`<button key=${c} class=${"pk"+(c===t.sub?" on":"")} data-cat=${c} aria-pressed=${String(c===t.sub)} onClick=${()=>pickCat(t,c)}><${CatIcon} c=${c} color=${catColor(c)}/><span>${c}</span>${c===t.sub?hx`<span class="ck" aria-hidden="true">✓</span>`:null}</button>`)}</div>
-    <p class="sheetnote"><small>Seçim bu yerden gelen tüm işlemlere uygulanır. Geri almak için ekranın altındaki "Geri al"ı kullanın.</small></p>
+    <p class="sheetnote"><small>Bu yerin tüm işlemlerine uygulanır</small></p>
     <button class="ghost sheetx" onClick=${closeCatSheet}>Vazgeç</button>
   </div>`;
 }
@@ -2210,13 +2287,15 @@ function TagBar({tx}){
   if(!ks.length)return null;
   return hx`<div class="tagbar">${ks.map(g=>hx`<button class=${"tagchip"+(norm(txView.q)===norm(g)?" on":"")} key=${g} data-tag=${g} onClick=${()=>setTxSearch(norm(txView.q)===norm(g)?"":g)}>${g} <small>${by[g].n} · ${fmt(by[g].v)}</small></button>`)}</div>`;
 }
+/* Listede kısa taksit bilgisi; ayrıntılısı (txExtra) ipucunda ve kategori altındaki listede */
+const txShort=t=>t.inst?`${t.inst.n}/${t.inst.m} taksit`+(t.est==="past"?" · özette yok":t.est==="future"?" · planlanan":""):t.note||"";
 function AllRow({t,catOpts,day}){
-  const extra=txExtra(t);
+  const extra=txShort(t);
   const del=()=>{
-    if(!confirm(`Bu işlem silinsin mi?\n\n${t.date?toDate(t.date).toLocaleDateString("tr-TR"):""} · ${t.desc} · ${fmt2(t.amt)}\n\nSilinen işlem aynı ekstreyi tekrar yüklerseniz geri gelir.`))return;
+    if(!confirm(`Bu işlem silinsin mi?\n\n${t.date?toDate(t.date).toLocaleDateString("tr-TR"):""} · ${t.desc} · ${fmt2(t.amt)}`))return;
     undoable(`"${t.desc}" silindi`,()=>{history=history.filter(x=>x.id!==t.id);expandInstallments()});
   };
-  return hx`<tr class=${day?"dstart":null} data-day=${day||null}><td class="tdate"><small>${t.d?t.d.toLocaleDateString("tr-TR"):""}</small></td><td class="tdesc"><${CatIcon} c=${t.cat} color=${catColor(t.cat)}/><div><${AnBtn} desc=${t.desc}/>${extra?hx`<br/><small>${extra}</small>`:null}<${NoteCell} t=${t}/></div></td><td class="tcat">${t.cat==="İadeler ve indirimler"?hx`<span class="refb">İade</span>`:hx`<${CatPick} t=${t} catOpts=${catOpts}/>`}</td><td class=${"n"+(t.amt<0?" pos":"")}>${fmt(t.amt)}</td><td>${t.est?null:hx`<button class="x" data-id=${t.id} title="Bu işlemi sil" onClick=${del}>Sil</button>`}</td></tr>`;
+  return hx`<tr class=${day?"dstart":null} data-day=${day||null}><td class="tdate"><small>${t.d?t.d.toLocaleDateString("tr-TR"):""}</small></td><td class="tdesc"><${CatIcon} c=${t.cat} color=${catColor(t.cat)}/><div><${AnBtn} desc=${t.desc}/>${extra?hx` <small class="tx2" title=${txExtra(t)}>${extra}</small>`:null}<${NoteCell} t=${t}/></div></td><td class="tcat">${t.cat==="İadeler ve indirimler"?hx`<span class="refb">İade</span>`:hx`<${CatPick} t=${t} catOpts=${catOpts}/>`}${extra?hx`<small class="tx2 tx2m">${extra}</small>`:null}</td><td class=${"n"+(t.amt<0?" pos":"")}>${fmt(t.amt)}</td><td>${t.est?null:hx`<button class="x" data-id=${t.id} title="Bu işlemi sil" onClick=${del}>Sil</button>`}</td></tr>`;
 }
 /* Kategori simgeleri: adın içindeki kelimeye göre seçilir (kullanıcının kendi kategorileri de çoğu zaman eşleşir); eşleşmezse etiket simgesi.
    Yalnızca path "d" dizileri; daire = iki yay. */
@@ -2275,6 +2354,7 @@ function txList(tx){
 }
 const txNote=t=>notes[t.id]||"";
 const tagsOf=n=>(String(n).match(/#[\p{L}\p{N}_-]+/gu)||[]).map(x=>x.toLocaleLowerCase("tr-TR"));
+const TX_PAGE=30; let txLimit=TX_PAGE, txLimitKey="";   /* listede gösterilen işlem sayısı (yazdırırken hepsi) */
 let editNote=null;   /* düzenlenen işlemin id'si (yalnızca bellekte) */
 const catOfTx=t=>t.kind==="refund"?"İadeler ve indirimler":t.inst?"Taksitler":categorize(t.desc);
 /* Önceki döneme göre değişim rozeti: artış kırmızı, azalış teal; %5'ten küçük değişim gösterilmez */
@@ -2372,7 +2452,7 @@ function YearSummary({spend,years,colorOf}){
   const hi=ps.reduce((m,k)=>m==null||byP[k]>byP[m]?k:m,null), lo=ps.reduce((m,k)=>m==null||byP[k]<byP[m]?k:m,null);
   const fees=sum(all.filter(t=>categorize(t.desc)==="Faiz ve ücretler"&&t.amt>0)), inst=sum(tx.filter(t=>t.inst)), refunds=-sum(tx.filter(t=>t.kind==="refund"));
   const cards=[{label:`${y} toplamı`,value:fmt(total),sub:`${n} dönem · ${buys.length} harcama`},
-    {label:"Dönem başına ortalama",value:fmt(n?total/n:0),sub:`${n} dönem`}];
+    {label:"Dönem ortalaması",value:fmt(n?total/n:0),sub:`${n} dönem`}];
   if(n>1)cards.push({label:"En yüksek dönem",value:fmt(byP[hi]),sub:periodLabel(hi,true)},{label:"En düşük dönem",value:fmt(byP[lo]),sub:periodLabel(lo,true)});
   if(common.length){
     const now=common.reduce((s,k)=>s+byP[k],0), was=common.reduce((s,k)=>s+prevByP[py+k.slice(4)],0), d=was>0?Math.round((now-was)/was*100):0;
@@ -2391,13 +2471,12 @@ function YearSummary({spend,years,colorOf}){
   const exNow=[...excluded].filter(c=>all.some(t=>catOfTx(t)===c));
   return hx`<div class="yearsum">
     <div class="ybar"><label for="yearSel">Yıl</label><select id="yearSel" onChange=${e=>{yearSel=e.target.value;render()}}>${years.map(v=>hx`<option key=${v} value=${v} selected=${v===y}>${v}</option>`)}</select></div>
-    ${exNow.length?hx`<p><small class="err">Çıkarılan kategoriler (${exNow.join(", ")}) bu özete dahil değil.</small></p>`:null}
+    ${exNow.length?hx`<p><small class="err">${exNow.join(", ")} dahil değil</small></p>`:null}
     <div class="kpis">${cards.map(c=>hx`<${KpiCard} key=${c.label} ...${c}/>`)}</div>
     <h3>Kategoriler</h3>
     <div class="scroll"><table class="ycats"><thead><tr><th>Kategori</th><th class="n">Toplam</th><th class="n">Pay</th><th class="n">Dönem başına</th></tr></thead>
     <tbody>${cats.map(([c,v])=>hx`<tr key=${c} data-k=${c}><td><span class="dot" style=${"background:"+colorOf(c)}></span>${c}</td><td class="n">${fmt(v)}</td><td class="n"><small>%${(v/gross*100).toFixed(1)}</small></td>
       <td class="n">${fmt(v/n)}${pn?hx` <${Delta} now=${v/n} prev=${(prevC[c]||0)/pn} label=${`${py} dönem başına`}/>`:null}</td></tr>`)}</tbody></table></div>
-    ${pn?hx`<p><small>Değişim rozeti, dönem başına tutarı ${py} yılının dönem başına tutarıyla karşılaştırır.</small></p>`:null}
     <h3>En çok harcanan yerler</h3>
     <table class="top ytop"><tbody>${top.map(b=>hx`<tr key=${b.desc}><td><${AnBtn} desc=${b.desc}/><br/><small>${b.n} işlem</small></td><td class="n"><b>${fmt(b.sum)}</b></td></tr>`)}</tbody></table>
   </div>`;
@@ -2417,20 +2496,19 @@ function instSeries(){
 const pMonth=k=>{const [y,m]=k.split("-");return new Date(y,m-1).toLocaleDateString("tr-TR",{month:"long"})};
 /* "Kasım'da", "Aralık'ta", "Eylül'de": ay adına bulunma eki */
 const pMonthDa=k=>pMonth(k)+["'ta","'ta","'ta","'da","'ta","'da","'da","'ta","'de","'de","'da","'ta"][+k.split("-")[1]-1];
+const SER_MAX=4; let serAll=false;   /* devam eden taksitlerde ilk dördü; düğmeyle hepsi */
 function InstCal({up}){
   if(!up.length)return null;
   const by={}; up.forEach(t=>{const k=periodKey(t);const b=by[k]=by[k]||{v:0,n:0,end:[]};b.v+=t.amt;b.n++;if(t.inst&&t.inst.n===t.inst.m)b.end.push(t.desc)});
   const ks=Object.keys(by).sort().slice(0,12), ser=instSeries();
   return hx`<div class="instcal">
-    <div class="ihero"><small>Önümüzdeki dönemlerde ödenecek</small><b>${fmt(up.reduce((s,t)=>s+t.amt,0))}</b><span class="pill">${ser.length} devam eden taksit${ser.length?` · ${pMonthDa(ser.reduce((a,x)=>x.endP>a?x.endP:a,ser[0].endP))} bitiyor`:""}</span></div>
-    <p style="margin:0 0 8px"><small>Önümüzdeki ekstrelerde kesinleşmiş taksit yükü. Serinin son taksidi olan dönemde "biter" yazar.</small></p>
+    <div class="ihero"><small>Toplam kalan</small><b>${fmt(up.reduce((s,t)=>s+t.amt,0))}</b><span class="pill">${ser.length} devam eden taksit${ser.length?` · ${pMonthDa(ser.reduce((a,x)=>x.endP>a?x.endP:a,ser[0].endP))} bitiyor`:""}</span></div>
     <div class="imonths">${ks.map((k,i)=>{const b=by[k];return hx`<div class=${"mrow"+(i===0?" now":"")} key=${k}><span>${periodLabel(k,true)}</span><b>${fmt(b.v)}</b><small>${b.n} taksit</small>${b.end.length?hx`<small class="iend" title=${b.end.join(", ")}>${b.end.length} seri biter</small>`:null}</div>`})}</div>
-    ${ser.length?hx`<h3>Devam eden taksitler</h3>${ser.map(x=>hx`<div class="iser" key=${x.key}>
+    ${ser.length?hx`<h3>Devam eden taksitler</h3>${(serAll?ser:ser.slice(0,SER_MAX)).map(x=>hx`<div class="iser" key=${x.key}>
       <div class="ihead"><${CatIcon} c=${x.cat} color=${catColor(x.cat)}/><div class="iname"><${AnBtn} desc=${x.desc}/><small>${x.m} taksit · toplam ${fmt(x.total)}</small></div><b>${fmt(x.amt)}<small>/ay</small></b></div>
       ${x.m<=24?hx`<div class="idots" aria-hidden="true">${Array.from({length:x.m},(_,i)=>hx`<i class=${i<x.paid?"p":""}></i>`)}</div>`:hx`<div class="cbar" aria-hidden="true"><i style=${`width:${x.paid/x.m*100}%;background:var(--c7,#7d6bd1)`}></i></div>`}
       <div class="ifoot"><span>${x.paid}/${x.m} ödendi</span><span>Kalan <b>${x.nLeft} × ${fmt(x.amt)}</b> · ${pMonthDa(x.endP)} biter</span></div>
-    </div>`)}`:null}
-    <p style="margin:10px 0 0"><small>Toplam kalan: <b>${fmt(up.reduce((s,t)=>s+t.amt,0))}</b></small></p></div>`;
+    </div>`)}${!serAll&&ser.length>SER_MAX?hx`<button class="ghost more" id="serMore" onClick=${()=>{serAll=true;render()}}>Tümünü göster (${ser.length})</button>`:null}`:null}</div>`;
 }
 /* Kategorisiz satır: seçilen kategori ya kural olarak (önerilen anahtar kelimeyle; aynı yerin gelecekteki işlemleri de otomatik
    kategorilenir) ya da yalnızca bu açıklama için (override) kaydedilir. Kural beklenen kategoriyi vermezse override'a düşülür. */
@@ -2593,9 +2671,9 @@ function FixedItem({i,m,bm}){
   return hx`<div class="bitem" data-item=${i.id}>
     <button class="bihead" aria-expanded=${String(open)} onClick=${toggle}><span class="nm">${i.name}${i.card?hx` <span class="delta down">kartla ödeniyor</span>`:null}<br/><small>${(i.every||1)>1?`${everyLabel(i.every)} · `:""}${monthName(i.amts[0].from)} başından${i.to?` ${monthName(i.to)} sonuna kadar`:""}${i.amts.length>1?` · ${i.amts.length} tutar`:""}</small></span>
       <b>${v?fmt(v):hx`<small>bu ay yok</small>`}</b><span class="chev" aria-hidden="true">▶</span></button>
-    ${hits.length?hx`<p class="bhint"><small>Bu dönemin ekstresinde "${hits[0].desc}" (${fmt(hits.reduce((s,t)=>s+t.amt,0))}) var. Bu gideri kartla ödüyorsanız "Kartla ödeniyor"u işaretleyin; yoksa iki kez düşülür.</small></p>`:null}
+    ${hits.length?hx`<p class="bhint"><small>Ekstrede de var: ${hits[0].desc} (${fmt(hits.reduce((s,t)=>s+t.amt,0))}). Kartla mı ödeniyor?</small></p>`:null}
     ${open?hx`<div class="bibody">
-      ${i.src?hx`<p class="bnote"><small>Hesap özetinden eklendi; açıklamadaki sözcükler: ${i.src}</small></p>`:null}
+      ${i.src?hx`<p class="bnote"><small>Hesap özetinden eklendi</small></p>`:null}
       ${i.seen&&i.seen.length?hx`<details class="bdet"><summary><small>Hesap özetindeki ${i.seen.length} ödeme</small></summary><div class="brows">${i.seen.slice().reverse().map(x=>hx`<div class="brow" key=${x.d+x.desc+x.v}><span></span><span><small class="bd">${x.desc}</small><small>${toDate(x.d).toLocaleDateString("tr-TR")} · ${periodLabel(x.p,true)} dönemi</small></span><small class="n">${fmt2(x.v)}</small></div>`)}</div></details>`:null}
       <table class="bamts"><tbody>${i.amts.map((a,n)=>hx`<tr key=${a.from}><td>${monthName(a.from)} ve sonrası</td><td class="n">${fmt(a.v)}</td><td class="n">${n?hx`<button class="x" title="Bu tutar değişikliğini sil" onClick=${()=>undoable(`${i.name}: tutar değişikliği silindi`,()=>i.amts.splice(n,1))}>✕</button>`:null}</td></tr>`)}</tbody></table>
       <div class="bform"><input type="text" inputmode="decimal" data-newamt placeholder="Yeni aylık tutar (₺)" aria-label="Yeni aylık tutar"/>
@@ -2606,7 +2684,7 @@ function FixedItem({i,m,bm}){
         <label>Başlangıç ayı<input type="month" data-start value=${i.amts[0].from} onChange=${e=>{const v=e.target.value;if(isMonth(v)&&v!==i.amts[0].from)undoable(`${i.name}: ${monthName(v)} başından`,()=>{i.amts=startAt(i.amts,v)})}}/></label>
         <label>Bitiş ayı (isteğe bağlı)<input type="month" data-to value=${i.to} onChange=${e=>{const t=e.target.value;undoable(t?`${i.name}: ${monthName(t)} sonunda bitiyor`:`${i.name}: bitiş kaldırıldı`,()=>{i.to=isMonth(t)?t:""})}}/></label>
         ${i.kind==="expense"?hx`<label class="bchk"><input type="checkbox" data-card checked=${i.card} onChange=${e=>{const on=e.target.checked;undoable(on?`${i.name}: kartla ödeniyor`:`${i.name}: kart dışı`,()=>{i.card=on})}}/> Kartla ödeniyor (ekstrede zaten var)</label>`:null}
-        <button class="ghost danger" data-del onClick=${()=>{if(confirm(`"${i.name}" silinsin mi?\n\nTüm aylardaki hesaptan çıkar. "Geri al" ile döndürebilirsiniz.`))undoable(`${i.name} silindi`,()=>{budget.items=budget.items.filter(x=>x.id!==i.id)})}}>Sil</button></div>
+        <button class="ghost danger" data-del onClick=${()=>{if(confirm(`"${i.name}" silinsin mi?\n\nTüm aylardan kalkar.`))undoable(`${i.name} silindi`,()=>{budget.items=budget.items.filter(x=>x.id!==i.id)})}}>Sil</button></div>
     </div>`:null}
   </div>`;
 }
@@ -2614,15 +2692,15 @@ function FixedList({kind,m,bm}){
   const all=budget.items.filter(i=>i.kind===kind), list=all.filter(bfItem), f=bView.add[kind], p=kind==="income"?"i":"e";
   const msg=bView.msg&&bView.msg.k===kind?bView.msg.text:"";
   return hx`<div class="blist">
-    ${list.length?list.map(i=>hx`<${FixedItem} key=${i.id} i=${i} m=${m} bm=${bm}/>`):all.length?hx`<div class="empty"><small>Süzgece uyan kalem yok.${bView.fi.month?` ${monthName(m)} ayında etkin kalem yok; kalemin başlangıç ayını ayrıntısından değiştirebilirsiniz.`:""}</small></div>`:hx`<div class="empty"><small>${kind==="income"?"Henüz gelir eklenmedi (ör. maaş, kira geliri).":"Henüz sabit gider eklenmedi (ör. kira, aidat, kredi taksiti)."}</small></div>`}
+    ${list.length?list.map(i=>hx`<${FixedItem} key=${i.id} i=${i} m=${m} bm=${bm}/>`):all.length?hx`<div class="empty"><small>Süzgece uyan kalem yok.</small></div>`:hx`<div class="empty"><small>${kind==="income"?"Henüz gelir yok":"Henüz sabit gider yok"}</small></div>`}
   </div>
-  <div class="bform">
+  ${!f.open?hx`<button class="ghost more" id=${p+"Open"} onClick=${()=>{f.open=true;renderBudget();$(p+"Name").focus()}}>${kind==="income"?"+ Gelir ekle":"+ Gider ekle"}</button>`:hx`<div class="bform">
     <input type="text" id=${p+"Name"} placeholder=${kind==="income"?"Ad (ör. Maaş)":"Ad (ör. Kira)"} aria-label="Ad" value=${f.name} onInput=${e=>{f.name=e.target.value}}/>
     <input type="text" inputmode="decimal" id=${p+"Amt"} placeholder="Aylık tutar (₺)" aria-label="Aylık tutar" value=${f.amt} onInput=${e=>{f.amt=e.target.value}} onKeyDown=${e=>{if(e.key==="Enter")addItem(kind)}}/>
     <label>Başlangıç ayı<input type="month" id=${p+"From"} value=${f.from||m} onInput=${e=>{f.from=e.target.value}}/></label>
     ${kind==="expense"?hx`<label class="bchk"><input type="checkbox" id="eCard" checked=${f.card} onChange=${e=>{f.card=e.target.checked}}/> Kartla ödeniyor</label>`:null}
     <button class="ghost" id=${p+"Add"} onClick=${()=>addItem(kind)}>${kind==="income"?"Gelir ekle":"Gider ekle"}</button>
-  </div>
+  </div>`}
   ${msg?hx`<p class="rmsg err">${msg}</p>`:null}`;
 }
 /* ---------- Kurlar: internetten, yoksa kayıt dosyasından ----------
@@ -2744,19 +2822,19 @@ function AssetsBox({total,vals}){
   const types=Object.entries(byType).sort((a,b)=>b[1]-a[1]);
   const msg=k=>bView.msg&&bView.msg.k===k?hx`<p class="rmsg err">${bView.msg.text}</p>`:null;
   return hx`<div class="assets">
-    <div class="hero"><div class="herosum"><h2>Toplam birikim</h2><p class="total" id="aTotal">${fmt(total)}</p><small>${budget.assets.length} kalem · güncel kurlarla TL karşılığı</small></div></div>
+    <div class="hero"><div class="herosum"><h2>Toplam birikim</h2><p class="total" id="aTotal">${fmt(total)}</p><small>${budget.assets.length} kalem</small></div></div>
     ${total>0?hx`<div class="strip" aria-hidden="true">${types.map(([t,v])=>hx`<span key=${t} style=${`width:${v/total*100}%;background:${ASSET_COL[t]}`} title=${ASSET_TYPES[t].l}></span>`)}</div>
       <div class="bleg">${types.map(([t,v])=>hx`<span key=${t}><span class="dot" style=${"background:"+ASSET_COL[t]}></span>${ASSET_TYPES[t].l} ${fmt(v)} · %${(v/total*100).toFixed(1)}</span>`)}</div>`:null}
-    ${missing.length?hx`<p class="bnote err" id="aMissing"><small class="err">Kuru girilmemiş: ${missing.join(", ")}. Aşağıdan kur girin; o zamana kadar toplama katılmaz.</small></p>`:null}
-    ${used.length?hx`<div class="rates panel"><div class="bankhead"><b>Kurlar</b><button class="ghost" id="rateRefresh" disabled=${rateFetch.state==="busy"} onClick=${fetchRates}>Kurları güncelle</button></div>
-      <small>İnternet varsa günlük kurlar bir kur servisinden alınır (isteğe hiçbir veriniz eklenmez); yoksa kayıtlı son kurlar kullanılır. İsterseniz elle de girebilirsiniz (1 birimin TL karşılığı).</small>
-      ${rateFetch.state?hx`<p class="bnote" id="rateStatus"><small class=${rateFetch.state==="fail"?"bwarn":""}>${rateFetch.state==="busy"||rateFetch.state==="queued"?"Kurlar güncelleniyor…":rateFetch.state==="ok"?`İnternetten güncellendi (servis tarihi ${toDate(rateFetch.date).toLocaleDateString("tr-TR")} · ${rateHost(rateFetch.url)}).${keptRates().length?` Elle girdiğiniz ${keptRates().length} kur korundu.`:""}`:"Kur servisine ulaşılamadı. Kayıt dosyanızdaki kurlar kullanılıyor."}</small>
-        ${rateFetch.state==="ok"?rateFetch.tries.map((x,i)=>hx`<small class="bseen" key=${i}>${rateHost(x.url)} çalışmadı (ayrıntı: ${x.why}), yedek adres kullanıldı.</small>`):null}
-        ${rateFetch.state==="fail"?hx`${rateFetch.tries.map((x,i)=>hx`<small class="bseen" key=${i}>${rateFetch.tries.length>1?`${i+1}. `:""}${x.url||"Kur servisi"} · ayrıntı: ${x.why}${x.detail?` · ${x.detail}`:""}</small>`)}
-          <small class="bseen">Denendi: ${rateFetch.at.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}</small>`:null}</p>`:null}
+    ${missing.length?hx`<p class="bnote err" id="aMissing"><small class="err">Kuru eksik, toplama katılmadı: ${missing.join(", ")}</small></p>`:null}
+    ${used.length?hx`<div class="rates panel"><div class="bankhead"><${Help} t=${hx`<b>Kurlar</b>`}>Günlük kurlar internetten alınır; bu istekte veriniz bulunmaz. İnternet yoksa kayıtlı son kurlar kullanılır. Elle girdiğiniz kur değişmez.<//><button class="ghost" id="rateRefresh" disabled=${rateFetch.state==="busy"} onClick=${fetchRates}>Güncelle</button></div>
+      ${rateFetch.state?hx`<div class="bnote" id="rateStatus"><small class=${rateFetch.state==="fail"?"bwarn":""}>${rateFetch.state==="busy"||rateFetch.state==="queued"?"Kurlar güncelleniyor…":rateFetch.state==="ok"?`Güncellendi · ${toDate(rateFetch.date).toLocaleDateString("tr-TR")}${keptRates().length?` · elle girdiğiniz ${keptRates().length} kur korundu`:""}`:`Kurlar güncellenemedi${rateFetch.tries.some(x=>/^internet/.test(x.why))?" (internet bağlantısı yok)":""}. Kayıtlı kurlar kullanılıyor.`}</small>
+        ${rateFetch.state==="ok"||rateFetch.state==="fail"?hx`<details id="rateMore"><summary><small>Ayrıntı</small></summary>
+          ${rateFetch.state==="ok"?hx`<small class="bseen">Kaynak: ${rateHost(rateFetch.url)}</small>`:null}
+          ${rateFetch.tries.map((x,i)=>hx`<small class="bseen" key=${i}>${x.url||"Kur servisi"}: ${x.why}${x.detail?` · ${x.detail}`:""}</small>`)}
+          ${rateFetch.state==="fail"?hx`<small class="bseen">Denendi: ${rateFetch.at.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}</small>`:null}</details>`:null}</div>`:null}
       ${rateFetch.state==="ok"?hx`<${RateSum}/>`:null}
       <div class="grid">${used.map(t=>{const r=budget.rates[t], age=r&&r.date?Math.round((toDate(today)-toDate(r.date))/864e5):0;
-        return hx`<div key=${t}><label for=${"rate-"+t}>${ASSET_TYPES[t].l} (₺)</label><input type="text" inputmode="decimal" id=${"rate-"+t} value=${r?fmtNum(r.v):""} placeholder="Kur girin" onChange=${e=>setRate(t,e.target.value)} onKeyDown=${enterBlur}/>
+        return hx`<div key=${t}><label for=${"rate-"+t}>${ASSET_TYPES[t].l}</label><input type="text" inputmode="decimal" id=${"rate-"+t} value=${r?fmtNum(r.v):""} placeholder="Kur girin" onChange=${e=>setRate(t,e.target.value)} onKeyDown=${enterBlur}/>
           <small class=${age>7?"bwarn":""}>${r?hx`<span class="pqty">${fmtNum(r.v)} ₺ · </span>${r.auto?(rateFetch.state==="ok"?"internetten":"kayıtlı (internetten alınmıştı)"):"elle girildi"} · ${r.date?toDate(r.date).toLocaleDateString("tr-TR"):""}${age>7?` · ${age} gün önce, güncelleyin`:""}`:"kur yok"}</small>
           ${r&&r.auto&&GOLD.has(t)?hx`<small class="bseen">yaklaşık: ons fiyatından, işçiliksiz</small>`:null}</div>`})}</div>
       ${msg("rates")}</div>`:null}
@@ -2765,13 +2843,13 @@ function AssetsBox({total,vals}){
       <td class="aqty"><input type="text" inputmode="decimal" data-qty value=${fmtNum(a.qty)} aria-label=${a.name+" miktarı"} onChange=${e=>setQty(a,e.target.value)} onKeyDown=${enterBlur}/><span class="pqty">${fmtNum(a.qty)}</span><small>${ASSET_TYPES[a.type].u}</small></td>
       <td class="n">${v==null?hx`<small>kur yok</small>`:hx`<b>${fmt(v)}</b>`}</td>
       <td class="n"><button class="x" data-del title="Sil" aria-label=${a.name+" sil"} onClick=${()=>{if(confirm(`"${a.name}" birikimlerden silinsin mi?`))undoable(`${a.name} silindi`,()=>{budget.assets=budget.assets.filter(x=>x.id!==a.id)})}}>✕</button></td></tr>`)}</tbody></table>`
-      :hx`<div class="empty"><small>Henüz birikim eklenmedi. TL hesabınızı, dövizinizi ya da altınınızı aşağıdan ekleyin.</small></div>`}
-    <div class="bform">
+      :hx`<div class="empty"><small>Henüz birikim eklenmedi</small></div>`}
+    ${!f.open?hx`<button class="ghost more" id="aOpen" onClick=${()=>{f.open=true;renderBudget();$("aName").focus()}}>+ Birikim ekle</button>`:hx`<div class="bform">
       <input type="text" id="aName" placeholder="Ad (ör. Vadeli hesap)" aria-label="Birikim adı" value=${f.name} onInput=${e=>{f.name=e.target.value}}/>
       <select id="aType" aria-label="Tür" onChange=${e=>{f.type=e.target.value}}>${Object.entries(ASSET_TYPES).map(([k,t])=>hx`<option key=${k} value=${k} selected=${k===f.type}>${t.l}</option>`)}</select>
       <input type="text" inputmode="decimal" id="aQty" placeholder="Miktar" aria-label="Miktar" value=${f.qty} onInput=${e=>{f.qty=e.target.value}} onKeyDown=${e=>{if(e.key==="Enter")addAsset()}}/>
       <button class="ghost" id="aAdd" onClick=${addAsset}>Birikim ekle</button>
-    </div>
+    </div>`}
     ${msg("asset")}
   </div>`;
 }
@@ -3044,13 +3122,13 @@ const newerBank=B=>B&&B.last&&B.last>(budget.bankLast||"");
 function markBankRead(B,msg){
   bView.bank=null;
   if(!newerBank(B)){bView.bankMsg=msg;renderBudget();return}
-  bView.bankMsg=`${msg} Hesap özetinin ${dTR(B.last)} tarihine kadar okunduğu not edildi.`;
+  bView.bankMsg=msg;
   undoable("Hesap özeti okundu",()=>{budget.bankLast=B.last});
 }
 function applyBank(){
   const B=bView.bank, sel=B.sugs.filter(s=>s.on&&s.type!=="same"&&s.months.length&&bfSug(s));
   if(!sel.length)return markBankRead(B,"Hiçbir öneri seçilmedi, sabit gelir ve giderler değişmedi.");
-  bView.bank=null; bView.bankMsg=`Hesap özetinden ${sel.length} kalem eklendi/güncellendi; aşağıdaki sabit gelir ve gider listelerinde. Hesap hareketleri kaydedilmedi.`;
+  bView.bank=null; bView.bankMsg=`${sel.length} kalem kaydedildi`;
   undoable(`Hesap özetinden ${sel.length} kalem`,()=>{
     if(newerBank(B))budget.bankLast=B.last;
     for(const s of sel){
@@ -3076,7 +3154,7 @@ function BankSug({s}){
     <label class="bchk"><input type="checkbox" data-on checked=${s.on} aria-label=${s.name+" ekle"} onChange=${e=>{s.on=e.target.checked}}/></label>
     <div class="bsugm">${s.type==="change"?hx`<b>${s.itemName}</b><br/>`:hx`<input type="text" data-name value=${s.name} aria-label="Ad" onInput=${e=>{s.name=e.target.value;s.nameEdited=true}}/>`}
       <button class="ghost bflip" data-flip title="Yön yanlış okunduysa değiştirin" onClick=${()=>flipSug(s)}>${s.kind==="income"?"Gidere çevir":"Gelire çevir"}</button>
-      ${s.own?hx`<small class="bwarn">Kendi hesaplarınız arasında aktarım olabilir (virman, birikim hesabı); gelir ya da gider değilse eklemeyin.</small><br/>`:null}
+      ${s.own?hx`<small class="bwarn">Kendi hesaplarınız arası aktarım olabilir</small><br/>`:null}
       <small>${s.type==="change"?`${s.amtCh?`Kayıtlı ${fmt(s.cur)}, hesapta ${monthName(s.from)} ve sonrası farklı · `:""}${s.freqFrom?`Kayıtlı ${everyLabel(s.freqFrom)}, hesapta ${everyLabel(s.every)} · `:""}`:s.type==="same"?"Kayıtlı kalemle aynı · ":""}${s.months.length?ml:"hiç hareket seçili değil"}${s.irregular?" · düzensiz aralıklarla, kontrol edin":s.regular?"":" · düzenli değil, kontrol edin"}</small>
       </div>
     <input type="text" inputmode="decimal" data-amt value=${s.amt} aria-label="Aylık tutar" onInput=${e=>{s.amt=e.target.value}}/>
@@ -3086,7 +3164,7 @@ function BankSug({s}){
         <div class="brows">${s.rows.map((r,i)=>hx`<label key=${i} class=${"brow"+(r.off?" off":"")} data-row=${i}>
           <input type="checkbox" data-inc checked=${!r.off} aria-label="Bu hareketi dahil et" onChange=${e=>tog(r,e.target.checked)}/>
           <span><small class="bd">${r.desc}</small><small>${toDate(r.date).toLocaleDateString("tr-TR")}</small></span><small class="n">${fmt2(r.amt)}</small></label>`)}</div>
-        ${variants.length>1?hx`<div class="bvar"><small>Farklı ödemeler yanlışlıkla birleştiyse bir yazılışı ayrı kalem yapın:</small>${variants.map(k=>{const ex=s.rows.find(r=>r.k0===k);
+        ${variants.length>1?hx`<div class="bvar"><small>Farklı yazılışlar</small>${variants.map(k=>{const ex=s.rows.find(r=>r.k0===k);
           return hx`<div key=${k}><small>"${ex.desc}" · ${s.rows.filter(r=>r.k0===k).length} hareket</small> <button class="ghost" data-split=${k} onClick=${()=>splitSug(s,k)}>Ayrı kalem yap</button></div>`})}</div>`:null}
       </details>
   </div>`;
@@ -3096,24 +3174,22 @@ function BankImport(){
   const group=(title,all)=>{const list=all.filter(bfSug);return list.length?hx`<h3>${title} (${list.length<all.length?`${list.length} / ${all.length}`:list.length})</h3>${list.map(s=>hx`<${BankSug} key=${s.kind+"|"+s.key} s=${s}/>`)}`:null};
   const hiddenOn=B&&B.sugs?B.sugs.filter(s=>s.on&&!bfSug(s)).length:0;
   return hx`<div class="panel bankbox" id="bankBox">
-    <div class="bankhead"><span><b>Hesap özetinden bul</b><br/><small>Vadesiz hesap özetinden düzenli gelir ve giderleri bulun.</small>${bankSeen()?hx`<br/><small id="bankLastInfo">En son ${dTR(bankSeen())} tarihine kadar okundu; sonrasını ekleyin.</small>`:null}</span>
-      <label class="btn ghost">Hesap özeti seç<input type="file" id="bankFile" accept=".pdf,.xlsx,.xls,.csv" multiple style="display:none" onChange=${e=>{const fs=[...e.target.files];e.target.value="";readBankFiles(fs)}}/></label></div>
-    <details class="bhelp"><summary><small>Nasıl çalışır?</small></summary><small>Vadesiz hesap özetinizi (PDF, Excel ya da CSV; birden çok ayı aynı anda seçebilirsiniz) yükleyin; düzenli gelen ve giden paralar (maaş, kira, aidat) önerilir, diğer hareketler ayrıca listelenir. Hareketler kaydedilmez, yalnızca onayladıklarınız aşağıdaki sabit gelir/gider listelerine eklenir. Kredi kartı ödemeleri ekstrede zaten olduğu için önerilmez.</small></details>
+    <div class="bankhead"><${Help} t=${hx`<span><b>Hesap özetinden bul</b>${bankSeen()?hx`<br/><small id="bankLastInfo">Son hareket ${dTR(bankSeen())}</small>`:null}</span>`}>Vadesiz hesap özetinizdeki maaş, kira, aidat gibi düzenli ödemeleri önerir. Yalnızca eklediğiniz kalemler kaydedilir, diğer hareketler kaydedilmez.<//>
+      <label class="btn ghost">Dosya seç<input type="file" id="bankFile" accept=".pdf,.xlsx,.xls,.csv" multiple style="display:none" onChange=${e=>{const fs=[...e.target.files];e.target.value="";readBankFiles(fs)}}/></label></div>
     ${bView.bankMsg?hx`<p class="rmsg ok" id="bankMsg">${bView.bankMsg}</p>`:null}
     ${B&&B.busy?hx`<p><small>Okunuyor…</small></p>`:null}
     ${B&&!B.busy?hx`<div id="bankPrev">
-      <p class="rmsg" id="bankInfo"><small>${B.files.join(", ")}: ${B.n} hareket okundu${B.ms.length?` (${periodLabel(B.ms[0],true)} – ${periodLabel(B.ms.at(-1),true)})`:""}${B.cardN?` · ${B.cardN} kredi kartı ödemesi (${fmt(B.cardSum)}) atlandı`:""}${B.unk?` · ${B.unk} satırın yönü belirlenemedi`:""} · hareketler kaydedilmedi.</small></p>
+      <p class="rmsg" id="bankInfo"><small>${B.files.join(", ")}: ${B.n} hareket okundu${B.ms.length?` (${periodLabel(B.ms[0],true)} – ${periodLabel(B.ms.at(-1),true)})`:""}${B.cardN?` · ${B.cardN} kredi kartı ödemesi (${fmt(B.cardSum)}) atlandı`:""}${B.unk?` · ${B.unk} satırın yönü belirlenemedi`:""}</small></p>
       ${B.errs.map(e=>hx`<p class="rmsg err" key=${e}>${e}</p>`)}
       ${B.sugs.length||B.rest.length?hx`<${BankFilter}/>`:null}
-      ${B.sugs.length?hx`<p><small>İstemediklerinizin işaretini kaldırın; adı ve tutarı değiştirebilirsiniz. "Ekle"ye basana kadar hiçbir şey değişmez.</small></p>
-        ${B.sugs.some(bfSug)?null:hx`<p class="empty"><small>Süzgece uyan öneri yok.</small></p>`}
+      ${B.sugs.length?hx`${B.sugs.some(bfSug)?null:hx`<p class="empty"><small>Süzgece uyan öneri yok.</small></p>`}
         ${group("Düzenli gelirler",B.sugs.filter(s=>s.type==="new"&&s.kind==="income"))}
         ${group("Düzenli giderler",B.sugs.filter(s=>s.type==="new"&&s.kind==="expense"))}
         ${group("Tutarı değişenler",B.sugs.filter(s=>s.type==="change"))}
         <${RestList} rest=${B.rest}/>
         ${hiddenOn?hx`<p class="rmsg"><small class="bwarn" id="bankHidden">Süzgeçle gizlenen ${hiddenOn} işaretli öneri eklenmez.</small></p>`:null}
-        <button id="bankApply" onClick=${applyBank}>Ekle</button> <button class="ghost" id="bankCancel" onClick=${()=>{bView.bank=null;bView.bankMsg="Vazgeçildi, hiçbir şey değişmedi.";renderBudget()}}>Vazgeç</button>`
-      :hx`<${RestList} rest=${B.rest}/><p class="empty"><small>Yeni düzenli gelir ya da gider bulunamadı${budget.items.length?"; kayıtlı kalemleriniz güncel":""}.</small></p><button class="ghost" id="bankCancel" onClick=${()=>markBankRead(B,"Yeni bir şey yok.")}>Kapat</button>`}
+        <button id="bankApply" onClick=${applyBank}>Ekle</button> <button class="ghost" id="bankCancel" onClick=${()=>{bView.bank=null;bView.bankMsg="";renderBudget()}}>Vazgeç</button>`
+      :hx`<${RestList} rest=${B.rest}/><p class="empty"><small>Yeni düzenli gelir ya da gider bulunamadı</small></p><button class="ghost" id="bankCancel" onClick=${()=>markBankRead(B,"Yeni bir şey yok.")}>Kapat</button>`}
     </div>`:null}
   </div>`;
 }
@@ -3163,15 +3239,15 @@ const OnlyMonth=({f,id,label})=>hx`<label class="bchk bfmonth"><input type="chec
 const Chips=({opts,val,attr,set})=>opts.map(([k,l])=>hx`<button key=${k||"all"} class=${"tagchip"+(val===k?" on":"")} ...${{["data-"+attr]:k}} aria-pressed=${String(val===k)} onClick=${()=>set(k)}>${l}</button>`);
 function ItemFilter(){
   const f=bView.fi, all=budget.items, n=all.filter(bfItem).length, on=fiActive();
-  return hx`<div class="bfilter" id="iFilter">
-    <div class="bfrow"><small class="bflabel">Kalemleri süz</small>
+  return hx`<details class="bfilter" id="iFilter" open=${!!bView.fiOpen} onToggle=${e=>{bView.fiOpen=e.currentTarget.open}}><summary><small class="bflabel">Süz</small> <small id="ifCount">${on?`${n} / ${all.length} kalem gösteriliyor`:`${all.length} kalem`}</small></summary>
+    <div class="bfrow">
       <${Seg} label="Yön" opts=${[["","Hepsi"],["income","Gelir"],["expense","Gider"]]} val=${f.dir} set=${k=>{f.dir=k;renderBudget()}}/>
       <input type="search" id="ifQ" placeholder="Adda ara…" aria-label="Kalem adında ara" value=${f.q} onInput=${e=>{f.q=e.target.value;renderBudget()}}/>
       <${MoneyRange} f=${f} p="if"/></div>
     <div class="bfchips"><${Chips} opts=${FI_TYPES} val=${f.type} attr="type" set=${k=>{f.type=k;renderBudget()}}/>
       <${OnlyMonth} f=${f} id="ifMonth" label=${`Yalnızca ${monthName(bView.month)} ayında etkin`}/></div>
-    <p class="bcount"><small>${on?hx`${n} / ${all.length} kalem gösteriliyor · <button class="linkish" id="ifClear" onClick=${fiClear}>Temizle</button>`:`${all.length} kalem`}</small></p>
-  </div>`;
+    ${on?hx`<p class="bcount"><button class="linkish" id="ifClear" onClick=${fiClear}>Temizle</button></p>`:null}
+  </details>`;
 }
 function BankFilter(){
   const f=bView.fb, ms=(bView.bank.ms||[]).slice().reverse();
@@ -3193,14 +3269,14 @@ function KpiItems({kind,m}){
   return hx`<div class="panel bkpil" id="bKpiList">
     <div class="bankhead"><b>${monthName(m)} · ${inc?"gelirler":"sabit giderler"}</b><button class="x" aria-label="Kapat" onClick=${()=>{bView.kpi=null;renderBudget()}}>✕</button></div>
     ${on.length?hx`<div class="brows">${on.map(({i,v})=>hx`<div class="brow" key=${i.id} data-kitem=${i.id}><span></span>
-      <span><button class="linkish bd" onClick=${()=>go(i)}>${i.name}</button><small>${i.card?"kartla ödeniyor · ekstrede zaten var, ayrıca düşülmez":i.src?"hesap özetinden":"elle eklendi"}</small>
+      <span><button class="linkish bd" onClick=${()=>go(i)}>${i.name}</button><small>${i.card?"kartla ödeniyor":i.src?"hesap özetinden":"elle eklendi"}</small>
         ${i.seen?(()=>{const ps=i.seen.filter(x=>x.p===m);return ps.length?ps.map(x=>hx`<small class="bseen" key=${x.d+x.v}>${toDate(x.d).toLocaleDateString("tr-TR")} · ${x.desc} · ${fmt2(x.v)}</small>`)
-          :hx`<small class="bseen">Bu dönemde hesap özetinde ödeme görünmüyor; sabit tutar sayıldı.</small>`})():null}
-        ${i.seen&&i.seen.filter(x=>x.p===m).length>1?hx`<small class="bwarn">Bu dönemde ${i.seen.filter(x=>x.p===m).length} ödeme var; aylık tutar bir kez sayılır.</small>`:null}</span>
+          :hx`<small class="bseen">Bu dönemde ödeme görünmüyor</small>`})():null}
+        ${i.seen&&i.seen.filter(x=>x.p===m).length>1?hx`<small class="bwarn">Bu dönemde ${i.seen.filter(x=>x.p===m).length} ödeme var, bir kez sayıldı</small>`:null}</span>
       <span class="n"><small class=${i.card?"":"bd"}>${fmt(v)}</small></span></div>`)}</div>
       <p class="bnote"><small>Toplam ${inc?"gelir":"kart dışı sabit gider"}: <b>${fmt(sum)}</b></small></p>`
       :hx`<p class="empty"><small>Bu ayda etkin ${inc?"gelir":"sabit gider"} kalemi yok.</small></p>`}
-    ${off.length?hx`<p class="bnote"><small>Bu ay etkin değil: ${off.map(({i})=>`${i.name} (${i.amts[0].from>m?`${monthName(i.amts[0].from)} başından`:i.to&&m>i.to?`${monthName(i.to)} sonunda bitti`:(i.every||1)>1?`${everyLabel(i.every)}, sonraki ${monthName(shiftMonth(m+"-01",i.every-mDiff(i.amts[0].from,m)%i.every).slice(0,7))}`:"tutar 0"})`).join(", ")}. Başlangıç ayını kalemin ayrıntısından değiştirebilirsiniz.</small></p>`:null}
+    ${off.length?hx`<p class="bnote"><small>Bu ay etkin değil: ${off.map(({i})=>`${i.name} (${i.amts[0].from>m?`${monthName(i.amts[0].from)} başından`:i.to&&m>i.to?`${monthName(i.to)} sonunda bitti`:(i.every||1)>1?`${everyLabel(i.every)}, sonraki ${monthName(shiftMonth(m+"-01",i.every-mDiff(i.amts[0].from,m)%i.every).slice(0,7))}`:"tutar 0"})`).join(", ")}</small></p>`:null}
   </div>`;
 }
 function BudgetTab(){
@@ -3217,7 +3293,7 @@ function BudgetTab(){
   const kpiT=k=>()=>{bView.kpi=bView.kpi===k?null:k;renderBudget()};
   const cards=[{label:"Gelir",value:fmt(bm.income),sub:`${budget.items.filter(i=>i.kind==="income"&&amtAt(i,m)).length} kalem · ${bView.kpi==="income"?"gizle":"göster"}`,id:"bIncome",title:"Bu ayın gelir kalemlerini listele",onClick:kpiT("income")},
     {label:"Sabit giderler",value:fmt(bm.fixed),sub:`${bm.cardPaid?`+ ${fmt(bm.cardPaid)} kartla ödenen (ekstrede)`:"kart dışı"} · ${bView.kpi==="expense"?"gizle":"göster"}`,id:"bFixed",title:"Bu ayın sabit gider kalemlerini listele",onClick:kpiT("expense")},
-    {label:"Kart harcaması",value:fmt(bm.card),sub:bm.hasStmt?`${periodLabel(m,true)} ekstresi · göster`:"ekstre henüz yok",id:"bCardKpi",title:"Bu dönemi Harcamalar sekmesinde aç",
+    {label:"Kart harcaması",value:fmt(bm.card),sub:bm.hasStmt?`${periodLabel(m,true)} ekstresi · göster`:"ekstre henüz yok",id:"bCardKpi",title:"Bu dönemi Özet'te aç",
       onClick:()=>{tab="spend";render();$("period").value=m;render();window.scrollTo({top:0})}}];
   if(bm.income>0)cards.push({label:"Birikim oranı",value:`%${Math.round(bm.left/bm.income*100)}`,sub:"kalan / gelir",cls:bm.left>=0?"good":"bad"});
   if(total>0&&avgOut>0)cards.push({label:"Birikim yeter",value:`${(total/avgOut).toLocaleString("tr-TR",{maximumFractionDigits:1})} ay`,sub:`aylık ortalama gider ${fmt(avgOut)}`,id:"bRunway"});
@@ -3233,25 +3309,20 @@ function BudgetTab(){
     ${bView.kpi?hx`<${KpiItems} kind=${bView.kpi} m=${m}/>`:null}
     ${bm.income>0&&seg.length?hx`<div class="strip" aria-hidden="true">${seg.map(([l,v,c])=>hx`<span key=${l} style=${`width:${v/base*100}%;background:${c}`} title=${l}></span>`)}</div>
       <div class="bleg">${seg.map(([l,v,c])=>hx`<span key=${l}><span class="dot" style=${"background:"+c}></span>${l} ${fmt(v)}</span>`)}${bm.left<0?hx`<span class="err">Gelir ${fmt(-bm.left)} aşıldı</span>`:null}</div>`:null}
-    <p class="bnote" id="bStatus"><small>${!bm.tx.length?(fut?"Bu ay için henüz ekstre ya da planlanmış taksit yok; kart harcaması 0 sayıldı.":"Bu ay için ekstre yüklenmemiş; kart harcaması 0 sayıldı."):
-      !bm.hasStmt?`Bu ayın ekstresi henüz yok; yalnızca planlanan taksitler (${fmt(plan)}) sayıldı. Kalan en fazla bu kadar olur.`:
-      `Kart harcaması: ${periodLabel(m)}, tüm kartlar${plan?`, planlanan taksitler dahil`:""}.`}
-      ${budget.items.length?"":" Aşağıdan maaşınızı ve sabit giderlerinizi ekleyin."}</small></p>
-    ${exNow.length?hx`<p class="bnote"><small class="err">Çıkarılan kategoriler (${exNow.join(", ")}) kart harcamasına dahil değil.</small></p>`:null}
+    ${bm.hasStmt?null:hx`<p class="bnote" id="bStatus"><small>${bm.tx.length?`Ekstre henüz yok; planlanan taksitler (${fmt(plan)}) sayıldı`:"Bu ay için ekstre yok"}</small></p>`}
+    ${exNow.length?hx`<p class="bnote"><small class="err">${exNow.join(", ")} dahil değil</small></p>`:null}
 
-    <h2>Aylara göre</h2>
+    <details class="fold" id="bMonths" style="--tint:#3987e5"><summary><span class="chev" aria-hidden="true">▶</span><h2>Aylara göre</h2></summary>
+    <${Help}>* Ekstre henüz yok, yalnızca planlanan taksitler sayıldı. – O ay için ekstre yok. Kartla ödenen sabit giderler Kart sütunundadır.<//>
     <div class="scroll"><table class="btable"><thead><tr><th>Ay</th><th class="n">Gelir</th><th class="n">Sabit</th><th class="n">Kart</th><th class="n">Kalan</th></tr></thead>
       <tbody>${rows.length?rows.map(x=>hx`<tr key=${x.m} data-m=${x.m} class=${[x.m===m?"on":"",x.m>now?"fut":""].join(" ").trim()} onClick=${()=>{bView.month=x.m;renderBudget()}}>
         <td>${periodLabel(x.m,true)}${x.m>now?" *":""}</td><td class="n">${fmt(x.income)}</td><td class="n">${fmt(x.fixed)}</td><td class="n">${x.tx.length?fmt(x.card):hx`<small title="Bu ay için ekstre yok">–</small>`}</td><td class="n"><b class=${x.left<0?"err":""}>${fmt(x.left)}</b></td></tr>`)
-        :hx`<tr><td colspan="5"><div class="empty"><small>Henüz gösterilecek ay yok.</small></div></td></tr>`}</tbody></table></div>
-    <p><small>* tahmini: kart harcamasında yalnızca planlanan taksitler var. "–": o ay için ekstre yok. Satıra tıklayınca o ay seçilir. Sabit sütunu kartla ödenen sabit giderleri içermez (ekstrede zaten var).</small></p>
+        :hx`<tr><td colspan="5"><div class="empty"><small>Henüz gösterilecek ay yok.</small></div></td></tr>`}</tbody></table></div></details>
 
     ${budget.items.length?hx`<${ItemFilter}/>`:null}
-    ${fiDir("income")?hx`<h2>Sabit gelirler</h2>
-    <p><small>Her ay düzenli gelen para. Zam olunca kaleme tıklayıp "Tutarı değiştir" deyin; önceki aylar eski tutarla kalır.</small></p>
+    ${fiDir("income")?hx`<${Help} t=${hx`<h2>Sabit gelirler</h2>`}>Zam gelince kaleme dokunup "Tutarı değiştir"i kullanın; önceki aylar değişmez.<//>
     <${FixedList} kind="income" m=${m} bm=${bm}/>`:null}
-    ${fiDir("expense")?hx`<h2>Sabit giderler</h2>
-    <p><small>Kira, aidat, kredi taksiti gibi her ay ödediğiniz tutarlar. Kartla ödediklerinizi işaretleyin; ekstrede zaten olduğu için ikinci kez düşülmez.</small></p>
+    ${fiDir("expense")?hx`<${Help} t=${hx`<h2>Sabit giderler</h2>`}>Kartla ödediklerinizi işaretleyin; ekstrede olduğu için ikinci kez düşülmez.<//>
     <${FixedList} kind="expense" m=${m} bm=${bm}/>`:null}
     <h2>Birikimler</h2>
     <${AssetsBox} total=${total} vals=${vals}/>
@@ -3340,7 +3411,7 @@ function deleteCat(cat){
 function addCat(nameRaw,keyRaw){
   const name=cleanCat(nameRaw), err=catNameError(name,null); if(err){rulesEd.msg={cat:"",text:err};renderRulesEd();return false}
   const list=rulesToList(), {add,conflict}=splitKeys(list,name,keyRaw,[]);
-  if(conflict){rulesEd.msg={cat:"",text:`"${conflict.key}" zaten "${conflict.from}" kategorisinde; önce oradan kaldırın ya da o kategoride "Buraya taşı"yı kullanın.`};renderRulesEd();return false}
+  if(conflict){rulesEd.msg={cat:"",text:`"${conflict.key}" zaten "${conflict.from}" kategorisinde.`};renderRulesEd();return false}
   list.push({cat:name,keys:add}); rulesEd.msg=null; rulesEd.open.add(name);
   setRulesList(list,`"${name}" kategorisi eklendi`,()=>{removedDefaults.delete(name+"|*");add.forEach(k=>removedDefaults.delete(name+"|"+norm(k)))});
   return true;
@@ -3372,11 +3443,10 @@ function RuleCard({r,count,samples,open,q}){
       <div class="chips">${r.keys.length?r.keys.map(k=>hx`<span class=${"kchip"+(hitKey(k)?" hit":"")} key=${k}>${k}${norm(k).length<=4?hx`<i title="4 harf ve altı: yalnızca tam kelime olarak eşleşir">·</i>`:null}<button class="kx" aria-label=${k+" kaldır"} data-rmkey=${k} onClick=${()=>removeKey(r.cat,k)}>✕</button></span>`):hx`<small>Henüz anahtar kelime yok.</small>`}</div>
       <${KeyAdder} cat=${r.cat}/>
       ${msg?hx`<p class="rmsg err">${msg.text}${msg.move?hx` <button class="ghost" data-move onClick=${()=>moveKey(msg.move)}>Buraya taşı</button>`:null}</p>`:null}
-      <small class="rhint">4 harf ve altındaki kelimeler (noktalı) yalnızca tam kelime olarak eşleşir; örn. PET, PETROL'ü yakalamaz.</small>
       ${samples.length?hx`<div class="rsamp"><small>Bu kategoriye düşen yerler:</small>${samples.map(d=>hx`<${AnBtn} desc=${d} key=${d}/>`)}</div>`:null}
       <div class="rtools"><input type="text" class="rren" data-rename=${r.cat} value=${r.cat} aria-label="Kategori adı" onKeyDown=${e=>{if(e.key==="Enter")renameCat(r.cat,e.target.value)}}/>
         <button class="ghost" onClick=${e=>renameCat(r.cat,e.currentTarget.previousElementSibling.value)}>Adı değiştir</button>
-        <button class="ghost danger" data-delcat onClick=${()=>{if(confirm(`"${r.cat}" kategorisi ve ${r.keys.length} anahtar kelimesi silinsin mi?\n\nBu kategoriye elle atadığınız yerler de serbest kalır. "Geri al" ile döndürebilirsiniz.`))deleteCat(r.cat)}}>Kategoriyi sil</button></div>
+        <button class="ghost danger" data-delcat onClick=${()=>{if(confirm(`"${r.cat}" kategorisi ve ${r.keys.length} anahtar kelimesi silinsin mi?`))deleteCat(r.cat)}}>Kategoriyi sil</button></div>
     </div>`:null}
   </div>`;
 }
@@ -3460,23 +3530,24 @@ function AddCard(){
   const list=hx`<ul class="aclist">
       ${cs.map(c=>hx`<li key=${c.card} data-card=${c.card}><span class="acname">${cardName(c,all)}</span>
         <small>son ekstre ${dTR(c.last)}</small>
-        ${c.missing.length?hx`<small class="err" data-miss>${plist(c.missing)} dönemi eklenmedi</small>`:c.gaps.length?null:hx`<small class="ok">✓ güncel</small>`}
-        ${c.gaps.length?hx`<small class="err" data-gap>arada eksik: ${plist(c.gaps)}</small>`:null}
-        ${c.missing.length||c.gaps.length?hx`<button class="aclink" data-close title="Bu kart için eksik dönem uyarısı çıkmaz; işlemleri silinmez" onClick=${()=>close(c)}>Artık kullanmıyorum</button>`:null}</li>`)}
+        ${c.missing.length||c.gaps.length?hx`<div class="acmiss"><span>${c.missing.length?hx`<small class="err" data-miss>${plist(c.missing)} dönemi eklenmedi</small>`:null}
+          ${c.gaps.length?hx`<small class="err" data-gap>arada eksik: ${plist(c.gaps)}</small>`:null}</span>
+          <button class="acadd" data-add onClick=${addCardFile}>Ekle</button>
+          <button class="aclink acoff" data-close title="Eksik dönem uyarısı çıkmaz" onClick=${()=>close(c)}>Kullanmıyorum</button></div>`:hx`<small class="ok">✓ güncel</small>`}</li>`)}
       ${noSt?hx`<li key="xls"><span class="acname">Excel/CSV dökümleri</span><small>son işlem ${dTR(noSt)}</small></li>`:null}
       <li key="bank" data-bank><span class="acname">Hesap özeti</span>
-        <small>${bl?`en son ${dTR(bl)} tarihine kadar okundu`:"henüz eklenmedi (isteğe bağlı: maaş, kira gibi sabitleri bulur)"}</small>
+        <small>${bl?`son hareket ${dTR(bl)}`:"henüz eklenmedi"}</small>
         ${bankOld?hx`<small class="err">sonrası eklenmedi</small>`:null}</li>
     </ul>
     ${closed.length?hx`<details class="acclosed" id="acClosed"><summary><small>Kullanılmayan kartlar (${closed.length})</small></summary>
       ${closed.map(c=>hx`<div key=${c.card}><small>${cardName(c,all)} · son ekstre ${dTR(c.last)}</small> <button class="aclink" data-reopen=${c.card} onClick=${()=>reopen(c)}>Yeniden takip et</button></div>`)}</details>`:null}`;
   /* Eksik yokken kart küçülür: başlık, iki kısa düğme, liste kapalı "Ayrıntı"da */
   return hx`<section class=${"addcard"+(fresh?" fresh":"")} id="addBox" aria-label="Yeni ekstre ekle">
-    <div class="achead"><b>${fresh?"✓ Kart ekstreleri güncel":"Yeni ekstre ekle"}</b>${miss?hx`<span class="pill bad" id="acMissN">${miss} dönem eklenmedi</span>`:null}</div>
+    <div class="achead"><b>${fresh?"✓ Kart ekstreleri güncel":"Yeni ekstre ekle"}</b>${miss?hx`<span class="pill bad" id="acMissN">${miss} dönem eksik</span>`:null}</div>
     ${fresh?null:list}
     <div class="acbtns">
-      <button class=${fresh?"ghost":""} id="acCard" onClick=${addCardFile}><b>${fresh?"+ Kart ekstresi":"Kart ekstresi ekle"}</b>${fresh?null:hx`<small>Kredi kartı ekstresi (PDF, Excel)</small>`}</button>
-      <button class="ghost" id="acBank" onClick=${addBank}><b>${fresh?"+ Hesap özeti":"Hesap özeti ekle"}</b>${fresh?null:hx`<small>Vadesiz hesap dökümü: maaş, kira, aidat bulunur</small>`}</button>
+      <button class="ghost" id="acCard" onClick=${addCardFile}>+ Kart ekstresi</button>
+      <button class="ghost" id="acBank" onClick=${addBank}>+ Hesap özeti</button>
     </div>
     ${fresh?hx`<details id="acMore"><summary><small>Ayrıntı</small></summary>${list}</details>`:null}
   </section>`;
@@ -3584,7 +3655,7 @@ function render(){
   preact.render(hx`<${YearSummary} spend=${pastTx} years=${years} colorOf=${colorOf}/>`,$("yearSum"));
   const catOf=t=>t.kind==="refund"?"İadeler ve indirimler":t.inst?"Taksitler":categorize(t.desc);
   const byM={}; spend.forEach(t=>{const k=periodKey(t);if(!k||excluded.has(catOf(t)))return;byM[k]=(byM[k]||0)+t.amt});
-  $("monthsNote").textContent=excluded.size?`Çıkarılan kategoriler (${[...excluded].join(", ")}) grafiğe dahil değil.`:"";
+  $("monthsNote").textContent=excluded.size?`${[...excluded].join(", ")} dahil değil`:"";
   const curM=iso(new Date()).slice(0,7);
   const past=Object.entries(byM).sort().filter(([k])=>k<=curM).slice(-12), fut=Object.entries(byM).sort().filter(([k])=>k>curM);
   const ms=[...past,...fut], mx=Math.max(...ms.map(m=>m[1]),1);
@@ -3593,7 +3664,7 @@ function render(){
   $("instFold").classList.toggle("hide",!upAll.length); $("instCount").textContent=upAll.length?`(${fmt(upAll.reduce((s,t)=>s+t.amt,0))} kalan)`:"";
   $("monthsCount").textContent=ms.length?`(${ms.length} dönem)`:"";
   const avgM=past.length?past.reduce((s,m)=>s+m[1],0)/past.length:0, selM=p&&byM[p]!=null?p:(past.at(-1)||[])[0];
-  preact.render(ms.length?hx`<div class="mhead"><small>${selM?periodLabel(selM):""}${selM&&selM>curM?" (planlanan taksitler)":""}</small><b>${selM?fmt(byM[selM]):""}</b><small>Ortalama ${fmt(avgM)} · sütuna dokunarak dönem seçin</small></div>
+  preact.render(ms.length?hx`<div class="mhead"><small>${selM?periodLabel(selM):""}${selM&&selM>curM?" (planlanan taksitler)":""}</small><b>${selM?fmt(byM[selM]):""}</b><small>Ortalama ${fmt(avgM)}</small></div>
     <div class="mchart" role="list">${avgM?hx`<div class="mavg" style=${`bottom:${34+avgM/mx*188}px`} aria-hidden="true"></div>`:null}${ms.map(([k,v])=>hx`<button class=${"mrow"+(k===selM?" sel":"")+(k>curM?" fut":"")} key=${k} role="listitem" title=${`${periodLabel(k)}: ${fmt(v)}`} aria-pressed=${String(k===p)} onClick=${()=>{$("period").value=k;render()}}><span class="mcol"><i style=${`height:${Math.max(2,v/mx*100)}%`}></i></span><span class="ml">${pMonth(k).slice(0,3)}<small>${k.slice(2,4)}</small></span><b class="vh">${fmt(v)}</b></button>`)}</div>`:hx`<small>Tarih sütunu okunamadı.</small>`,$("months"));
 
   const byD={}; tx.forEach(t=>{const k=norm(t.desc);byD[k]=byD[k]||{desc:t.desc,sum:0,n:0,cat:t.inst?`Taksit · ${t.sub}`:t.cat,sub:t.sub,col:col[t.cat]||GRAY};byD[k].sum+=t.amt;byD[k].n++});
@@ -3603,14 +3674,15 @@ function render(){
   $("topCount").textContent=all.length?`(${Math.min(10,all.length)} yer)`:"";
   const rec=detectRecurring(), recActive=rec.filter(r=>!r.gone);
   $("recurCount").textContent=rec.length?`(${recActive.length} · aylık ${fmt(recActive.reduce((s,r)=>s+r.med,0))})`:"";
-  preact.render(hx`<tbody>${rec.length?rec.map(r=>hx`<${RecurRow} key=${r.key} r=${r}/>`):hx`<tr><td><div class="empty"><small>Henüz düzenli ödeme bulunmadı. En az 3 ekstre dönemi gerekir.</small></div></td></tr>`}</tbody>`,$("recur"));
+  preact.render(hx`<tbody>${rec.length?rec.map(r=>hx`<${RecurRow} key=${r.key} r=${r}/>`):hx`<tr><td><div class="empty"><small>Henüz düzenli ödeme yok</small></div></td></tr>`}</tbody>`,$("recur"));
 
   $("rulesCount").textContent=`(${catNames.length} kategori)`;
   renderRulesEd();
   const unk=all.filter(d=>d.sub==="Diğer"&&d.sum>0);
   $("unkCount").textContent=unk.length?`(${unk.length})`:"";
   preact.render(hx`<tbody>${unk.length?unk.map(d=>hx`<${UnkRow} key=${norm(d.desc)} d=${d} catNames=${catNames}/>`):hx`<tr><td><div class="empty"><span class="tick" aria-hidden="true">✓</span><small>Hepsi kategorilendi.</small></div></td></tr>`}</tbody>`,$("unk"));
-  const list=txList(tx);
+  const list=txList(tx), lk=[txView.q,txView.cat,txView.sort,txView.dir,p,cardSel].join("|");
+  if(lk!==txLimitKey){txLimitKey=lk;if(txLimit!==Infinity)txLimit=TX_PAGE}   /* arama, sıralama ya da dönem değişince baştan */
   $("allCount").textContent=list.length===tx.length?`(${tx.length} işlem)`:`(${list.length} / ${tx.length} işlem)`;
   preact.render(hx`<${TagBar} tx=${tx}/>`,$("tagbar"));
   const tc=$("txcat"), cats0=[...new Set(tx.map(t=>t.cat))].sort((a,b)=>a.localeCompare(b,"tr"));
@@ -3618,7 +3690,9 @@ function render(){
   preact.render([hx`<option value="">Tüm kategoriler</option>`,...cats0.map(c=>hx`<option key=${c} value=${c}>${c}</option>`)],tc); tc.value=txView.cat;
   const th=(k,l,cls)=>hx`<th class=${cls} aria-sort=${txView.sort===k?(txView.dir<0?"descending":"ascending"):null}><button class="sortbtn" data-sort=${k} onClick=${()=>{if(txView.sort===k)txView.dir=-txView.dir;else{txView.sort=k;txView.dir=k==="cat"?1:-1}render()}}>${l}${txView.sort===k?(txView.dir<0?" ↓":" ↑"):""}</button></th>`;
   preact.render([hx`<thead key="h"><tr>${th("date","Tarih")}${th("desc","Açıklama")}${th("cat","Kategori")}${th("amt","Tutar","n")}<th></th></tr></thead>`,
-    hx`<tbody key="b">${list.length?list.map((t,n)=>hx`<${AllRow} key=${t.id||"i"+n} t=${t} catOpts=${catOpts} day=${txView.sort==="date"&&t.d&&(n===0||list[n-1].date!==t.date)?t.d.toLocaleDateString("tr-TR",{day:"numeric",month:"long",weekday:"long"}):null}/>`):hx`<tr><td colspan="5"><div class="empty"><small>Aramaya uyan işlem yok.</small></div></td></tr>`}</tbody>`],$("alltx"));
+    hx`<tbody key="b">${list.length?list.slice(0,txLimit).map((t,n)=>hx`<${AllRow} key=${t.id||"i"+n} t=${t} catOpts=${catOpts} day=${txView.sort==="date"&&t.d&&(n===0||list[n-1].date!==t.date)?t.d.toLocaleDateString("tr-TR",{day:"numeric",month:"long",weekday:"long"}):null}/>`):hx`<tr><td colspan="5"><div class="empty"><small>Aramaya uyan işlem yok.</small></div></td></tr>`}</tbody>`],$("alltx"));
+  const rest=list.length-txLimit;
+  preact.render(rest>0?hx`<button class="ghost more" id="txMoreBtn" onClick=${()=>{txLimit+=TX_PAGE;render()}}>Daha fazla göster (${rest})</button>`:null,$("txMore"));
   $("alltx").classList.toggle("grouped",txView.sort==="date");
   if(catSheet&&!history.some(x=>x.id===catSheet.t.id))closeCatSheet(); else if(catSheet)renderSheet();
   const keys=[...new Set(history.filter(t=>t.kind!=="payment").map(t=>merchantKey(t.desc)))].sort();
@@ -3647,8 +3721,8 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyPrefs)
 applyPrefs();
 /* Yazdırırken tüm bölümler açılır, sonra eski durumuna döner */
 let printOpened=[];
-window.addEventListener("beforeprint",()=>{printOpened=[...document.querySelectorAll("details:not([open])")];printOpened.forEach(d=>d.open=true)});
-window.addEventListener("afterprint",()=>{printOpened.forEach(d=>d.open=false);printOpened=[]});
+window.addEventListener("beforeprint",()=>{txLimit=Infinity;serAll=true;render();printOpened=[...document.querySelectorAll("details:not([open])")];printOpened.forEach(d=>d.open=true)});
+window.addEventListener("afterprint",()=>{printOpened.forEach(d=>d.open=false);printOpened=[];txLimit=TX_PAGE;serAll=false;render()});
 $("cardSel").addEventListener("change",()=>{cardSel=$("cardSel").value;render()});
 let txTimer; $("txq").addEventListener("input",e=>{clearTimeout(txTimer);txTimer=setTimeout(()=>{txView.q=e.target.value;render()},150)});
 $("txcat").addEventListener("change",e=>{txView.cat=e.target.value;render()});
@@ -3667,27 +3741,27 @@ $("shareCats").addEventListener("click",()=>{
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([shareSnapshot()],{type:"application/json"}));
   a.download=SHARE_FILE; document.body.appendChild(a); a.click(); a.remove();
-  $("shareMsg").innerHTML=`<span class="ok">${SHARE_FILE} indirildi. Bu dosyayı kategorilerinizi paylaşmak istediğiniz kişiye gönderin.</span>`;
+  $("shareMsg").innerHTML=`<span class="ok">Dosya indirildi. İşlem ve tutar içermez.</span>`;
 });
 $("importCats").addEventListener("change",async e=>{
   const f=e.target.files[0]; e.target.value=""; if(!f)return;
   closeSharePreview(); $("rulesFold").open=true; setTab("more");
   let plan;
   try{plan=planImport(JSON.parse(await f.text()))}
-  catch(err){$("shareMsg").innerHTML='<span class="err">Bu dosya okunamadı. "Kategorileri paylaş" ile indirilmiş bir dosya ya da bir yedek dosyası seçin.</span>';return}
+  catch(err){$("shareMsg").innerHTML='<span class="err">Bu dosya okunamadı. Kategori ya da yedek dosyası seçin.</span>';return}
   if(!plan.keys.length&&!plan.cats.length&&!plan.picks.length&&!plan.conflicts.length){
-    $("shareMsg").innerHTML=`<span class="ok">${esc(f.name)}: Yeni bir şey yok, kategorileriniz zaten güncel.</span>`;return}
-  $("shareMsg").innerHTML=`${esc(f.name)} içinde aşağıdaki değişiklikler var. İstemediklerinizin işaretini kaldırıp "Uygula"ya basın; hiçbir şey siz onaylamadan değişmez.`;
+    $("shareMsg").innerHTML=`<span class="ok">Kategorileriniz zaten güncel</span>`;return}
+  $("shareMsg").innerHTML=esc(f.name);
   const box=(t,i,on,label)=>`<label style="display:block;margin:4px 0"><input type="checkbox" data-imp="${t}" data-i="${i}"${on?" checked":""}> ${label}</label>`;
   let h="";
   if(plan.keys.length)h+=`<h3>Mevcut kategorilere yeni anahtar kelimeler (${plan.keys.length})</h3>`+plan.keys.map((k,i)=>box("keys",i,true,`<b>${esc(k.key)}</b> → ${esc(k.cat)}`)).join("");
   if(plan.cats.length)h+=`<h3>Yeni kategoriler (${plan.cats.length})</h3>`+plan.cats.map((c,i)=>box("cats",i,true,`<b>${esc(c.cat)}</b>: ${esc(c.keys.join(", "))}`)).join("");
   if(plan.picks.length)h+=`<h3>Yeni yer seçimleri (${plan.picks.length})</h3>`+plan.picks.map((p,i)=>box("picks",i,true,`${esc(p.desc)} → <b>${esc(p.cat)}</b>`)).join("");
-  if(plan.conflicts.length)h+=`<h3>Farklı seçilmiş yerler (${plan.conflicts.length})</h3><p><small>İşaretlerseniz karşı tarafın seçimi alınır; işaretsiz bırakırsanız sizinki kalır.</small></p>`+
+  if(plan.conflicts.length)h+=`<h3>Farklı seçilmiş yerler (${plan.conflicts.length})</h3>`+
     plan.conflicts.map((c,i)=>box("conflicts",i,false,`${esc(c.desc)}: sizin <b>${esc(c.mine)}</b> → onların <b>${esc(c.theirs)}</b>`)).join("");
   h+=`<button id="impApply">Uygula</button> <button class="ghost" id="impCancel">Vazgeç</button>`;
   const pv=$("sharePreview"); pv.innerHTML=h; pv.classList.remove("hide");
-  $("impCancel").addEventListener("click",()=>{closeSharePreview();$("shareMsg").textContent="İçe aktarma iptal edildi, hiçbir şey değişmedi."});
+  $("impCancel").addEventListener("click",()=>{closeSharePreview();$("shareMsg").textContent="İçe aktarma iptal edildi"});
   $("impApply").addEventListener("click",()=>{
     const sel={keys:[],cats:[],picks:[],conflicts:[]};
     pv.querySelectorAll("input[data-imp]:checked").forEach(c=>sel[c.dataset.imp].push(+c.dataset.i));
@@ -3714,16 +3788,16 @@ window.bootReady=(async()=>{
     got=await Promise.race([dbGet("record"),wait]);
     const old=await Promise.race([dbGet("dir"),wait]); if(old&&old.handle)oldDir=old.handle;
     mem.on=true;
-  }catch(e){mem.why=`Harcamalarınız bu tarayıcıda saklanamıyor: ${dbErr(e)}. Sayfayı yenilemeyi deneyin; kaybetmemek için dosya olarak indirin.`}
+  }catch(e){mem.why=`Verileriniz kaydedilemiyor: ${dbErr(e)}.`}
   finally{clearTimeout(t)}
   try{await window.libsReady}catch(e){document.body.classList.remove("booting");return}   /* çok eski tarayıcı: nedeni #msg'de yazıyor */
   if(got)try{
     applyData(readRecord(got.text)); Object.assign(mem,{rev:got.rev,savedAt:got.savedAt,backupAt:got.backupAt,dirty:got.dirty});
   }catch(e){
-    Object.assign(mem,{on:false,bad:true,rev:got.rev,why:'Bu tarayıcıdaki önceki kayıt açılamadığı için yeni değişiklikler saklanmıyor. Dosya olarak indirin ya da "Tüm verilerimi sil" ile baştan başlayın.'}); resetData();
+    Object.assign(mem,{on:false,bad:true,rev:got.rev,why:'Önceki kaydınız açılamadı. Yeni değişiklikler kaydedilmiyor.'}); resetData();
   }
   appReady=true; document.body.classList.remove("booting"); openRecord();
-  if(mem.bad)$("msg").innerHTML='<span class="err">Önceki kaydınız açılamadı. Silinmedi; yedeğiniz varsa "Yedekten geri yükle" ile devam edin.</span>';
+  if(mem.bad)$("msg").innerHTML='<span class="err">Önceki kaydınız açılamadı ama silinmedi. Yedeğiniz varsa geri yükleyin.</span>';
   else if(!mem.on)$("msg").innerHTML=`<span class="err">${mem.why}</span>`;
 })();
 </script>
