@@ -131,9 +131,19 @@ Live page: GitHub Pages from the `gh-pages` branch, built by `.github/workflows/
 
 ### Branches
 
-**Work directly on `main`** (owner's decision: "her seferinde branch açma artık"). Don't create a branch, don't ask for a branch name or base, don't open a pull request. A branch or a PR only when the owner asks for one; this also overrides a session's default "develop on branch …" setting.
+Small work goes straight to `main`; critical work goes to a branch and goes live only when the owner says so (owner's decision: "her seferinde branch açma", then "her işi canlıya almayacağız, kritik değişiklikleri branch'te alacağız").
 
-Every push to `main` goes live at once, so:
+- **Small → `main`, live at once:** wording, color/size/spacing, the place of a button, a small bug fix with an obvious result, docs and tests.
+- **Critical → branch.** Any one of these makes it critical:
+  - it touches saved data: storage, backup/restore, delete, file schema, migration of old records;
+  - it can change numbers: PDF/Excel parsing, installments, periods, totals, reconciliation, budget math, category matching;
+  - privacy or network: CSP, the rate service, `sw.js`, `pages.yml`;
+  - a new feature, or a change to the look or use of several screens.
+- **When in doubt it is critical.** If small work turns critical, move it to a branch before pushing.
+
+Critical work: pick the branch name yourself and start from the up-to-date `main` (don't ask for either); say in one sentence at the start that it is critical and which branch it is on. When the tests pass, give the preview link (`/onizleme/<branch>/`) and what changed, then wait. Merge into `main` without a pull request only after the owner approves; an approval covers that work only. This overrides a session's default "develop on branch …" setting.
+
+Rules for every push (a push to `main` goes live at once):
 - `git fetch` first and work on the up-to-date `main`.
 - The whole test suite must have passed on exactly the code being pushed when `index.html` changed. Never push half-finished work.
 - Never force-push `main`. If a push is rejected, fetch and merge; don't work around a protection rule.
