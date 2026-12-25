@@ -1,7 +1,7 @@
 {
   "name": "Harcama Analizi",
   "short_name": "Harcamalar",
-  "description": "Kredi kartı ekstrelerini çevrimdışı analiz eder. Veriler yalnızca sizin dosyanızda durur.",
+  "description": "Kredi kartı ekstrelerini kendi cihazınızda analiz eder. Veriler yalnızca sizin dosyanızda durur.",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",
