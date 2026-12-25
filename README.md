@@ -76,7 +76,7 @@ The whole app is `index.html`. SheetJS, PDF.js and Preact + htm are embedded (gz
 `index.html` içinde iki `<script>` bloğu vardır: ilki gömülü kütüphaneleri açar (ve service worker'ı kaydeder), ikincisi uygulama kodudur. Kod yapısı, kurallar ve dikkat edilecek noktalar `CLAUDE.md` içindedir.
 
 **Testler / Tests:** `pip install -r tests/requirements.txt && python -m playwright install chromium && python tests/run_tests.py`
-Sentetik ekstre PDF'leri üretip aracı Chromium'da uçtan uca test eder (112 senaryo, yaklaşık 3–4 dakika). `python tests/run_tests.py taksit` yalnızca adında "taksit" geçenleri çalıştırır; `BROWSER=webkit` Safari motorunda çalıştırır. Ayrıntılar `CLAUDE.md` içinde.
+Sentetik ekstre PDF'leri üretip aracı Chromium'da uçtan uca test eder (113 senaryo, yaklaşık 3–4 dakika). `python tests/run_tests.py taksit` yalnızca adında "taksit" geçenleri çalıştırır; `BROWSER=webkit` Safari motorunda çalıştırır. Ayrıntılar `CLAUDE.md` içinde.
 
 ## Canlı sayfa / Live page
 

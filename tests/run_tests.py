@@ -1714,6 +1714,17 @@ def yazilar_kisa_ve_ekranlar_sikisik(b, info):
 
 
 @test
+def ortalama_cizgisi_dogru_yukseklikte(b, info):
+    a = App(b, width=390)
+    a.ev("h=>{applyData({history:h});openRecord()}", [{"id": str(i), "date": f"2026-0{m}-10", "stmt": f"2026-0{m}-26", "desc": "MARKET", "amt": v} for i, (m, v) in enumerate([(6, 1000), (7, 2000), (8, 3000)])])
+    a.screen("trend"); a.pg.wait_for_timeout(700)
+    # ortalama 2.000: çizgi, Temmuz sütununun tepesiyle aynı hizada
+    y = a.ev("[document.querySelector('.mavg').getBoundingClientRect().top,document.querySelectorAll('.mchart .mcol i')[1].getBoundingClientRect().top]")
+    assert abs(y[0] - y[1]) <= 3, f"ortalama çizgisi yanlış yükseklikte: {y}"
+    a.close()
+
+
+@test
 def eksik_donemin_yaninda_ekle(b, info):
     a = App(b, width=360); a.import_("e_temmuz.pdf"); row = "#addCard li[data-card='4321']"
     ekle, kapat = a.pg.locator(f"{row} [data-add]").bounding_box(), a.pg.locator(f"{row} [data-close]").bounding_box()
