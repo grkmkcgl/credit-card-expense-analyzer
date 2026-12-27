@@ -27,9 +27,9 @@
 --band:linear-gradient(135deg,#2563eb,#5b45e6 55%,#8b3fe0);--bandInk:#fff;--bandMuted:#eef0ff;--bandChip:rgba(16,10,80,.24);--bandLine:rgba(255,255,255,.3);--bandAcc:#fff;--bandAccInk:#3d3fc9;--bandRed:#ffd3c9;--barSel:linear-gradient(#7c3fe2,#2f62ea);--flow1:#ffc53d;--flow2:#ff8fc7;--flow3:#fff;--fmark:#1b1464;--fmarkEdge:#fff;--icoInk:#fff;--tileShade:#101430;
 --st1:linear-gradient(150deg,#2563eb,#5b45e6 55%,#8b3fe0);--st2:linear-gradient(150deg,#0f766e,#0e7490 50%,#1d4ed8);--st3:linear-gradient(150deg,#9d174d,#be185d 50%,#7c3aed);--st4:linear-gradient(150deg,#9a3412,#c2410c 45%,#be185d);color-scheme:light}
 :root[data-theme=dark]{--bg:#000;--ink:#eceefa;--muted:#a0a5bd;--line:#2a2d3f;--acc:#9aa0ff;--accInk:#0c0d2b;--good:#35C2AC;--mustard:#F0B93A;--red:#F0736B;--paper:#12131c;--field:#1d1f2e;
---okBg:#0C2420;--okLine:#1C4A42;--okInk:#CFE9E3;--warnBg:#241a0a;--warnLine:#5a4418;--warnInk:#F7E3B0;--toastBg:#1d1f2e;--toastInk:#eceefa;--shadow:rgba(0,0,0,.5);--band:linear-gradient(135deg,#1d4ed8,#4733c4 55%,#6f2bc0);--barSel:linear-gradient(#a06bf5,#5b7ff5);color-scheme:dark}
+--okBg:#0C2420;--okLine:#1C4A42;--okInk:#CFE9E3;--warnBg:#241a0a;--warnLine:#5a4418;--warnInk:#F7E3B0;--toastBg:#1d1f2e;--toastInk:#eceefa;--shadow:rgba(0,0,0,.5);--band:linear-gradient(135deg,#1d4ed8,#4733c4 55%,#6f2bc0);--barSel:linear-gradient(#a06bf5,#5b7ff5);--segOn:#3a3e5c;color-scheme:dark}
 @media (prefers-color-scheme:dark){:root[data-theme=auto]{--bg:#000;--ink:#eceefa;--muted:#a0a5bd;--line:#2a2d3f;--acc:#9aa0ff;--accInk:#0c0d2b;--good:#35C2AC;--mustard:#F0B93A;--red:#F0736B;--paper:#12131c;--field:#1d1f2e;
---okBg:#0C2420;--okLine:#1C4A42;--okInk:#CFE9E3;--warnBg:#241a0a;--warnLine:#5a4418;--warnInk:#F7E3B0;--toastBg:#1d1f2e;--toastInk:#eceefa;--shadow:rgba(0,0,0,.5);--band:linear-gradient(135deg,#1d4ed8,#4733c4 55%,#6f2bc0);--barSel:linear-gradient(#a06bf5,#5b7ff5);color-scheme:dark}}
+--okBg:#0C2420;--okLine:#1C4A42;--okInk:#CFE9E3;--warnBg:#241a0a;--warnLine:#5a4418;--warnInk:#F7E3B0;--toastBg:#1d1f2e;--toastInk:#eceefa;--shadow:rgba(0,0,0,.5);--band:linear-gradient(135deg,#1d4ed8,#4733c4 55%,#6f2bc0);--barSel:linear-gradient(#a06bf5,#5b7ff5);--segOn:#3a3e5c;color-scheme:dark}}
 /* Naruto teması: animeden esinlenen renkler (turuncu, lacivert, sarı, kırmızı). Logo/karakter görseli yok; süsler kendi çizdiğimiz basit şekiller. */
 :root[data-theme=naruto]{--bg:#fff6ea;--ink:#1c1a17;--muted:#6a5f52;--line:#f0d9bd;--acc:#e8590c;--accInk:#fff;--good:#2f8a1f;--mustard:#b07a00;--red:#c92a2a;--paper:#fffdf8;--field:#fdeedb;
 --okBg:#eaf6e3;--okLine:#bfe0ae;--okInk:#24561a;--warnBg:#fff1c2;--warnLine:#f2c94c;--warnInk:#6b4a00;--toastBg:#1e2a4a;--toastInk:#fff;--shadow:rgba(120,60,0,.15);--navy:#1e2a4a;
@@ -455,7 +455,7 @@ body:not(.tab-budget) #budget{display:none}
 .bbar select{max-width:none}
 .btable{font-size:var(--fs-s)}
 .aqty{width:110px}
-.aqty input{width:72px!important}
+.aqty input{width:6.5em!important}
 .bsug{grid-template-columns:24px 1fr 92px}
 }
 /* Bölümler: hafif renkli kartlar; her bölümün kendi tonu (--tint) var, böylece birbirinden ayrılır */
@@ -678,11 +678,12 @@ body:not(.has-data):not(.tab-budget) .head h1{position:absolute;width:1px;height
    büyütülmüş gibi açar. "Kategorisi bulunamayanlar" telefonda kart olur, giriş kutuları sığdığı kadar daralır. */
 input,select,textarea{max-width:100%}
 @media (max-width:640px){
-#unk,#unk tbody{display:block}
-#unk tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"d a" "s s";gap:8px 10px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-l);padding:12px;margin:0 0 8px}
-#unk td{border:0;padding:0;min-width:0;overflow-wrap:anywhere}
-#unk td:first-child{grid-area:d}#unk td.n{grid-area:a;font-weight:700}#unk td:nth-child(3){grid-area:s}
-#unk select{min-width:0;width:100%;min-height:46px}
+#unk,#unk tbody,#cats .unk{display:block}
+:is(#unk,#cats .unk) tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"d a" "s s";gap:8px 10px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-l);padding:12px;margin:0 0 8px}
+#cats .unk tr{background:none;border:0;border-top:1px solid var(--line);border-radius:0;margin:0;padding:10px 0}
+:is(#unk,#cats .unk) td{border:0;padding:0;min-width:0;overflow-wrap:anywhere}
+:is(#unk,#cats .unk) td:first-child{grid-area:d}:is(#unk,#cats .unk) td.n{grid-area:a;font-weight:700}:is(#unk,#cats .unk) td:nth-child(3){grid-area:s}
+:is(#unk,#cats .unk) select{min-width:0;width:100%;min-height:46px}
 .kwsug input[type=text]{min-width:0}
 }
 /* 2. adım: dönem düğmeleri, özet kutusu, kart şeklinde kategori listesi ve simgeler */
@@ -879,7 +880,7 @@ details.fold,.morecard{background:var(--paper)}details.fold>summary .chev{color:
 #tabs svg{box-sizing:content-box;width:24px;height:24px;padding:3px 14px;border-radius:999px;transition:background-color .2s}
 #tabs button[aria-selected=true] svg{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 body:not(.has-data):not(.tab-budget) .hright{margin-left:auto}
-:root[data-theme=naruto] .abg{fill:var(--acc)}:root[data-theme=naruto] #band::after,:root[data-theme=naruto] .bhero::after{top:76px}
+:root[data-theme=naruto] .abg{fill:var(--acc)}:root[data-theme=naruto] .bhero::after{top:76px}:root[data-theme=naruto] #band::after{top:76px;right:8px;width:120px;height:120px;opacity:.06}
 /* ilk ekran */
 .welcome{flex-direction:column;gap:8px;text-align:center;margin:4px 0 6px}.welcome>p{flex:none}
 .art{width:min(56vw,28vh,240px);height:auto;aspect-ratio:232/228}.abg{fill:var(--bandInk);opacity:.13}
@@ -1097,7 +1098,30 @@ body.story-open{overflow:hidden}
 @keyframes storyin{from{transform:translateY(18px);opacity:0}}
 @keyframes storybar{from{transform:scaleY(0)}}
 }
-@media print{#story,.storybtn,#mSeg,.bvseg,.cmini,.tcrumb,.sankey,#pace,#pieBox:has(.tmap){display:none!important}#months{display:block!important}}
+/* 12. adım: dokunulabilir grafikler */
+@media screen{
+.spark,.tbars{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer}
+:is(.spark,.tbars,.pbox){-webkit-tap-highlight-color:transparent}:is(.spark,.tbars,.pbox):focus-visible{outline:3px solid var(--mustard);outline-offset:4px;border-radius:var(--r-s)}
+.spark.live>i{transition:none;box-shadow:0 0 0 7px var(--line)}
+.hero:has(.live) :is(#totalCmp,#range){visibility:hidden}:root[data-theme=naruto] .counting::after{color:var(--acc)}
+.incrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.inlist{min-height:44px;padding:0 4px;color:var(--acc);font-weight:700;font-size:var(--fs-s)}
+.ycats .linkish{display:flex;align-items:center;gap:6px;min-height:36px;text-align:left}.ycats .linkish .dot{flex:none;margin:0}.yplace td{padding-left:14px}.yplace .linkish{font-weight:400}
+.aring circle:not(.abase){pointer-events:stroke;cursor:pointer}.aring .dim{opacity:.3}
+.atop .bleg button{display:grid;grid-template-columns:12px 1fr auto;gap:6px;align-items:center;margin:0 -8px;padding:4px 8px;min-height:36px;background:none;color:var(--muted);font-weight:400;font-size:var(--fs-s);text-align:left;border-radius:var(--r-m)}
+.atop .bleg{gap:0}.atop .bleg button:is(:hover,[aria-pressed=true]){background:var(--field);color:var(--ink);filter:none}.atop .bleg [aria-pressed=true]{font-weight:700}.atab tr.on .asym{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--c)}
+.mavg{right:auto;width:var(--sw,100%)}
+.mchart.sagda{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.seg button[aria-pressed=true]{background:var(--segOn,var(--paper))}
+html[data-size=l] .mchart .mrow{flex-basis:28px}
+html[data-size=l] .pnav select{font-size:var(--fs-s);padding-inline:8px}
+@media (max-width:640px){html[data-size=l] .ycats tr:not(.yplace)>:nth-child(3){display:none}}
+#sheet .pk{position:relative;padding-right:8px}#sheet .pk span:not(.cico){overflow-wrap:break-word}#sheet .pk .ck{position:absolute;top:2px;right:9px;font-size:var(--fs-s)}
+@media (max-width:640px){html[data-size=l] #sheet .pk{font-size:var(--fs-s);gap:8px}}
+#yearSum .kpi{grid-template-columns:minmax(0,1fr) auto}#yearSum .kpi b{white-space:nowrap}
+.tile .tn{text-overflow:ellipsis}.tile.sm>span{inset:6px 5px}
+}
+@media print{#story,.storybtn,.inlist,#mSeg,.bvseg,.cmini,.tcrumb,.sankey,#pace,#pieBox:has(.tmap){display:none!important}#months{display:block!important}}
 </style>
 <script>
 /* Kütüphaneler dosyanın içinde sıkıştırılmış olarak durur; internetten hiçbir şey indirilmez. */
@@ -2158,18 +2182,24 @@ function fileRow(r){
 }
 /* Yüklemeyi geri al: yükleme öncesi işlemler ve ekstre listesi bellekte durur; sonraki bir değişiklikte düğme kalkar
    (geri alma o değişikliği de silmesin). */
-let importPrev=null;
+let importPrev=null, importView="";   /* importView: yüklemeden önce seçili dönem */
 const importState=()=>JSON.stringify({history,statements,lastMap});
 function dropImportUndo(){importPrev=null;const b=$("undoImport");if(b)b.remove()}
 function undoImport(){
   if(!importPrev)return;
-  ({history,statements,lastMap}=JSON.parse(importPrev)); importPrev=null;
+  ({history,statements,lastMap}=JSON.parse(importPrev)); importPrev=null; $("period").value=importView;
   save(); render(); $("msg").innerHTML='<span class="ok">Yükleme geri alındı</span>';
 }
 /* Ekledikten sonra: sırada hangi dönemler var, geri alma; sonuç ekranda görünür (yapışkan Kaydet çubuğu üstünü kapatmaz) */
 function afterAdd(){
   const h=nextHint();
   return `<p class="nextstep">${h?`<span id="nextStep">${esc(h)}</span>`:""}${importPrev?'<button class="ghost" id="undoImport">Bu yüklemeyi geri al</button>':""}</p>`;
+}
+/* Eklenen ekstrenin dönemi seçilir (birden çoksa en yenisi); başka kart süzülüyorsa süzgeç kalkar */
+function showImported(keys){
+  importView=$("period").value; const k=keys.filter(Boolean).sort().at(-1); if(!k)return;
+  if(cardSel&&statements[k]&&statements[k].card!==cardSel)cardSel="";
+  fillPeriods(); const m=stmtMonth(stDate(k)); if([...$("period").options].some(o=>o.value===m))$("period").value=m;
 }
 function showResult(){
   const m=$("msg"), u=$("undoImport"), b=$("msgBank");
@@ -2211,7 +2241,7 @@ async function handleFiles(files){
     }catch(err){results.push({name:f.name,ok:false,err:fileErr(err)})}
   }
   const done=results.filter(r=>r.ok&&!r.skipped).length;
-  importPrev=done?before:null; if(done)save(); render();
+  importPrev=done?before:null; if(done){save();showImported(results.filter(r=>r.ok&&!r.skipped).map(r=>r.stmt))} render();
   const tot=k=>results.filter(r=>r.ok).reduce((s,r)=>s+(r[k]||0),0);
   $("msg").innerHTML=`<span class="${done?"ok":"err"}">${done}/${files.length} dosya işlendi, ${tot("added")} yeni kayıt eklendi.</span>
     <div class="flist">${results.map(fileRow).join("")}</div>
@@ -2525,6 +2555,8 @@ function showCats(cs){
   cs.forEach(k=>openCats.add(k)); render();
   const el=document.querySelector(`#cats .row[data-cat="${CSS.escape(cs[0])}"]`); if(el)el.scrollIntoView({behavior:"smooth",block:"center"});
 }
+/* İşlemler ekranını yalnızca bu kategoriyle açar (aynı dönem) */
+function showInList(c){Object.assign(txView,{q:"",cat:c});$("txq").value="";$("allFold").open=true;setTab("tx")}
 /* Aynı yerin harcamaları (merchantKey) toplanır; ad en sık geçen yazılıştır */
 function placesOf(buys){
   const by={}; buys.forEach(t=>{const k=merchantKey(t.desc),b=by[k]=by[k]||{key:k,sum:0,n:0,names:{},c:catOfTx(t)};b.sum+=t.amt;b.n++;b.names[t.desc]=(b.names[t.desc]||0)+1});
@@ -2720,15 +2752,15 @@ function renderKpis({p,isRange,rf,rt,tx,total,upcoming,posCats,gross,cmp,byCat})
   }
   if(cmp){
     const ups=Object.keys(byCat).filter(c=>!excluded.has(c)&&c!=="İadeler ve indirimler").map(c=>[c,byCat[c]-(cmp.prev[c]||0)]).sort((a,b)=>b[1]-a[1]);
-    if(ups.length&&ups[0][1]>=1)card("En çok artan",ups[0][0],`+${fmt(ups[0][1])} · ${periodLabel(cmp.prevP,true)} dönemine göre`);
+    if(ups.length&&ups[0][1]>=1)card("En çok artan",ups[0][0],`+${fmt(ups[0][1])} · ${periodLabel(cmp.prevP,true)} dönemine göre`,"",{id:"kpiUp",title:"Kategoriyi göster",onClick:()=>showCats([ups[0][0]])});
   }
-  if(posCats.length){const [c,v]=posCats[0];card("En büyük kategori",c,`${fmt(v)} · %${(v/gross*100).toFixed(1)}`)}
+  if(posCats.length){const [c,v]=posCats[0];card("En büyük kategori",c,`${fmt(v)} · %${(v/gross*100).toFixed(1)}`,"",{id:"kpiCat",title:"Kategoriyi göster",onClick:()=>showCats([c])})}
   preact.render(hx`<${preact.Fragment}>${cards.map(c=>hx`<${KpiCard} key=${c.label} ...${c}/>`)}<//>`,$("kpis"));
 }
 /* Değer değişince <b> yeniden oluşur (key) ve CSS ile kısa bir belirme animasyonu oynar */
 function KpiCard({label,value,sub,cls,id,title,onClick}){
   const T=onClick?"button":"div";
-  return hx`<${T} class=${("kpi "+cls).trim()} id=${id} title=${title} onClick=${onClick}><small>${label}</small><b key=${value}>${value}</b>${sub?hx`<small>${sub}</small>`:null}<//>`;
+  return hx`<${T} class=${("kpi "+(cls||"")).trim()} id=${id} title=${title} onClick=${onClick}><small>${label}</small><b key=${value}>${value}</b>${sub?hx`<small>${sub}</small>`:null}<//>`;
 }
 /* Kategori altındaki işlem satırı; açıklamaya tıklayınca harcama analizi açılır */
 function txExtra(t){
@@ -2742,16 +2774,25 @@ function AnBtn({desc}){return hx`<button class="linkish" data-an=${desc} title="
 function CatPick({t,catOpts}){
   return hx`<button class="catbtn" data-k=${norm(t.desc)} aria-haspopup="dialog" title="Kategoriyi değiştir" onClick=${e=>{e.stopPropagation();openCatSheet(t,catOpts)}}><${CatIcon} c=${t.sub} color=${catColor(t.sub)}/><span>${t.sub}</span><span class="dn" aria-hidden="true">▾</span></button>`;
 }
+/* Telefonun geri tuşu sayfadan çıkmak yerine açık pencereyi (kategori, elle harcama, hikâye) kapatır. Pencere başka yolla
+   kapanınca eklenen geçmiş kaydı geri alınır; bu eşzamansızdır, o sırada açılan pencerenin kaydı bitince eklenir */
+let backFn=null, backHas=false, backWait=false;
+function backOn(f){backFn=f;if(!backHas&&!backWait)try{window.history.pushState({pencere:1},"");backHas=true}catch(e){}}
+function backOff(){backFn=null;if(backHas){backHas=false;backWait=true;window.history.back()}}
+window.addEventListener("popstate",()=>{
+  if(backWait){backWait=false;if(backFn)backOn(backFn);return}
+  const f=backFn; backHas=false; backFn=null; if(f)f();
+});
 let catSheet=null, catColor=()=>GRAY;   /* açık seçici (yalnızca bellekte); renkler render()'daki sıraya göre */
-function openCatSheet(t,catOpts){catSheet={t,catOpts,back:document.activeElement};renderSheet();
+function openCatSheet(t,catOpts){catSheet={t,catOpts,back:document.activeElement};backOn(closeCatSheet);renderSheet();
   setTimeout(()=>{const b=document.querySelector("#sheet .pk.on")||document.querySelector("#sheet .pk");if(b)b.focus()},0)}
-function closeCatSheet(){const b=catSheet&&catSheet.back;catSheet=null;renderSheet();if(b&&b.isConnected)b.focus()}
+function closeCatSheet(){const b=catSheet&&catSheet.back;catSheet=null;renderSheet();if(b&&b.isConnected)b.focus();backOff()}
 function pickCat(t,v){closeCatSheet();if(v===t.sub)return;const k=norm(t.desc);undoable(`"${t.desc}" → ${v}`,()=>{if(v==="Diğer")delete overrides[k];else overrides[k]=v})}
 function renderSheet(){document.body.classList.toggle("sheet-open",!!(catSheet||manual));preact.render(manual?hx`<${ManualSheet}/>`:catSheet?hx`<${CatSheet} ...${catSheet}/>`:null,$("sheet"))}
 /* Elle harcama (nakit vb.): ekstreye bağlı değildir (stmt yok), takvim ayına yazılır; ekstre kontrolüne girmez */
 let manual=null;
-function openManual(){manual={desc:"",amt:"",date:iso(new Date()),cat:"",msg:"",back:document.activeElement};renderSheet();$("mAmt").focus()}
-function closeManual(){const b=manual&&manual.back;manual=null;renderSheet();if(b&&b.isConnected)b.focus()}
+function openManual(){manual={desc:"",amt:"",date:iso(new Date()),cat:"",msg:"",back:document.activeElement};backOn(closeManual);renderSheet();$("mAmt").focus()}
+function closeManual(){const b=manual&&manual.back;manual=null;renderSheet();if(b&&b.isConnected)b.focus();backOff()}
 function addManual(){
   const f=manual, v=parseMoney(f.amt), today=iso(new Date()), desc=f.desc.trim()||f.cat||"Nakit harcama";
   f.msg=!(v>0)?"Tutarı girin.":!/^\d{4}-\d{2}-\d{2}$/.test(f.date)?"Tarihi seçin.":f.date>today?"Tarih bugünden sonra olamaz.":"";
@@ -2868,14 +2909,46 @@ function countTo(el,to){
   let t0=0; const step=ts=>{t0=t0||ts;const p=Math.min(1,(ts-t0)/450);el.dataset.n=fmt(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)el._raf=requestAnimationFrame(step);else end()};
   el.dataset.n=fmt(from); el.classList.add("counting"); el._raf=requestAnimationFrame(step); el._tm=setTimeout(end,700);
 }
-/* Toplamın altındaki çizgi: son 12 dönemin toplamları, seçili dönem noktalı */
+/* Grafikte parmak gezdirme (Özet çizgisi, trendler, gün gün). set(i): gezerken; done(i): parmak kalkınca; cancel: dikey kaydırma başlayınca.
+   Dokunuşta parmak yana kaymadan ya da kalkmadan bir şey değişmez, böylece sayfayı kaydırırken grafik titremez. col: noktalar değil sütunlar */
+let scrubOn=null;
+function scrub(n,{set,done,cancel,col}){
+  const ix=e=>{const b=e.currentTarget.getBoundingClientRect(), x=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width));return col?Math.min(n-1,Math.floor(x*n)):Math.round(x*(n-1))};
+  const mine=e=>scrubOn&&scrubOn.el===e.currentTarget;
+  return {
+    onPointerDown:e=>{if(e.button>0)return;scrubOn={el:e.currentTarget,x:e.clientX,live:e.pointerType==="mouse"};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}if(scrubOn.live)set(ix(e))},
+    onPointerMove:e=>{if(!mine(e)||!scrubOn.live&&Math.abs(e.clientX-scrubOn.x)<4)return;scrubOn.live=true;set(ix(e))},
+    onPointerUp:e=>{if(!mine(e))return;scrubOn=null;set(ix(e));if(done)done(ix(e))},
+    onPointerCancel:e=>{if(!mine(e))return;scrubOn=null;if(cancel)cancel()}
+  };
+}
+const arrowKey=(e,i,n,go)=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(Math.max(0,Math.min(n-1,i+d)))}};
+/* Toplamın altındaki çizgi: son 12 dönemin toplamları, seçili dönem noktalı. Parmak gezerken büyük rakam o dönemi gösterir, kalkınca dönem seçilir */
+let sparkAt=null, sparkData=null, sparkEnd="";
+function renderSpark(){preact.render(sparkData?hx`<${Spark} ...${sparkData}/>`:null,$("spark"))}
+function sparkShow(i){
+  if(i===sparkAt)return; sparkAt=i; renderSpark();
+  const [k,v]=sparkData.pts[i], el=$("total"); cancelAnimationFrame(el._raf); clearTimeout(el._tm);
+  el.dataset.n=fmt(v); el.classList.add("counting"); $("totalTitle").textContent=periodLabel(k).replace(/ \(kesim [^)]*\)/,"");
+}
+function sparkDone(i){
+  const el=$("total"); sparkAt=null; el.classList.remove("counting"); delete el.dataset.n;
+  if(i==null){render();return}
+  const [k,v]=sparkData.pts[i]; el._v=v; $("period").value=k; render();
+}
+/* Çizginin 12 dönemlik penceresi: seçilen dönem pencerenin içindeyse yerinde kalır */
+function sparkKeys(pk,p){
+  const i=pk.indexOf(p), e=pk.indexOf(sparkEnd), last=pk.length-1, end=i<0||i>last-12?last:e>=i&&e-12<i?e:i;
+  sparkEnd=pk[end]||""; return pk.slice(Math.max(0,end-11),end+1);
+}
 function Spark({pts,sel}){
   if(pts.length<3)return null;
   const vs=pts.map(x=>x[1]), mn=Math.min(...vs), mx=Math.max(...vs);
   const P=vs.map((v,i)=>[i/(vs.length-1)*100,mx-mn<1?50:90-(v-mn)/(mx-mn)*80]);
   let d="M"+P[0]; for(let i=1;i<P.length;i++){const m=(P[i-1][0]+P[i][0])/2;d+=`C${m},${P[i-1][1]} ${m},${P[i][1]} ${P[i]}`}
-  const n=pts.findIndex(x=>x[0]===sel);
-  return hx`<div class="spark" role="img" aria-label=${`Son ${pts.length} dönem: ${pts.map(([k,v])=>`${periodLabel(k,true)} ${fmt(v)}`).join(", ")}`}>
+  const n=sparkAt!=null?sparkAt:pts.findIndex(x=>x[0]===sel), now=n<0?pts.length:n;
+  return hx`<div class=${"spark"+(sparkAt!=null?" live":"")} role="slider" tabindex="0" aria-label="Dönem" aria-valuemin="1" aria-valuemax=${pts.length} aria-valuenow=${Math.min(now+1,pts.length)} aria-valuetext=${n<0?"Seçilmedi":`${periodLabel(pts[n][0],true)} ${fmt(pts[n][1])}`}
+    ...${scrub(pts.length,{set:sparkShow,done:sparkDone,cancel:()=>sparkDone(null)})} onKeyDown=${e=>arrowKey(e,now,pts.length,sparkDone)}>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="sfill" d=${d+"L100,100L0,100Z"}/><path class="sline" d=${d}/></svg>
     ${pts.map(([k,v],i)=>hx`<span key=${k} class="shit" style=${`left:${P[i][0]}%`} title=${`${periodLabel(k,true)}: ${fmt(v)}`}></span>`)}
     ${n>=0?hx`<i style=${`left:${P[n][0]}%;top:${P[n][1]}%`}></i>`:null}</div>`;
@@ -2891,12 +2964,15 @@ function flipList(el,draw){
     if(Math.abs(d)>1)c.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{duration:300,easing:"ease-out"});
   });
 }
+const dayKey=t=>t.inst?"T"+periodKey(t):t.date;   /* listedeki başlık grubu: gün ya da dönemin taksitleri */
 /* Tüm işlemler: arama (açıklama, kategori, not; Türkçe harf duyarsız) + kategori süzgeci + sıralama */
 function txList(tx){
   const q=norm(txView.q).trim(), terms=q?q.split(/\s+/):[];
   const hay=t=>norm(`${t.desc} ${t.cat} ${t.sub} ${txNote(t)}`);
   let l=tx.filter(t=>(!txView.cat||t.cat===txView.cat)&&terms.every(w=>hay(t).includes(w)));
-  const key={date:t=>t.date||"",desc:t=>norm(t.desc),cat:t=>norm(t.sub||t.cat),amt:t=>t.amt}[txView.sort];
+  /* Tarihe göre: dönemin taksitleri (tarihleri kesim günü) o dönemin son kesiminde tek grup olur, o günün harcamalarına karışmaz */
+  const cut={}; l.forEach(t=>{if(t.inst){const p=periodKey(t);if(!(cut[p]>t.date))cut[p]=t.date}});
+  const key={date:t=>t.inst?cut[periodKey(t)]+"T"+periodKey(t):t.date||"",desc:t=>norm(t.desc),cat:t=>norm(t.sub||t.cat),amt:t=>t.amt}[txView.sort];
   return l.sort((a,b)=>{const x=key(a),y=key(b);return (x<y?-1:x>y?1:0)*txView.dir||(b.date||"").localeCompare(a.date||"")});
 }
 const txNote=t=>notes[t.id]||"";
@@ -2967,21 +3043,25 @@ function trendData(spend,p){
   const cats=Object.entries(by).map(([c,v])=>({c,vals:ks.map(k=>v[k]||0)})).map(x=>({...x,sum:x.vals.reduce((s,v)=>s+v,0)})).filter(x=>x.sum>0).sort((a,b)=>b.sum-a.sum);
   return {ks,cats};
 }
+let trendK="", trendP=null, trendArgs=null;   /* trendK: dokunulan dönem (yalnızca bellekte); bütün kartlar aynı dönemi gösterir */
+function renderTrends(a){if(a){if(a.p!==trendP){trendK="";trendP=a.p}trendArgs=a}preact.render(hx`<${Trends} ...${trendArgs}/>`,$("trends"))}
 function Trends({data,colorOf,p}){
-  const {ks,cats}=data;
+  const {ks,cats}=data, end=ks.length-1, at=ks.includes(trendK)?ks.indexOf(trendK):end;
+  const go=i=>{const k=i===end?"":ks[i];if(k!==trendK){trendK=k;renderTrends()}};
   if(!cats.length)return hx`<div class="empty"><small>Henüz trend çizecek kadar veri yok.</small></div>`;
   return hx`<div class="trends">${cats.map(({c,vals,sum})=>{
-    const mx=Math.max(...vals,1), avg=sum/ks.length, last=vals.at(-1), d=avg>0?Math.round((last-avg)/avg*100):0;
+    const mx=Math.max(...vals,1), avg=sum/ks.length, last=vals[at], d=avg>0?Math.round((last-avg)/avg*100):0;
     return hx`<div class="trend" key=${c} data-k=${c}>
       <div class="thead"><${CatIcon} c=${c} color=${colorOf(c)}/><b>${c}</b>${Math.abs(d)>=5?hx`<span class=${"delta "+(d>0?"up":"down")}>ortalamanın %${Math.abs(d)} ${d>0?"üstünde":"altında"}</span>`:null}</div>
-      <div class="tbars" aria-hidden="true">${vals.map((v,i)=>hx`<span key=${ks[i]} class=${i===ks.length-1?"on":""} title=${`${periodLabel(ks[i],true)}: ${fmt(v)}`} style=${`height:${Math.max(v>0?4:2,v/mx*100)}%;--c:${v>0?colorOf(c):"var(--line)"}`}></span>`)}</div>
+      <div class="tbars" role="slider" tabindex="0" aria-label=${`${c} dönemi`} aria-valuemin="1" aria-valuemax=${ks.length} aria-valuenow=${at+1} aria-valuetext=${`${periodLabel(ks[at],true)} ${fmt(last)}`} ...${scrub(ks.length,{set:go,col:true})} onKeyDown=${e=>arrowKey(e,at,ks.length,go)}>${vals.map((v,i)=>hx`<span key=${ks[i]} class=${i===at?"on":""} title=${`${periodLabel(ks[i],true)}: ${fmt(v)}`} style=${`height:${Math.max(v>0?4:2,v/mx*100)}%;--c:${v>0?colorOf(c):"var(--line)"}`}></span>`)}</div>
       <div class="tfoot"><small>${periodLabel(ks[0],true)}</small><small>${periodLabel(ks.at(-1),true)}</small></div>
-      <div class="tnum"><span><small>Son dönem</small><b>${fmt(last)}</b></span><span><small>Ortalama</small><b>${fmt(avg)}</b></span><span><small>Toplam</small><b>${fmt(sum)}</b></span></div>
+      <div class="tnum"><span><small>${at===end?"Son dönem":periodLabel(ks[at],true)}</small><b>${fmt(last)}</b></span><span><small>Ortalama</small><b>${fmt(avg)}</b></span><span><small>Toplam</small><b>${fmt(sum)}</b></span></div>
     </div>`})}</div>`;
 }
 /* Yıllık özet: yıl = ekstre döneminin yılı. Henüz özette görünmeyen gelecek taksitler sayılmaz; toplamdan çıkarılan
    kategoriler düşülür. Geçen yılla karşılaştırma yalnız iki yılda da bulunan aylar üzerinden yapılır (yarım yıl adil olsun). */
-let yearSel="";
+let yearSel="", yearCat="";   /* yearCat: tablosunda yerleri açılan kategori */
+function openPeriod(k){$("period").value=k;setTab("spend")}
 function yearsOf(spend){return [...new Set(spend.map(t=>periodKey(t).slice(0,4)).filter(Boolean))].sort().reverse()}
 function YearSummary({spend,years,colorOf}){
   if(!years.length)return null;
@@ -2999,7 +3079,7 @@ function YearSummary({spend,years,colorOf}){
   const fees=sum(all.filter(t=>categorize(t.desc)==="Faiz ve ücretler"&&t.amt>0)), inst=sum(tx.filter(t=>t.inst)), refunds=-sum(tx.filter(t=>t.kind==="refund"));
   const cards=[{label:`${y} toplamı`,value:fmt(total),sub:`${n} dönem · ${buys.length} harcama`},
     {label:"Dönem ortalaması",value:fmt(n?total/n:0),sub:`${n} dönem`}];
-  if(n>1)cards.push({label:"En yüksek dönem",value:fmt(byP[hi]),sub:periodLabel(hi,true)},{label:"En düşük dönem",value:fmt(byP[lo]),sub:periodLabel(lo,true)});
+  if(n>1)cards.push({label:"En yüksek dönem",value:fmt(byP[hi]),sub:periodLabel(hi,true),title:"Dönemi aç",onClick:()=>openPeriod(hi)},{label:"En düşük dönem",value:fmt(byP[lo]),sub:periodLabel(lo,true),title:"Dönemi aç",onClick:()=>openPeriod(lo)});
   if(common.length){
     const now=common.reduce((s,k)=>s+byP[k],0), was=common.reduce((s,k)=>s+prevByP[py+k.slice(4)],0), d=was>0?Math.round((now-was)/was*100):0;
     cards.push({label:`${py} yılının aynı dönemleri`,value:fmt(was),sub:hx`${y}: ${fmt(now)}${was>0&&Math.abs(d)>=1?hx` <span class=${"delta "+(d>0?"up":"down")}>${d>0?"▲":"▼"} %${Math.abs(d)}</span>`:null}<br/>${common.length} dönem karşılaştırıldı`});
@@ -3020,8 +3100,8 @@ function YearSummary({spend,years,colorOf}){
     <div class="kpis">${cards.map(c=>hx`<${KpiCard} key=${c.label} ...${c}/>`)}</div>
     <h3>Kategoriler</h3>
     <div class="scroll"><table class="ycats"><thead><tr><th>Kategori</th><th class="n">Toplam</th><th class="n">Pay</th><th class="n">Dönem başına</th></tr></thead>
-    <tbody>${cats.map(([c,v])=>hx`<tr key=${c} data-k=${c}><td><span class="dot" style=${"background:"+colorOf(c)}></span>${c}</td><td class="n">${fmt(v)}</td><td class="n"><small>%${(v/gross*100).toFixed(1)}</small></td>
-      <td class="n">${fmt(v/n)}${pn?hx` <${Delta} now=${v/n} prev=${(prevC[c]||0)/pn} label=${`${py} dönem başına`}/>`:null}</td></tr>`)}</tbody></table></div>
+    <tbody>${cats.map(([c,v])=>hx`<${preact.Fragment} key=${c}><tr data-k=${c}><td><button class="linkish" aria-expanded=${String(yearCat===c)} onClick=${()=>{yearCat=yearCat===c?"":c;render()}}><span class="dot" style=${"background:"+colorOf(c)}></span>${c}</button></td><td class="n">${fmt(v)}</td><td class="n"><small>%${(v/gross*100).toFixed(1)}</small></td>
+      <td class="n">${fmt(v/n)}${pn?hx` <${Delta} now=${v/n} prev=${(prevC[c]||0)/pn} label=${`${py} dönem başına`}/>`:null}</td></tr>${yearCat===c?placesOf(buys.filter(t=>catOfTx(t)===c)).slice(0,5).map(b=>hx`<tr key=${b.key} class="yplace"><td><${AnBtn} desc=${b.desc}/></td><td class="n">${fmt(b.sum)}</td><td class="n" colspan="2"><small>${b.n} işlem</small></td></tr>`):null}<//>`)}</tbody></table></div>
     <h3>En çok harcanan yerler</h3>
     <table class="top ytop"><tbody>${top.map(b=>hx`<tr key=${b.desc}><td class="tdot"><${CatIcon} c=${b.c} color=${colorOf(b.c)}/></td><td><${AnBtn} desc=${b.desc}/><br/><small>${b.n} işlem</small></td><td class="n"><b>${fmt(b.sum)}</b></td></tr>`)}</tbody></table>
   </div>`;
@@ -3050,6 +3130,15 @@ function calRange(p){
   const day=(d,n)=>{const x=toDate(d);x.setDate(x.getDate()+n);return iso(x)};
   return st?[day(shiftMonth(st,-1),1),st]:[p+"-01",day(shiftMonth(p+"-01",1),-1)];
 }
+/* Yana kayan sütun grafiği: sağda daha sütun varsa kenar solar (.sagda); seçili sütun solan kenarın ya da ekranın dışında kalmaz */
+function edgeHint(el){el.classList.toggle("sagda",el.scrollLeft+el.clientWidth<el.scrollWidth-4)}
+function showSel(el){
+  const b=el.querySelector(".sel"); if(!b||!el.clientWidth)return;
+  const z=el.lastElementChild; el.style.setProperty("--sw",z.offsetLeft+z.offsetWidth+"px");   /* ortalama çizgisi görünmeyen sütunlara da uzanır */
+  const l=b.offsetLeft, r=l+b.offsetWidth; if(l<el.scrollLeft)el.scrollLeft=l-8; else if(r>el.scrollLeft+el.clientWidth-40)el.scrollLeft=r-el.clientWidth+40;
+  edgeHint(el);
+}
+function initChart(el){if(el)new ResizeObserver(()=>showSel(el)).observe(el)}
 function CalHeat({tx,p}){
   const [a,b]=calRange(p), by={}, days=[];
   tx.forEach(t=>{if(!t.inst&&!t.kind&&t.date>=a&&t.date<=b)(by[t.date]=by[t.date]||[]).push(t)});
@@ -3070,12 +3159,12 @@ function CatMini({td,c,color,p}){
 /* Küçük yerler için kısa tutar: 950, 6,9 B, 12 B, 1,2 Mn */
 const kNum=v=>v<1000?String(Math.round(v)):(v<999500?[v/1000," B"]:[v/1e6," Mn"]).map((x,i)=>i?x:x.toLocaleString("tr-TR",{maximumFractionDigits:x<10?1:0})).join("");
 /* Gün gün: dönem içinde biriken harcama, önceki dönemin çizgisiyle. Kesimler arasındaki kaçıncı gün olduğu karşılaştırılır.
-   Tarihi dönemden önce olanlar (taksitler, geç işlenenler) ilk güne, sonrakiler son güne yazılır; çizgi böylece dönem toplamında biter. */
-let paceOn=false, paceData=null, paceAt=null;
+   Taksitler (kayıttaki tarihleri kesim günüdür) ve dönemden önceki tarihliler ilk güne, sonrakiler son güne yazılır; çizgi dönem toplamında biter. */
+let paceOn=false, paceData=null, paceAt=null;   /* paceAt: okunan gün; parmak kalkınca kalır, dönem değişince ya da başka yere dokununca silinir */
 function paceLine(tx,k){
   const l=tx.filter(t=>periodKey(t)===k); if(!l.some(t=>!t.est&&t.date))return null;
   const [a,b]=calRange(k), a0=toDate(a), n=Math.round((toDate(b)-a0)/864e5)+1, v=Array(n).fill(0), today=iso(new Date());
-  l.forEach(t=>{const i=t.date?Math.round((toDate(t.date)-a0)/864e5):0;v[Math.max(0,Math.min(n-1,i))]+=t.amt});
+  l.forEach(t=>{const i=t.date&&!t.inst?Math.round((toDate(t.date)-a0)/864e5):0;v[Math.max(0,Math.min(n-1,i))]+=t.amt});
   let s=0; const cum=v.map(x=>s+=x);
   return {k,a,n,cum:b>today&&a<=today?cum.slice(0,Math.round((toDate(today)-a0)/864e5)+1):cum,total:s};
 }
@@ -3087,30 +3176,27 @@ function Pace({k,now,was}){
   const X=i=>i/(N-1)*100, Y=v=>100-(v-mn)/(mx-mn)*96, path=c=>c.map((v,i)=>`${i?"L":"M"}${X(i).toFixed(2)},${Y(v).toFixed(2)}`).join("");
   const at=paceAt==null?null:Math.min(paceAt,N-1), i1=Math.min(at??Infinity,now.cum.length-1), i0=was?Math.min(at??Infinity,was.cum.length-1):0;
   const day=(l,i)=>{const d=toDate(l.a);d.setDate(d.getDate()+i);return d.toLocaleDateString("tr-TR",{day:"numeric",month:"short"})};
-  const move=e=>{const r=e.currentTarget.getBoundingClientRect(), i=Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(N-1));if(i!==paceAt){paceAt=i;renderPace()}};
-  const key=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();paceAt=Math.max(0,Math.min(N-1,(at??now.cum.length-1)+d));renderPace()}};
+  const go=i=>{if(i!==paceAt){paceAt=i;renderPace()}}, clear=()=>go(null), s=scrub(N,{set:go});
+  /* fare basılmadan da okur, çıkınca siler; dokunuşta odak kutuya gelir, başka yere dokununca silinir */
+  const hover=e=>{if(e.pointerType!=="mouse"){s.onPointerMove(e);return}const r=e.currentTarget.getBoundingClientRect();go(Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(N-1)))};
   const half=now.total>0?now.cum.findIndex(v=>v>=now.total/2)+1:0;
   return hx`<div class="pace">
     <div class="pleg"><span><i></i><b id="pNow">${fmt(now.cum[i1])}</b><small>${pMonth(now.k)} · ${day(now,i1)}</small></span>${was?hx`<span class="was"><i></i><b id="pWas">${fmt(was.cum[i0])}</b><small>${pMonth(was.k)} · ${day(was,i0)}</small></span>`:null}</div>
-    <div class="pbox" id="pBox" tabindex="0" role="img" aria-label=${`${periodLabel(now.k,true)} gün gün: ${day(now,i1)} ${fmt(now.cum[i1])}${was?`; ${periodLabel(was.k,true)} ${day(was,i0)} ${fmt(was.cum[i0])}`:""}`} onPointerDown=${move} onPointerMove=${move} onPointerLeave=${()=>{if(paceAt!=null){paceAt=null;renderPace()}}} onKeyDown=${key} onBlur=${()=>{paceAt=null;renderPace()}}>
+    <div class="pbox" id="pBox" tabindex="0" role="slider" aria-label=${`${periodLabel(now.k,true)} gün gün`} aria-valuemin="1" aria-valuemax=${N} aria-valuenow=${(at??now.cum.length-1)+1} aria-valuetext=${`${day(now,i1)} ${fmt(now.cum[i1])}${was?`; ${periodLabel(was.k,true)} ${day(was,i0)} ${fmt(was.cum[i0])}`:""}`} ...${s} onPointerMove=${hover} onPointerUp=${e=>{s.onPointerUp(e);if(e.pointerType!=="mouse")e.currentTarget.focus({preventScroll:true})}} onPointerLeave=${e=>{if(e.pointerType==="mouse")clear()}} onKeyDown=${e=>arrowKey(e,at??now.cum.length-1,N,go)} onBlur=${clear}>
       <svg key=${now.k} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="pfill" d=${`${path(now.cum)}L${X(now.cum.length-1)},100L0,100Z`}/>${was?hx`<path class="pwas" d=${path(was.cum)}/>`:null}<path class="pnow" d=${path(now.cum)}/></svg>
       ${at!=null?hx`<i style=${`left:${X(at)}%`}></i>`:null}${was&&at!=null?hx`<em class="was" style=${`left:${X(i0)}%;top:${Y(was.cum[i0])}%`}></em>`:null}<em style=${`left:${X(i1)}%;top:${Y(now.cum[i1])}%`}></em></div>
     <div class="pbase" aria-hidden="true"><small>1. gün</small><small>${N}. gün</small></div>
     ${half?hx`<span class="phalf" id="pHalf">Yarısı ilk <b>${half} günde</b></span>`:null}</div>`;
 }
 /* ---------- hikâye: dönemin ya da yılın kart kart özeti. Yalnızca olgular; yorum ve yargı yok ---------- */
-let story=null, storyKey="", storyPushed=false, storySkip=false;
+let story=null, storyKey="";
 function openStory(kind,k){
   story={kind,k,i:0,back:document.activeElement};
-  /* telefonun geri tuşu sayfadan çıkmak yerine hikâyeyi kapatır */
-  try{window.history.pushState({story:1},"");storyPushed=true}catch(e){storyPushed=false}
-  renderStory(); const el=document.querySelector(".story"); if(el)el.focus();
+  backOn(closeStory); renderStory(); const el=document.querySelector(".story"); if(el)el.focus();
 }
 function closeStory(){
-  const b=story&&story.back; story=null; renderStory(); if(b&&b.isConnected)b.focus({preventScroll:true});
-  if(storyPushed){storyPushed=false;storySkip=true;window.history.back()}
+  const b=story&&story.back; story=null; renderStory(); if(b&&b.isConnected)b.focus({preventScroll:true}); backOff();
 }
-window.addEventListener("popstate",()=>{if(storySkip){storySkip=false;return}if(story){storyPushed=false;closeStory()}});
 function stepStory(d){const n=storyCards(story).length, i=story.i+d;if(i<0)return;if(i>=n){closeStory();return}story.i=i;renderStory();const el=document.querySelector(".story");if(el&&!el.contains(document.activeElement))el.focus()}
 function renderStory(){document.body.classList.toggle("story-open",!!story);preact.render(story?hx`<${Story}/>`:null,$("story"))}
 function storyCards({kind,k}){
@@ -3227,7 +3313,7 @@ let tab="spend";   /* açık sekme (yalnızca bellekte) */
 /* Süzgeçler: yalnızca bellekte, yalnızca gösterilenleri daraltır. Kalem süzgecinin ayı üstteki "Ay" (bView.month);
    hesap özeti süzgecinin kendi dönem listesi var (per), çünkü o kutu "Ay"ın üstünde duruyor */
 const FI_NEW=()=>({dir:"",q:"",type:"",month:false,min:"",max:""}), FB_NEW=()=>({dir:"",min:"",max:"",per:"",why:""});
-const bView={month:"",open:new Set(),add:{income:{name:"",amt:"",from:""},expense:{name:"",amt:"",from:"",card:false}},asset:{name:"",type:"TRY",qty:""},msg:null,goal:null,save:null,ratesOpen:null,bank:null,bankMsg:"",
+const bView={month:"",open:new Set(),add:{income:{name:"",amt:"",from:""},expense:{name:"",amt:"",from:"",card:false}},asset:{name:"",type:"TRY",qty:""},msg:null,goal:null,save:null,ring:"",ratesOpen:null,bank:null,bankMsg:"",
   fi:FI_NEW(), fb:FB_NEW()};   /* fi: sabit kalemler süzgeci, fb: hesap özeti süzgeci */
 const ASSET_TYPES={TRY:{l:"TL",u:"₺"},USD:{l:"Dolar",u:"$"},EUR:{l:"Euro",u:"€"},GAU:{l:"Gram altın (24 ayar)",u:"gr"},G22:{l:"Gram altın (22 ayar)",u:"gr"},CEYREK:{l:"Çeyrek altın",u:"adet"}};
 const GOLD=new Set(["GAU","G22","CEYREK"]);
@@ -3531,9 +3617,10 @@ function GoalBox({total,pace}){
 /* Birikimin türlere dağılımı: ince halka, ortada toplam */
 const ASSET_SYM={TRY:"₺",USD:"$",EUR:"€",GAU:"24",G22:"22",CEYREK:"¼"};
 function AssetRing({types,total}){
+  const on=types.find(([t])=>t===bView.ring), pick=t=>()=>{bView.ring=bView.ring===t?"":t;renderBudget()};
   let a=0; const R=52, C=2*Math.PI*R, gap=types.length>1?3:0;
-  return hx`<div class="aring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r=${R} class="abase"/>${types.map(([t,v])=>{const len=v/total*C, el=hx`<circle key=${t} cx="60" cy="60" r=${R} style=${`stroke:${ASSET_COL[t]}`} stroke-dasharray=${`${Math.max(1,len-gap)} ${C}`} stroke-dashoffset=${-a}/>`;a+=len;return el})}</svg>
-    <span><small>Toplam</small><b id="aTotal">${fmt(total)}</b></span></div>`;
+  return hx`<div class="aring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r=${R} class="abase"/>${types.map(([t,v])=>{const len=v/total*C, el=hx`<circle key=${t} class=${on&&on[0]!==t?"dim":null} onClick=${pick(t)} cx="60" cy="60" r=${R} style=${`stroke:${ASSET_COL[t]}`} stroke-dasharray=${`${Math.max(1,len-gap)} ${C}`} stroke-dashoffset=${-a}/>`;a+=len;return el})}</svg>
+    <span><small>${on?ASSET_TYPES[on[0]].l:"Toplam"}</small><b id="aTotal">${fmt(on?on[1]:total)}</b></span></div>`;
 }
 function AssetsBox({total,vals,pace,runway,avgOut}){
   const today=iso(new Date()), f=bView.asset;
@@ -3545,11 +3632,11 @@ function AssetsBox({total,vals,pace,runway,avgOut}){
   const ratesOpen=bView.ratesOpen==null?missing.length>0:bView.ratesOpen;
   return hx`<div class="assets"><section class="bcard">
     <div class="sechead"><h2>Birikimler</h2>${f.open?null:hx`<button class="ghost addbtn" id="aOpen" aria-label="Birikim ekle" onClick=${()=>{f.open=true;renderBudget();$("aName").focus()}}>+ Ekle</button>`}</div>
-    ${vals.length?hx`<div class="atop"><${AssetRing} types=${types} total=${total||1}/><div class="bleg">${types.map(([t,v])=>hx`<span key=${t}><span class="dot" style=${"background:"+ASSET_COL[t]}></span><span>${ASSET_TYPES[t].l}</span><b>%${(v/total*100).toFixed(0)}</b></span>`)}
+    ${vals.length?hx`<div class="atop"><${AssetRing} types=${types} total=${total||1}/><div class="bleg">${types.map(([t,v])=>hx`<button key=${t} data-ring=${t} aria-pressed=${String(bView.ring===t)} onClick=${()=>{bView.ring=bView.ring===t?"":t;renderBudget()}}><span class="dot" style=${"background:"+ASSET_COL[t]}></span><span>${ASSET_TYPES[t].l}</span><b>%${(v/total*100).toFixed(0)}</b></button>`)}
       ${runway?hx`<small id="bRunway">Birikim yeter: <b>${runway.toLocaleString("tr-TR",{maximumFractionDigits:1})} ay</b><br/>aylık gider ${fmt(avgOut)}</small>`:null}</div></div>`:null}
     ${budget.goal||bView.goal?hx`<${GoalBox} total=${total} pace=${pace}/>`:null}
     ${missing.length?hx`<p class="bnote err" id="aMissing"><small class="err">Kuru eksik, toplama katılmadı: ${missing.join(", ")}</small></p>`:null}
-    ${vals.length?hx`<table class="top atab"><tbody>${vals.map(({a,v})=>hx`<tr key=${a.id} data-asset=${a.id}>
+    ${vals.length?hx`<table class="top atab"><tbody>${vals.map(({a,v})=>hx`<tr key=${a.id} data-asset=${a.id} class=${bView.ring===a.type?"on":null}>
       <td class="aico"><span class="cico asym" style=${`--c:${ASSET_COL[a.type]}`} aria-hidden="true">${ASSET_SYM[a.type]}</span></td>
       <td class="anm"><b>${a.name}</b></td>
       <td class="aqty"><input type="text" inputmode="decimal" data-qty value=${fmtNum(a.qty)} aria-label=${a.name+" miktarı"} onChange=${e=>setQty(a,e.target.value)} onKeyDown=${enterBlur}/><span class="pqty">${fmtNum(a.qty)}</span><small title=${a.upd?`Son değişiklik ${toDate(a.upd).toLocaleDateString("tr-TR")}`:null}>${a.type==="TRY"?"":ASSET_TYPES[a.type].u+" · "}${ASSET_TYPES[a.type].l}</small></td>
@@ -4426,13 +4513,13 @@ function render(){
       <div class=${"catrow"+(off?" off":"")}>
         <button class="row" data-cat=${c} aria-expanded=${String(open)} onClick=${()=>{openCats.has(c)?openCats.delete(c):openCats.add(c);render()}}><${CatIcon} c=${c} color=${col[c]}/><span class="nm"><span class="cn">${c}</span> <small>(${allTx.filter(t=>t.cat===c).length})</small>${cmp&&!off?hx` <${Delta} now=${v} prev=${cmp.prev[c]||0} p=${cmp.prevP}/>`:null}${v>0&&!off?hx`<span class="cbar"><i style=${`width:${v/maxCat*100}%`}></i></span>`:null}</span><span class="pct">${v>0&&!off?`%${(v/gross*100).toFixed(1)}`:off?"çıkarıldı":""}</span><b class="amt">${fmt(v)}</b><span class="chev" aria-hidden="true"></span></button>
       </div>
-      ${open?hx`<div class="catlist"><label class="inc" title=${off?"Toplama dahil et":"Toplamdan çıkar"}><input type="checkbox" data-inc=${c} checked=${!off} aria-label=${c+" toplama dahil"} onChange=${e=>{const on=e.target.checked;undoable(on?`${c} toplama dahil edildi`:`${c} toplamdan çıkarıldı`,()=>on?excluded.delete(c):excluded.add(c))}}/><span>Toplama dahil</span></label><${CatMini} td=${td} c=${c} color=${col[c]} p=${isRange?"":p}/>${subs}<table>${c==="Diğer"?groupByDesc(items).map(d=>hx`<${UnkRow} key=${norm(d.desc)} d=${d} catNames=${catNames}/>`)
+      ${open?hx`<div class="catlist"><div class="incrow"><label class="inc" title=${off?"Toplama dahil et":"Toplamdan çıkar"}><input type="checkbox" data-inc=${c} checked=${!off} aria-label=${c+" toplama dahil"} onChange=${e=>{const on=e.target.checked;undoable(on?`${c} toplama dahil edildi`:`${c} toplamdan çıkarıldı`,()=>on?excluded.delete(c):excluded.add(c))}}/><span>Toplama dahil</span></label>${off?null:hx`<button class="linkish inlist" data-list=${c} onClick=${()=>showInList(c)}>Listede ara ›</button>`}</div><${CatMini} td=${td} c=${c} color=${col[c]} p=${isRange?"":p}/>${subs}<table class=${c==="Diğer"?"unk":null}>${c==="Diğer"?groupByDesc(items).map(d=>hx`<${UnkRow} key=${norm(d.desc)} d=${d} catNames=${catNames}/>`)
         :items.map((t,n)=>hx`<${TxRow} key=${t.id||n} t=${t} catOpts=${c==="İadeler ve indirimler"?null:catOpts}/>`)}</table></div>`:null}
     </div>`;
   }),$("cats")));
 
   $("trendCount").textContent=td.cats.length?`(${td.cats.length} kategori)`:"";
-  preact.render(hx`<${Trends} data=${td} colorOf=${colorOf} p=${isRange?"":p}/>`,$("trends"));
+  renderTrends({data:td,colorOf,p:isRange?"":p});
   const years=yearsOf(pastTx);
   $("yearCount").textContent=years.length?`(${years.length} yıl)`:"";
   preact.render(hx`<${YearSummary} spend=${pastTx} years=${years} colorOf=${colorOf}/>`,$("yearSum"));
@@ -4441,8 +4528,8 @@ function render(){
   $("monthsNote").textContent=excluded.size?`${[...excluded].join(", ")} dahil değil`:"";
   const curM=iso(new Date()).slice(0,7);
   const past=Object.entries(byM).sort().filter(([k])=>k<=curM).slice(-12), fut=Object.entries(byM).sort().filter(([k])=>k>curM);
-  const pk=Object.keys(byM).filter(k=>k<=curM).sort(), pi=pk.indexOf(p);
-  preact.render(hx`<${Spark} pts=${(pi>=0&&pi<pk.length-12?pk.slice(Math.max(0,pi-11),pi+1):pk.slice(-12)).map(k=>[k,byM[k]])} sel=${p}/>`,$("spark"));
+  const pk=Object.keys(byM).filter(k=>k<=curM).sort();
+  sparkAt=null; sparkData={pts:sparkKeys(pk,p).map(k=>[k,byM[k]]),sel:p}; renderSpark();
   const realP=new Set(spend.filter(t=>!t.est).map(periodKey)); storyKey=isRange?"":p?(realP.has(p)?p:""):pk.filter(k=>realP.has(k)).at(-1)||""; $("storyBtn").classList.toggle("hide",!(byM[storyKey]>0));
   if(story&&!byM[story.k]&&story.kind==="p")closeStory(); else if(story)renderStory();
   const ms=[...past,...fut], mx=Math.max(...ms.map(m=>m[1]),1);
@@ -4453,10 +4540,12 @@ function render(){
   $("monthsCount").textContent=ms.length?`(${ms.length} dönem)`:"";
   const avgM=past.length?past.reduce((s,m)=>s+m[1],0)/past.length:0, selM=p&&byM[p]!=null?p:(past.at(-1)||[])[0];
   preact.render(ms.length?hx`<div class="mhead"><small>${selM?periodLabel(selM):""}${selM&&selM>curM?" (planlanan taksitler)":""}</small><b>${selM?fmt(byM[selM]):""}</b><small>Ortalama ${fmt(avgM)}</small></div>
-    <div class="mchart" role="list">${avgM?hx`<div class="mavg" style=${`bottom:calc(34px + (100% - 42px) * ${avgM/mx})`} aria-hidden="true"></div>`:null}${ms.map(([k,v])=>hx`<button class=${"mrow"+(k===selM?" sel":"")+(k>curM?" fut":"")} key=${k} role="listitem" title=${`${periodLabel(k)}: ${fmt(v)}`} aria-pressed=${String(k===p)} onClick=${()=>{$("period").value=k;render()}}><span class="mcol"><i style=${`height:${Math.max(2,v/mx*100)}%`}></i></span><span class="ml">${pMonth(k).slice(0,3)}<small>${k.slice(2,4)}</small></span><b class="vh">${fmt(v)}</b></button>`)}</div>`:hx`<small>Tarih sütunu okunamadı.</small>`,$("months"));
+    <div class="mchart" role="list" ref=${initChart} onScroll=${e=>edgeHint(e.currentTarget)}>${avgM?hx`<div class="mavg" style=${`bottom:calc(34px + (100% - 42px) * ${avgM/mx})`} aria-hidden="true"></div>`:null}${ms.map(([k,v])=>hx`<button class=${"mrow"+(k===selM?" sel":"")+(k>curM?" fut":"")} key=${k} role="listitem" title=${`${periodLabel(k)}: ${fmt(v)}`} aria-pressed=${String(k===p)} onClick=${()=>{$("period").value=k;render()}}><span class="mcol"><i style=${`height:${Math.max(2,v/mx*100)}%`}></i></span><span class="ml">${pMonth(k).slice(0,3)}<small>${k.slice(2,4)}</small></span><b class="vh">${fmt(v)}</b></button>`)}</div>`:hx`<small>Tarih sütunu okunamadı.</small>`,$("months"));
 
+  const mch=document.querySelector("#months .mchart"); if(mch&&mch._k!==selM){mch._k=selM;showSel(mch)}
   $("months").classList.toggle("hide",paceOn); $("pace").classList.toggle("hide",!paceOn); $("mSeg").classList.toggle("hide",!ms.length);
   $("mBars").setAttribute("aria-pressed",!paceOn); $("mPace").setAttribute("aria-pressed",paceOn);
+  if(!paceOn||!paceData||paceData.k!==selM)paceAt=null;
   paceData=paceOn&&selM?paceOf(spend.filter(t=>!excluded.has(catOf(t))),selM,pk):null; renderPace();
 
   const byD={}; tx.forEach(t=>{const k=norm(t.desc);byD[k]=byD[k]||{desc:t.desc,sum:0,n:0,cat:t.inst?`Taksit · ${t.sub}`:t.cat,sub:t.sub,col:col[t.cat]||GRAY};byD[k].sum+=t.amt;byD[k].n++});
@@ -4475,7 +4564,8 @@ function render(){
   preact.render(hx`<tbody>${unk.length?unk.map(d=>hx`<${UnkRow} key=${norm(d.desc)} d=${d} catNames=${catNames}/>`):hx`<tr><td><div class="empty"><span class="tick" aria-hidden="true">✓</span><small>Hepsi kategorilendi.</small></div></td></tr>`}</tbody>`,$("unk"));
   const list=txList(tx), lk=[txView.q,txView.cat,txView.sort,txView.dir,p,cardSel].join("|");
   if(lk!==txLimitKey){txLimitKey=lk;if(txLimit!==Infinity)txLimit=TX_PAGE}   /* arama, sıralama ya da dönem değişince baştan */
-  const daySum={}; list.forEach(t=>{daySum[t.date]=(daySum[t.date]||0)+t.amt});
+  const daySum={}; list.forEach(t=>{const k=dayKey(t);daySum[k]=(daySum[k]||0)+t.amt});
+  const dayName=t=>t.inst?`Taksitler${p&&!isRange?"":` · ${periodLabel(periodKey(t),true)}`}`:t.d.toLocaleDateString("tr-TR",{day:"numeric",month:"long",weekday:"long"});
   $("allCount").textContent=list.length===tx.length?`(${tx.length} işlem)`:`(${list.length} / ${tx.length} işlem)`;
   preact.render(hx`<${TagBar} tx=${tx}/>`,$("tagbar"));
   const tc=$("txcat"), cats0=[...new Set(tx.map(t=>t.cat))].sort((a,b)=>a.localeCompare(b,"tr"));
@@ -4483,7 +4573,7 @@ function render(){
   preact.render([hx`<option value="">Tüm kategoriler</option>`,...cats0.map(c=>hx`<option key=${c} value=${c}>${c}</option>`)],tc); tc.value=txView.cat;
   const th=(k,l,cls)=>hx`<th class=${cls} aria-sort=${txView.sort===k?(txView.dir<0?"descending":"ascending"):null}><button class="sortbtn" data-sort=${k} onClick=${()=>{if(txView.sort===k)txView.dir=-txView.dir;else{txView.sort=k;txView.dir=k==="cat"?1:-1}render()}}>${l}${txView.sort===k?(txView.dir<0?" ↓":" ↑"):""}</button></th>`;
   preact.render([hx`<thead key="h"><tr>${th("date","Tarih")}${th("desc","Açıklama")}${th("cat","Kategori")}${th("amt","Tutar","n")}<th></th></tr></thead>`,
-    hx`<tbody key="b">${list.length?list.slice(0,txLimit).map((t,n)=>hx`<${AllRow} key=${t.id||"i"+n} t=${t} catOpts=${catOpts} day=${txView.sort==="date"&&t.d&&(n===0||list[n-1].date!==t.date)?t.d.toLocaleDateString("tr-TR",{day:"numeric",month:"long",weekday:"long"}):null} dsum=${fmt(daySum[t.date]||0)}/>`):hx`<tr><td colspan="5"><div class="empty"><small>Aramaya uyan işlem yok.</small></div></td></tr>`}</tbody>`],$("alltx"));
+    hx`<tbody key="b">${list.length?list.slice(0,txLimit).map((t,n)=>hx`<${AllRow} key=${t.id||"i"+n} t=${t} catOpts=${catOpts} day=${txView.sort==="date"&&t.d&&(n===0||dayKey(list[n-1])!==dayKey(t))?dayName(t):null} dsum=${fmt(daySum[dayKey(t)]||0)}/>`):hx`<tr><td colspan="5"><div class="empty"><small>Aramaya uyan işlem yok.</small></div></td></tr>`}</tbody>`],$("alltx"));
   const rest=list.length-txLimit;
   preact.render(rest>0?hx`<button class="ghost more" id="txMoreBtn" onClick=${()=>{txLimit+=TX_PAGE;render()}}>Daha fazla göster (${rest})</button>`:null,$("txMore"));
   $("alltx").classList.toggle("grouped",txView.sort==="date");
@@ -4502,7 +4592,7 @@ $("run").addEventListener("click",()=>{
   const {added,dup,skipped,ex,pays,refunds,key}=importRows(); save(); $("setup").classList.add("hide"); $("bankHint").classList.add("hide");
   const row=fileRow({name:currentFileName||"Dosya",ok:true,stmt:key||"",warn,bank,added,dup});
   $("msg").innerHTML=`<div class="flist">${row}</div><span class="ok">${added} yeni harcama eklendi.</span> `+(added&&ex.past?`Özette olmayan önceki aylara ${ex.past} taksit hesaplandı. `:"")+(added&&ex.future?`Henüz özeti gelmemiş aylara ${ex.future} taksit planlandı. `:"")+(dup?`${dup} tanesi zaten kayıtlıydı. `:"")+(refunds?`${refunds} iade/indirim harcamalardan düşüldü. `:"")+(pays?`${pays} ödemeniz kaydedildi (harcama sayılmaz, ekstre kontrolünde kullanılır). `:"")+(skipped?`${skipped} satır (gelen para) harcama sayılmadı.`:"")+afterAdd();
-  tab="spend"; render(); showResult();
+  tab="spend"; showImported([key]); render(); showResult();
 });
 $("period").addEventListener("change",render);
 $("pPrev").addEventListener("click",()=>stepPeriod(-1));
