@@ -74,6 +74,8 @@ html[data-size=s]{font-size:16px}
 html[data-size=l]{font-size:21px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#demoBar:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:8px 0;font-size:14px;border-bottom:1px solid currentColor;margin-bottom:10px}
+#demoBar a{margin-left:auto;color:inherit;padding:8px}
 main{max-width:900px;margin:0 auto;padding:24px 16px 64px}
 h1{font-size:var(--fs-l);line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
 h2{font-size:var(--fs-l);margin:40px 0 12px;letter-spacing:-.01em}
@@ -1214,6 +1216,24 @@ body:not(.chartsOpen) #cats .row{min-height:48px}
 #goalBox .pot [data-pot-add]{margin-top:10px}
 .pot summary{line-height:44px;color:var(--acc);font-size:var(--fs-s)}
 @media print{.potForm,#goalBox button{display:none}}
+#planLab:empty,#limitHint:empty{display:none}
+.lab{overflow-wrap:anywhere}
+.lab small,.release{display:block;line-height:1.5}
+.lab details,#netWorth{border-top:1px solid var(--line);margin-top:10px}
+.lab summary,#netWorth summary{cursor:pointer;padding:12px 0 8px;min-height:44px;font-size:var(--fs-s);font-weight:700}
+#netWorth label,.lab label{display:block;margin:8px 0;font-size:var(--fs-s)}
+#netWorth input,.lab :is(input[type=text],select){width:100%;min-width:0;min-height:44px;font-size:var(--fs-m);margin:4px 0}
+.lab label.potrow{display:flex}
+.lab .recCheck{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;min-height:44px;gap:8px}
+.lab .recCheck input{width:20px;height:20px;accent-color:var(--acc);margin:0}
+#cutPct{width:100%;min-height:44px;accent-color:var(--acc);margin:0}
+.lab .estimate{background:var(--field);border-radius:var(--r-m);padding:14px;margin-top:12px}
+.lab .estimate b,.award,.release{color:var(--good)}
+.lab .limitRow{display:block;width:100%;padding:12px 0;margin:0;border-bottom:1px solid var(--line);color:var(--ink);background:none;text-align:left;font-size:var(--fs-s)}
+.lab progress{display:block;accent-color:var(--acc);width:100%;height:10px}
+#limitNotice{width:100%;min-height:44px;overflow-wrap:anywhere}
+.release{margin:8px 0}
+@media print{#planLab,#limitHint,#netWorth{display:none!important}}
 </style>
 <script>
 /* Kütüphaneler dosyanın içinde sıkıştırılmış olarak durur; internetten hiçbir şey indirilmez. */
@@ -1243,6 +1263,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <noscript><div style="background:#2A2208;border:1px solid #F0B93A;color:#F7E3B0;padding:14px 16px;margin:16px;border-radius:var(--r-m);font:16px/1.5 system-ui,sans-serif">
 <b>Bu sayfa şu an çalıştırılamıyor.</b> Dosya bir önizleme penceresinde açılmış (ör. iPhone'daki Dosyalar uygulaması). Sayfayı Safari'de bir web adresinden açın.</div></noscript>
 <main>
+<div id="demoBar" hidden><strong>Örnek veriler</strong> · Kaydedilmez <a class="linkish" href="?">Çıkış</a></div>
 <header class="head">
 <h1 id="pageTitle">Harcama analizi</h1>
 <span class="hright"><details class="viewopt" id="viewOpt"><summary title="Görünüm: tema ve yazı boyutu"><span aria-hidden="true">Aa</span> Görünüm</summary>
@@ -1324,6 +1345,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <div data-screen="spend" id="addCard"></div>
 <div data-screen="spend" class="kpis" id="kpis"></div>
 <div data-screen="spend" id="exclInfo"></div>
+<div data-screen="spend" id="limitHint"></div>
 <div data-screen="spend" id="anom"></div>
 <div data-screen="spend" id="recon"></div>
 <div data-screen="spend" class="viewbar"><h2>Kategoriler</h2><div id="chartTools"><button id="storyBtn" class="ghost" title="Dönemin özetini kart kart göster">Hikâye</button><div class="seg" role="group" aria-label="Dağılım görünümü"><button id="vBar" aria-pressed="true">Çubuk</button><button id="vPie" aria-pressed="false">Pasta</button><button id="vMap" aria-pressed="false">Blok</button></div></div></div>
@@ -1343,6 +1365,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <div id="qOut"></div>
 </div>
 
+<div id="planLab" data-screen="trend"></div>
 <div class="folds">
 <details class="fold" data-screen="trend" id="monthsFold"><summary><span class="chev" aria-hidden="true"></span><h2>Dönemlere göre <small id="monthsCount"></small></h2></summary>
 <details class="help"><summary aria-label="Bilgi"><span class="q" aria-hidden="true">?</span></summary><small>Harcamalar, göründükleri ekstrenin dönemine yazılır. Banka geç işlerse bir harcama sonraki dönemde görünebilir.</small></details>
@@ -1488,7 +1511,8 @@ function downloadData(){
    Yalnızca kaydın kendisi durur ("record"); ilk değişiklikte kendiliğinden yazılır, yalnızca sayfayı açmak hiçbir şey
    yazmaz. Eski sürümün tuttuğu klasör yeri ("dir") bir kez, oradaki kaydı geri getirmek için okunur (OldBox). Adı sayfanın adresini içerir: önizleme canlı kaydı ezmez.
    Okuma, depo yoksa oluşturmaz; bağlantı her işlemden sonra kapanır. */
-const DB_NAME="harcama-app:"+location.href.split(/[?#]/)[0].replace(/index\.html$/,"");
+const demoMode=new URLSearchParams(location.search).get("ornek")==="1";
+const DB_NAME=(demoMode?"ornek:":"harcama-app:")+location.href.split(/[?#]/)[0].replace(/index\.html$/,"");
 function dbOp(mode,fn){
   return new Promise((res,rej)=>{
     let rq,out; try{rq=indexedDB.open(DB_NAME,1)}catch(e){rej(e);return}
@@ -1511,7 +1535,7 @@ const dbErr=e=>e&&e.name==="QuotaExceededError"?"cihazda yer kalmadı":e&&(e.nam
 /* Tarayıcıdaki kayıt. on: yazılabiliyor; rev: depodaki sürüm (başka sekme değiştirdiyse üzerine yazılmaz); dirty: son yedekten
    beri değişti; why: yazılamıyorsa nedeni; bad: depodaki kayıt okunamadı (sorulmadan üzerine yazılmaz) */
 const mem={on:false,rev:null,savedAt:"",backupAt:"",dirty:false,pending:0,note:"",why:"",bad:false,kept:false};
-const hasData=()=>!!(history.length||budget.items.length||budget.assets.length||budget.pots?.length);
+const hasData=()=>!!(history.length||budget.items.length||budget.assets.length||budget.pots?.length||budget.debt!=null||budget.limits?.length);
 let memQ=Promise.resolve();
 function memIdle(){return memQ}
 function storeRecord(o={}){
@@ -1554,6 +1578,7 @@ async function refreshFromStore(){
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshFromStore()});
 window.addEventListener("focus",refreshFromStore);
 async function memForget(){
+  if(demoMode)return;
   if(!confirm("Tüm verileriniz silinsin mi? Bu işlem geri alınamaz."+(mem.dirty||!mem.on?"\n\nYedeklenmemiş değişiklikleriniz var.":"")))return;
   await memQ; const was=mem.on; mem.on=false;
   try{await dbDrop()}catch(e){mem.on=was;mem.note="Silinemedi: "+dbErr(e)+".";renderMem();return}
@@ -1577,7 +1602,7 @@ async function restoreRecord(d){
 }
 /* Başka cihazın yedeğindeki eksikler eklenir; bu cihazdaki hiçbir seçim değişmez, silinen bir şey olmaz. Aynı işlem aynı kimliği taşır */
 function mergeRecord(d){
-  const n0=history.filter(t=>!t.est).length, before=snapshot(), size=()=>JSON.stringify([budget.items.length,budget.assets.length,Object.keys(statements).length,Object.keys(notes).length,Object.keys(overrides).length,$("rules").value.length,budget.pots,!!budget.save]);
+  const n0=history.filter(t=>!t.est).length, before=snapshot(), size=()=>JSON.stringify([budget.items.length,budget.assets.length,Object.keys(statements).length,Object.keys(notes).length,Object.keys(overrides).length,$("rules").value.length,budget.pots,budget.limits,budget.debt,!!budget.save]);
   const s0=size(), b=normBudget(d.budget), byId=new Map(history.map(t=>[t.id,t]));
   dropImportUndo();
   for(const [k,S] of Object.entries(d.statements||{})){if(!S||typeof S!=="object")continue;const key=stKey(stDate(k),S.card);if(!statements[key])statements[key]={...S};else if(S.paid)statements[key].paid=true}
@@ -1604,6 +1629,11 @@ function mergeRecord(d){
     const combined=local.entries.concat(g.entries.filter(e=>!seen.has(e.id)));
     if(potValid(combined))local.entries=combined;
   }
+  for(const l of b.limits||[]){
+    const ls=budget.limits||(budget.limits=[]);
+    if(!ls.some(x=>x.name===l.name))ls.push(l);
+  }
+  if(b.debt!=null&&budget.debt==null)budget.debt=b.debt;
   if(b.save&&!budget.save)budget.save=b.save;
   migrate(); expandInstallments(); parseRules();
   const n=history.filter(t=>!t.est).length-n0;
@@ -1666,6 +1696,7 @@ function RecordInfo(){
     <div class="membtns"><button id="memBackup" class="ghost" onClick=${downloadData}>Yedek indir</button><button id="memRestore" class="ghost" onClick=${pickBackup}>Yedekten geri yükle</button><button id="memMerge" class="ghost" onClick=${pickMerge}>Yedekle birleştir</button><button id="memOff" class="ghost danger" onClick=${memForget}>Tüm verileri sil</button></div>`;
 }
 function renderMem(){
+  if(demoMode){$("recCard").hidden=true;return}
   if(!window.preact)return;
   const start=appReady&&!history.length&&tab==="spend";
   preact.render(start?hx`<${OldBox} start/>`:null,$("oldBox")); preact.render(start?hx`<${StartBox}/>`:null,$("startBox"));
@@ -1677,7 +1708,7 @@ function readRecord(text){
 }
 function applyData(d){
   history=d.history||[];statements=d.statements||{};excluded=new Set(d.excluded||[]);viewMode=d.viewMode||"bar";overrides=d.overrides||{};lastMap=d.lastMap||null;
-  notes=d.notes||{};dismissed=new Set(d.dismissed||[]);removedDefaults=new Set(d.removedDefaults||[]);budget=normBudget(d.budget);bView.goal=bView.entry=null;
+  notes=d.notes||{};dismissed=new Set(d.dismissed||[]);removedDefaults=new Set(d.removedDefaults||[]);budget=normBudget(d.budget);simulation=null;bView.goal=bView.entry=null;
   closedCards=Object.fromEntries(Object.entries(d.closedCards&&typeof d.closedCards==="object"?d.closedCards:{}).filter(([,v])=>typeof v==="string"));
   if(d.prefs){prefs={...prefs,...d.prefs};applyPrefs()}
   /* Kayıtlı kurallara, yeni sürümde eklenen kategori ve anahtar kelimeleri ekle */
@@ -1733,14 +1764,14 @@ function applyImport(plan,sel){
   sel.conflicts.forEach(i=>{overrides[plan.conflicts[i].desc]=plan.conflicts[i].theirs});
 }
 function updateHistInfo(){
-  $("tbWhere").textContent=mem.on?"✓ Kayıtlı":"Kaydedilemiyor";
+  $("tbWhere").textContent=demoMode?"Örnek":mem.on?"✓ Kayıtlı":"Kaydedilemiyor";
   $("tbCount").textContent=`${history.filter(t=>!t.est).length} işlem kayıtlı · ${Object.keys(statements).length} ekstre`;
   if(!history.length){$("histInfo").textContent="Henüz kayıt yok";return}
   const ds=history.map(t=>t.date).filter(Boolean).sort();
   $("histInfo").textContent=`${history.length} işlem kayıtlı`+(ds.length?`, ${toDate(ds[0]).toLocaleDateString("tr-TR")} – ${toDate(ds.at(-1)).toLocaleDateString("tr-TR")}`:"");
 }
 /* Yedek açma ya da silme: önceki kayıttan hiçbir şey (ekstre listesi dahil) yenisine taşınmasın */
-function resetData(){bView.goal=bView.entry=null;history=[];excluded=new Set();statements={};closedCards={};overrides={};lastMap=null;notes={};dismissed=new Set();removedDefaults=new Set();budget=normBudget();$("rules").value=DEFAULT_RULES}
+function resetData(){simulation=null;bView.goal=bView.entry=null;history=[];excluded=new Set();statements={};closedCards={};overrides={};lastMap=null;notes={};dismissed=new Set();removedDefaults=new Set();budget=normBudget();$("rules").value=DEFAULT_RULES}
 $("clr").addEventListener("click",async()=>{
   if(!confirm("Tüm işlemler silinsin mi? Bu işlem geri alınamaz.\n\nKategoriler, bütçe ve birikimler korunur."))return;
   history=[];statements={};await save();render();$("msg").textContent="İşlemler silindi. Özetleri yeniden yükleyebilirsiniz; kategori seçimleriniz korundu.";
@@ -3103,6 +3134,128 @@ function Delta({now,prev,p,label}){
   return hx`<span class=${"delta "+(d>0?"up":"down")} title=${tip}>${d>0?"▲":"▼"} %${Math.abs(d)}</span>`;
 }
 /* Düzenli ödemeler: aynı yer (merchantKey), en az 3 dönemde, tipik tutarın ±%15'i içinde. Taksit, ödeme, iade ve tahminler hariç. */
+/* Simülasyon cihazda geçicidir. Seçili ödemeyi kategori indiriminden önce
+   ayır, böylece aynı işlem iki defa tasarruf olarak sayılmaz. */
+let simulation=null;
+function planData(m,repeats=detectRecurring()){
+  const tx=history.filter(t=>periodKey(t)===m&&!t.est&&!t.kind&&t.amt>0&&!excluded.has(catOfTx(t)));
+  const categories=new Map(), recurring=new Map();
+  const active=new Map(repeats.filter(r=>!r.gone).map(r=>[r.key,r]));
+  for(const t of tx){
+    const cat=catOfTx(t), key=merchantKey(t.desc);
+    const c=categories.get(cat)||{name:cat,cents:0,variable:0};
+    c.cents+=Math.round(t.amt*100);
+    if(!t.inst){
+      const value=Math.round(t.amt*100);
+      c.variable+=value;
+      if(active.has(key)){
+        const r=recurring.get(key)||{key,desc:active.get(key).desc,cents:0,byCat:new Map(),up:active.get(key).up};
+        r.cents+=value;r.byCat.set(cat,(r.byCat.get(cat)||0)+value);recurring.set(key,r);
+      }
+    }
+    categories.set(cat,c);
+  }
+  return {cats:[...categories.values()].sort((a,b)=>b.cents-a.cents),rec:[...recurring.values()].sort((a,b)=>b.cents-a.cents)};
+}
+function simResult({cats,rec},s){
+  let cents=0,base=cats.find(c=>c.name===s.cat)?.variable||0;
+  for(const r of rec)if(s.skip.has(r.key)){cents+=r.cents;base-=r.byCat.get(s.cat)||0}
+  return {amount:(cents+Math.round(base*s.pct/100))/100,base:base/100};
+}
+/* Aynı kartların dört ardışık ekstresi varsa, tek seferde en çok
+   fark yaratabilecek kategoriyi önceki üç dönemle karşılaştır. */
+function risingCategory(m,choices){
+  if(!choices.length)return null;
+  const periods=[0,-1,-2,-3].map(k=>shiftMonth(m+"-01",k).slice(0,7));
+  const cards=cardCoverage().filter(c=>periods.some(p=>c.months.has(p)));
+  if(!cards.length||cards.some(c=>!periods.every(p=>c.months.has(p))))return null;
+  const previous=periods.slice(1).map(p=>new Map(planData(p,[]).cats.map(c=>[c.name,c.variable])));
+  return choices.map(c=>{
+    const values=previous.map(period=>period.get(c.name)||0);
+    const avg=Math.round(values.reduce((sum,v)=>sum+v,0)/3),diff=c.variable-avg;
+    if(values.filter(Boolean).length<2||diff<=0)return null;
+    return {name:c.name,diff,pct:Math.max(5,Math.round(diff/c.variable*20)*5)};
+  }).filter(Boolean).sort((a,b)=>b.diff-a.diff)[0];
+}
+function refreshPlan(repeats){
+  if(tab!=="trend"||!history.length)return;
+  const p=$("period").value, m=isMonth(p)?p:defaultBudgetMonth();
+  const data=planData(m,repeats), choices=data.cats.filter(c=>c.variable);
+  if(!simulation||simulation.m!==m)simulation={m,skip:new Set(),cat:"",pct:0,limit:"",raw:"",err:""};
+  const s=simulation;
+  if(!choices.some(c=>c.name===s.cat))s.cat=choices[0]?.name||"";
+  const {amount,base}=simResult(data,s),bm=monthBudget(m),sg=saveTarget(bm);
+  const rise=bm.partial||s.skip.size?null:risingCategory(m,choices);
+  const limits=budget.limits||[];
+  const names=[...new Set([...data.cats.map(c=>c.name),...limits.map(x=>x.name),...rules.map(r=>r.cat),"Diğer","Taksitler"])];
+  const selectLimit=n=>{s.limit=n;s.raw=String(limits.find(x=>x.name===n)?.v??"").replace(".",",");s.err=""};
+  if(!names.includes(s.limit))selectLimit(names[0]);
+  const save=del=>{
+    const v=potMoney(s.raw)/100;
+    if(!del&&!v){s.err="Geçerli bir limit girin.";refreshPlan();return}
+    s.err="";
+    undoable(del?"Limit kaldırıldı":"Limit kaydedildi",()=>{
+      budget.limits=limits.filter(x=>x.name!==s.limit);
+      if(!del)budget.limits.push({name:s.limit,v});else s.raw="";
+    });
+  };
+  const display=()=>{const r=simResult(data,s);
+    if($("cutLabel")) $("cutLabel").textContent="%"+s.pct;
+    $("planResult").textContent=bankAmount(r.amount)+" / ay";
+    $("planAnnual").textContent=bankAmount(Math.round(r.amount*1200)/100)+" / yıl";
+    $("planGap").textContent=!sg||bm.partial?"":r.amount>=sg.miss?"Aynı gelir ve giderlerle hedef bütçeye sığar.":`Hedef için ${bankAmount(Math.round((sg.miss-r.amount)*100)/100)} daha gerekir.`;
+  };
+  preact.render(hx`<section class="bcard lab">
+    <h2>Tasarruf planı</h2><small>${monthName(m)} · Tüm kartlar ve nakit · Kayıtlı harcamalar</small>
+    ${bm.partial?hx`<p class="coverage">Ekstre eksik. Tutarlar henüz kesinleşmedi.</p>`:null}
+    <details id="simulate"><summary>Abonelikler ve tasarruf</summary>
+      <p>Hangi ödemelerden vazgeçebilirsin?</p>
+      <small>En az üç dönemde benzer tutarda tekrarlanan ödemeler. Seçimin yalnızca hesaplama içindir.</small>
+      ${data.rec.length?data.rec.map(r=>hx`<label key=${r.key} class="recCheck"><input type="checkbox" data-skip checked=${s.skip.has(r.key)}
+        onChange=${e=>{if(e.target.checked)s.skip.add(r.key);else s.skip.delete(r.key);refreshPlan()}}/>
+        <span>${r.desc}${r.up?hx`<small class="bwarn">Son ödemede artış</small>`:null}</span><b>${bankAmount(r.cents/100)}</b></label>`):hx`<p class="empty">Bu dönemde eşleşen ödeme yok.</p>`}
+      ${rise?hx`<button class="limitRow" id="tryCut" onClick=${()=>{s.cat=rise.name;s.pct=rise.pct;refreshPlan();$("cutCat").scrollIntoView({block:"center"})}}>
+        <b>${rise.name}</b> · Son 3 ayın ortalamasından ${bankAmount(rise.diff/100)} fazla
+        <small>%${rise.pct} azaltmayı dene ›</small></button>`:null}
+      ${choices.length?hx`<label>Azaltmak istediğin kategori<select id="cutCat" value=${s.cat} onChange=${e=>{s.cat=e.target.value;refreshPlan()}}>
+        ${choices.map(c=>hx`<option key=${c.name} value=${c.name}>${c.name}</option>`)}
+      </select></label>
+      <label class="potrow" for="cutPct"><span>${bankAmount(base)} üzerinden azalt</span><b id="cutLabel">%${s.pct}</b></label>
+      <input type="range" min="0" max="100" step="5" id="cutPct" value=${s.pct} onInput=${e=>{s.pct=+e.target.value;display()}}/>
+      <small>Taksitler ve yukarıda seçtiğin ödemeler kategori hesabına tekrar girmez.</small>`:null}
+      <div class="estimate" aria-live="polite"><small>Aynı harcamalar tekrarlanırsa olası tasarruf</small>
+        <div class="potrow"><b id="planResult">${bankAmount(amount)} / ay</b><span id="planAnnual"></span></div>
+        <small id="planGap"></small></div>
+    </details>
+    <details id="limits"><summary>Aylık kategori limitleri ${limits.length?"("+limits.length+")":""}</summary>
+      <small>Her ay için geçerli. İadeler düşülmeden önceki harcamaları izler.</small>
+      ${limits.map(l=>{
+        const spent=(data.cats.find(c=>c.name===l.name)?.cents||0)/100;
+        return hx`<button key=${l.name} class="limitRow" onClick=${()=>{selectLimit(l.name);refreshPlan();$("limitAmount").focus()}}>
+          <div class="potrow"><b>${l.name}</b><span>${bankAmount(spent)} / ${bankAmount(l.v)}</span></div>
+          <progress value=${spent} max=${l.v} aria-label=${l.name}></progress>
+          <small>${bankAmount(Math.round(Math.abs(spent-l.v)*100)/100)} ${spent>l.v?"aşıldı":"kaldı"}</small></button>`;
+      })}
+      <div class="potForm"><label>Kategori<select id="limitCat" value=${s.limit} onChange=${e=>{selectLimit(e.target.value);refreshPlan()}}>
+      ${names.map(n=>hx`<option key=${n} value=${n}>${n}</option>`)}</select></label>
+      <label>Aylık limit (TL)<input type="text" inputmode="decimal" id="limitAmount" value=${s.raw} onInput=${e=>{s.raw=e.target.value}}/></label>
+      ${s.err?hx`<small role="alert" class="err">${s.err}</small>`:null}
+      <div class="potrow"><button id="limitSave" onClick=${()=>save(false)}>Kaydet</button>
+        ${limits.some(l=>l.name===s.limit)?hx`<button class="ghost" id="limitRemove" onClick=${()=>save(true)}>Kaldır</button>`:null}</div></div>
+    </details>
+  </section>`,$("planLab"));
+  display();
+}
+function limitNotice(m){
+  if(!isMonth(m)||cardSel||!budget.limits?.length)return null;
+  const used=planData(m,[]).cats;
+  const alerts=budget.limits.map(l=>({...l,spent:(used.find(c=>c.name===l.name)?.cents||0)/100})).filter(l=>l.spent>=l.v*.8).sort((a,b)=>b.spent/b.v-a.spent/a.v);
+  if(!alerts.length)return null;
+  const a=alerts[0];
+  return hx`<button class="coverage" id="limitNotice" onClick=${()=>{setTab("trend");$("limits").open=true;$("limits").scrollIntoView({block:"start"})}}>
+    ${a.name} · Limit %${Math.floor(a.spent/a.v*100)} · ${alerts.length>1?alerts.length+" kategori":"Limitleri gör"} ›</button>`;
+}
+
 function detectRecurring(){
   const today=iso(new Date()).slice(0,7);
   const real=history.filter(t=>!t.kind&&!t.inst&&!t.est&&t.amt>0);
@@ -3370,6 +3523,10 @@ function InstCal({up}){
   const ks=Object.keys(by).sort().slice(0,12), ser=instSeries();
   return hx`<div class="instcal">
     <div class="ihero"><small>Toplam kalan</small><b>${fmt(up.reduce((s,t)=>s+t.amt,0))}</b><span class="pill">${ser.length} devam eden taksit${ser.length?` · ${pMonthDa(ser.reduce((a,x)=>x.endP>a?x.endP:a,ser[0].endP))} bitiyor`:""}</span></div>
+    ${ks.map(k=>{
+      const ended=up.filter(t=>periodKey(t)===k&&t.inst?.n===t.inst?.m).reduce((n,t)=>n+t.amt,0);
+      return ended?hx`<small class="release" key=${k}>${monthName(shiftMonth(k+"-01",1).slice(0,7))} itibarıyla biten taksitlerden aylık ${bankAmount(ended)} serbest kalır.</small>`:null;
+    })}
     <div class="imonths">${ks.map((k,i)=>{const b=by[k];return hx`<div class=${"mrow"+(i===0?" now":"")} key=${k}><span>${periodLabel(k,true)}</span><b>${fmt(b.v)}</b><small>${b.n} taksit</small>${b.end.length?hx`<small class="iend" title=${b.end.join(", ")}>${b.end.length} seri biter</small>`:null}</div>`})}</div>
     ${ser.length?hx`<h3>Devam eden taksitler</h3>${(serAll?ser:ser.slice(0,SER_MAX)).map(x=>hx`<div class="iser" key=${x.key}>
       <div class="ihead"><${CatIcon} c=${x.cat} color=${catColor(x.cat)}/><div class="iname"><${AnBtn} desc=${x.desc}/><small>${x.m} taksit · toplam ${fmt(x.total)}</small></div><b>${fmt(x.amt)}<small>/ay</small></b></div>
@@ -3461,10 +3618,12 @@ function normBudget(b){
   const assets=(Array.isArray(b.assets)?b.assets:[]).filter(a=>a&&ASSET_TYPES[a.type]).map(a=>({id:String(a.id||uid()),name:String(a.name||"").trim()||ASSET_TYPES[a.type].l,type:a.type,qty:num(a.qty),upd:typeof a.upd==="string"?a.upd:""}));
   const rates={}; for(const k of Object.keys(ASSET_TYPES)){const r=b.rates&&b.rates[k];if(k!=="TRY"&&r&&num(r.v)>0)rates[k]={v:num(r.v),date:typeof r.date==="string"?r.date:"",...(r.auto===true?{auto:true}:{})}}
   /* bankLast: hesap özetinin en son okunduğu gün (yalnızca tarih; hareketler kaydedilmez) */
+  const limits=(Array.isArray(b.limits)?b.limits:[]).filter(l=>l&&typeof l.name==="string"&&l.name&&num(l.v)>0).map(l=>({name:l.name,v:num(l.v)}));
+  const debt=typeof b.debt==="number"&&Number.isFinite(b.debt)&&b.debt>=0?b.debt:null;
   const pots=normalizePots(b);
   /* save: her ay gelirin yüzde kaçı biriktirilsin; yüzde değişince önceki aylar eskisiyle kalır */
   const sv=(Array.isArray(b.save)?b.save:[]).filter(x=>x&&isMonth(x.from)&&validPct(+x.p)).map(x=>({from:x.from,p:+x.p})).sort((x,y)=>x.from.localeCompare(y.from));
-  return {items,assets,rates,...(pots.length?{pots}:{}),...(sv.length?{save:sv}:{}),...(/^\d{4}-\d{2}-\d{2}$/.test(b.bankLast)?{bankLast:b.bankLast}:{})};
+  return {items,assets,rates,...(limits.length?{limits}:{}),...(debt!=null?{debt}:{}),...(pots.length?{pots}:{}),...(sv.length?{save:sv}:{}),...(/^\d{4}-\d{2}-\d{2}$/.test(b.bankLast)?{bankLast:b.bankLast}:{})};
 }
 /* Türkçe yazılmış tutar: "45.000" (binlik nokta), "1.234,56", "41,5", "₺15000" */
 function parseMoney(v){
@@ -4391,6 +4550,19 @@ function SaveRow({bm,sg}){
     ${sg.known?hx`<span class="pill" id="sState">${sg.ok?(bm.hasStmt?"Bütçe yeterli":"Tahminen yeterli"):saveText(sg,bm)}</span>`:null}<span class="chev" aria-hidden="true"></span>
     <small>${fmt(sg.target)}${sg.limit>0?` · harcama sınırı ${fmt(sg.limit)}${sg.known&&sg.free>=.5?` · ${fmt(sg.free)} pay var`:""}`:""}</small></button>`;
 }
+function NetWorth({combined,missingRate}){
+  const debt=budget.debt;
+  const save=()=>{
+    const input=$("debtValue"), raw=input.value.trim(), v=raw==="0"?0:potMoney(raw)/100;
+    if(raw&&v===0&&raw!=="0"){input.setCustomValidity("Geçerli bir tutar girin.");input.reportValidity();return}
+    undoable("Borç güncellendi",()=>{if(raw)budget.debt=v;else delete budget.debt});
+  };
+  return hx`<details id="netWorth"><summary>Net varlık ${debt==null?"hesapla":missingRate?"· kur eksik":"· "+bankAmount(Math.round((combined-debt)*100)/100)}</summary>
+    <small>Diğer varlıklar ve kumbaralar toplamından girdiğin toplam borç düşülür. Kart borcunu da bu tutara ekle. Ekstreler otomatik düşülmez.</small>
+    <label>Güncel toplam borç (TL)<input id="debtValue" type="text" inputmode="decimal" value=${debt==null?"":fmtNum(debt)} onInput=${e=>e.target.setCustomValidity("")}/></label>
+    <button class="ghost" id="debtSave" onClick=${save}>Kaydet</button>
+  </details>`;
+}
 function BudgetTab(){
   if(!rateFetch.state&&needRates()){rateFetch={state:"queued"};setTimeout(fetchRates,0)}
   const now=iso(new Date()).slice(0,7), months=budgetMonths();
@@ -4403,7 +4575,7 @@ function BudgetTab(){
   const past=all.filter(x=>x.m<=now), withStmt=past.filter(x=>x.hasStmt&&!x.partial);
   const outs=(withStmt.length?withStmt:past.filter(x=>x.fixed)).slice(-6), avgOut=outs.length?outs.reduce((s,x)=>s+x.fixed+x.card,0)/outs.length:0;
   const saved=savedIn(m), combined=Math.round((total+potTotal())*100)/100, missingRate=vals.some(x=>x.v==null);
-  /* hedefi ve ekstresi olan son 6 ay */
+  /* Gelire bağlı birikim hedefi olan son 6 ay */
   const kept=past.filter(x=>saveTarget(x)).slice(-6), okN=kept.filter(x=>savedIn(x.m)>=saveTarget(x).target).length;
   const kpiT=k=>()=>{bView.kpi=bView.kpi===k?null:k;renderBudget()};
   const cards=[{label:"Gelir",value:fmt(bm.income),sub:`${budget.items.filter(i=>i.kind==="income"&&amtAt(i,m)).length} kalem`,id:"bIncome",title:"Bu ayın gelir kalemlerini listele",cls:bView.kpi==="income"?"on":"",onClick:kpiT("income")},
@@ -4431,6 +4603,8 @@ function BudgetTab(){
       </button>
       <small>${periodLabel(m,true)} · Net ayırdığım <b>${bankAmount(saved)}</b>${sg? saved>=sg.target?" · ✓ Hedef tamam":` · Hedefe ${bankAmount(Math.round((sg.target-saved)*100)/100)} kaldı`:""}</small>
       ${sg?hx`<progress max=${sg.target} value=${Math.max(0,saved)} aria-label="Gerçekleşen birikim"></progress>`:null}
+      ${okN>0?hx`<small class="award">★ ${okN} ay birikim hedefine ulaştın</small>`:null}
+      <${NetWorth} combined=${combined} missingRate=${missingRate}/>
     </section>
     <${DailyCard} bm=${bm}/>
     ${bView.kpi?hx`<${KpiItems} kind=${bView.kpi} m=${m}/>`:null}
@@ -4841,6 +5015,8 @@ function render(){
   preact.render(hx`<tbody>${all.slice(0,10).map(d=>hx`<tr key=${d.desc}><td class="tdot"><${CatIcon} c=${d.cat.replace(/^Taksit · /,"")} color=${d.col}/></td><td><${AnBtn} desc=${d.desc}/><br/><small>${d.cat}, ${d.n} işlem</small><div class="mbar" aria-hidden="true"><span style=${`width:${Math.max(0,d.sum/topMax*100)}%;background:${d.col}`}></span></div></td><td class="n"><b>${fmt(d.sum)}</b></td></tr>`)}</tbody>`,$("top"));
   $("topCount").textContent=all.length?`(${Math.min(10,all.length)} yer)`:"";
   const rec=detectRecurring(), recActive=rec.filter(r=>!r.gone);
+  refreshPlan(rec);
+  preact.render(limitNotice(p),$("limitHint"));
   $("recurCount").textContent=rec.length?`(${recActive.length} · aylık ${fmt(recActive.reduce((s,r)=>s+r.med,0))})`:"";
   preact.render(hx`<tbody>${rec.length?rec.map(r=>hx`<${RecurRow} key=${r.key} r=${r}/>`):hx`<tr><td><div class="empty"><small>Henüz düzenli ödeme yok</small></div></td></tr>`}</tbody>`,$("recur"));
 
@@ -4977,7 +5153,29 @@ function closeSharePreview(){const pv=$("sharePreview");pv.innerHTML="";pv.class
 $("rules").value=DEFAULT_RULES;
 render();
 /* Açılış: tarayıcıdaki kayıt hazır gelir. Depo okunamazsa üzerine yazılmaz; uygulama yine çalışır, değişiklikte neden yazılamadığını söyler */
+/* Demo bellekte başlar ve sekme yenilendiğinde sıfırlanır. Cihazdaki kayıt okunmaz. */
+function exampleRecord(){
+  const month=k=>shiftMonth(iso(new Date()),k).slice(0,7), from=month(-3), now=month(0);
+  const rows=[-3,-2,-1,0].flatMap(k=>{
+    const m=month(k);
+    return [["MIGROS",[2650,4200,3250,4600][k+3]],["NETFLIX",250],["SPOTIFY",100],
+      ["SHELL",[1400,2300,850,1550][k+3]],["YEMEKSEPETİ",[1150,1730,2540,3100][k+3]]]
+      .map(([desc,amt],i)=>({id:m+"-"+i,date:m+"-0"+(i+1),stmt:m+"-12",desc,amt}));
+  });
+  rows.push({id:"taksit",date:now+"-06",stmt:now+"-12",desc:"TEKNOSA",amt:1200,inst:{n:1,m:3,total:3600}});
+  return {history:rows,prefs:{theme:"naruto",palette:"konoha",size:"m"},budget:{
+    items:[{name:"Maaş",kind:"income",amts:[{from,v:45000}]},{name:"Kira",kind:"expense",amts:[{from,v:15500}]}],
+    save:[{from,p:25}],limits:[{name:"Market",v:5000}],
+    pots:[{name:"Acil durum",target:80000,entries:[{id:"acil",m:from,cents:3000000,initial:true}]},
+          {name:"Tatil",target:24000,due:month(5),entries:[{id:"gecen",m:month(-1),cents:450000},{id:"bu",m:now,cents:300000}]}]}};
+}
 window.bootReady=(async()=>{
+  if(demoMode){
+    try{await window.libsReady}finally{document.body.classList.remove("booting")}
+    $("demoBar").hidden=false;
+    applyData(exampleRecord());appReady=true;
+    fillPeriods();$("period").value=iso(new Date()).slice(0,7);openRecord();return;
+  }
   let got, t; const wait=new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error("zaman aşımı")),4000)});
   try{
     got=await Promise.race([dbGet("record"),wait]);

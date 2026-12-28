@@ -3566,6 +3566,55 @@ def plan_kumbaralar(b, info):
     eq(a.ev("document.body.scrollWidth<=innerWidth"),True)
     a.close()
 
+@test
+def plan_tasarruf_limit_borc(b, info):
+    a = App(b, width=375)
+    gorsel_kayit(a, budget={"assets":[{"name":"Vadeli","type":"TRY","qty":50000}]})
+    a.screen("trend")
+    a.pg.click("#simulate summary")
+    a.pg.locator("label.recCheck", has_text="NETFLIX").locator("input").check()
+    a.pg.select_option("#cutCat", a.ev("categorize('NETFLIX')"))
+    a.pg.locator("#cutPct").fill("100")
+    eq(a.text("#planResult"),"₺200 / ay", "aynı ödeme iki kez sayılmaz")
+    a.pg.click("#limits summary")
+    a.pg.select_option("#limitCat", "Market")
+    a.pg.fill("#limitAmount", "8.000")
+    a.pg.click("#limitSave")
+    a.screen("spend")
+    assert "Market" in a.text("#limitNotice")
+    a.pg.click("#limitNotice")
+    assert a.ev("$('limits').open")
+    a.screen("budget")
+    a.pg.click("#netWorth summary"); a.pg.fill("#debtValue","13.000"); a.pg.click("#debtSave")
+    assert "₺37.000" in a.text("#netWorth")
+    a.pg.wait_for_function("!mem.pending")
+    a.reload()
+    eq(a.ev("[budget.limits[0].v,budget.debt]"),[8000,13000])
+    a.close()
+
+@test
+def plan_ornek_ayri(b, info):
+    a = App(b, width=375, touch=True)
+    a.ev("()=>{budget.debt=123;return storeRecord()}")
+    a.pg.goto(a.url+"?ornek=1"); a.ready()
+    assert a.pg.is_visible("#demoBar") and a.ev("!mem.on && budget.debt==null")
+    a.screen("trend")
+    a.pg.click("#simulate summary")
+    assert "Yemek siparişi" in a.text("#tryCut")
+    a.pg.click("#tryCut")
+    eq(a.text("#planResult"),"₺1.240 / ay")
+    a.pg.locator("#cutPct").fill("0")
+    assert a.pg.locator(".recCheck").count() == 2
+    a.pg.locator(".recCheck input").first.check()
+    assert "₺250" in a.text("#planResult")
+    a.screen("budget")
+    assert a.pg.is_visible("#daily")
+    eq(a.ev("potTotal()"),37500)
+    a.ev("()=>{budget.debt=999;save()}")
+    a.pg.click("#demoBar a"); a.ready()
+    eq(a.ev("[budget.debt,history.length]"),[123,0])
+    a.close()
+
 def main():
     only = sys.argv[1:]
     print("Sentetik PDF'ler üretiliyor…")

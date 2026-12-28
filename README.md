@@ -8,7 +8,7 @@ A single-file web tool that analyzes credit card statements and bank exports **e
 - Dosyalar hiçbir sunucuya gönderilmez; tüm okuma ve hesaplama tarayıcıda yapılır. Sayfa açıldıktan sonra internet kapatılsa da çalışır.
 - Ağ kilidi: sayfadaki güvenlik kuralı (`Content-Security-Policy`, `connect-src`) yalnızca kur servisinin iki sabit dosyasına (aşağıdaki istisna) bağlantıya izin verir. Kilit sunucuya değil tam dosya adresine açıktır: aynı sunuculardaki başka bir dosyaya da, başka hiçbir adrese de bağlantı kurulamaz; kod istese bile ekstre ve kayıt verisi dışarı gidemez.
 - **Tek istisna, kurlar:** Birikim sekmesinde döviz/altın birikimi varsa, internet açıkken günlük kurlar sabit bir dosyadan okunur: önce jsDelivr'den (`cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json`), oraya ulaşılamazsa aynı dosyanın yedek adresinden (`latest.currency-api.pages.dev/v1/currencies/usd.json`). Bu isteğe hiçbir veriniz eklenmez, ama servis IP adresinizi ve uygulamayı ne zaman açtığınızı görebilir. İnternet yoksa kayıtlı son kurlar kullanılır; kurları elle de girebilirsiniz. Ağ kilidi bu iki dosya dışındaki her yere kapalıdır.
-- Harcamalarınız **bu sitenin tarayıcınızdaki kendi deposunda** durur ve kendiliğinden hatırlanır; klasör ya da dosya seçilmez, hiçbir yere gönderilmez. O cihazı ve tarayıcıyı kullanan herkes görebilir; "Daha fazla → Tüm verileri sil" ile kaldırılır. Bunun dışında tarayıcıda yalnızca uygulamanın kendi dosyaları (sayfa, ikonlar) bulunur.
+- Harcamalarınız **bu sitenin tarayıcınızdaki kendi deposunda** durur ve kendiliğinden hatırlanır; klasör ya da dosya seçilmez, hiçbir yere gönderilmez. O cihazı ve tarayıcıyı kullanan herkes görebilir; "Ayarlar → Tüm verileri sil" ile kaldırılır. Bunun dışında tarayıcıda yalnızca uygulamanın kendi dosyaları (sayfa, ikonlar) bulunur.
 - PDF şifreleri sadece sayfa açıkken bellekte tutulur.
 - `.gitignore`, ekstre ve kayıt dosyalarının yanlışlıkla depoya girmesini engeller. **Bu depoya asla gerçek ekstre veya `harcama-verisi.json` eklemeyin.**
 
@@ -16,9 +16,11 @@ Files are never uploaded anywhere; parsing and calculations run in the browser, 
 
 ## Kullanım / Usage
 
+Canlı adresin sonuna `?ornek=1` ekleyerek dosya yüklemeden deneyebilirsiniz. Örnek mod cihazdaki kaydı okumaz ve değişiklikleri saklamaz. **Çıkış** ile normal kayda dönün. Her önizleme adresinin kaydı ayrıdır.
+
 - Canlı sayfayı açın, "Dosya seç" ile ekstrenizi ekleyin. Hepsi bu: harcamalarınız sonraki açılışlarda hazır gelir. Bilgisayarda da telefonda da aynıdır (iOS 16.4+).
 - **Eski sürümden geçiş:** Önceden klasör seçtiyseniz aynı tarayıcıda "Önceki harcamalarınız bulundu" çıkar; "Geri yükle"ye basın. Çıkmazsa "Yedekten geri yükle" ile `harcama-verisi.json` dosyanızı bir kez seçin.
-- **Yedek (isteğe bağlı):** "Daha fazla" ekranındaki "Yedek indir". Tarayıcı verilerini temizlerseniz harcamalarınız da silinir; cihazlar kendiliğinden eşitlenmez. Başka cihaza geçmek için yedeği orada "Yedekten geri yükle" ile açın.
+- **Yedek (isteğe bağlı):** "Ayarlar" ekranındaki "Yedek indir". Tarayıcı verilerini temizlerseniz harcamalarınız da silinir; cihazlar kendiliğinden eşitlenmez. Başka cihaza geçmek için yedeği orada "Yedekten geri yükle" ile açın.
 - **iPhone:** Önce ana ekrana ekleyip oradan kullanın; Safari uzun süre açılmayan sitelerin kayıtlarını silebilir ve ana ekrandaki uygulama ayrı kayıt tutar.
 - **Telefona uygulama olarak kurma (internetsiz çalışır):** Canlı sayfayı bir kez açın ve ana ekrana ekleyin: iPhone'da Safari → *Paylaş → Ana Ekrana Ekle*, Android'de Chrome → *⋮ → Uygulamayı yükle / Ana ekrana ekle*. Bundan sonra ikondan açılır, uçak modunda da çalışır. İnternet varken açıldığında yeni sürüm kendiliğinden alınır; dosya paylaşmaya gerek yoktur.
 - Dosyaya iPhone'daki Dosyalar uygulamasından dokunmak önizleme açar ve sayfa çalışmaz; canlı adresi kullanın.
@@ -30,8 +32,8 @@ Files are never uploaded anywhere; parsing and calculations run in the browser, 
 
 **Görünüm**
 - Açık tema (varsayılan), koyu, "Oto" (telefonun ayarına uyar) ve dört renk seçeneğiyle "Naruto" teması; küçük / normal / büyük yazı. Seçiminiz hatırlanır.
-- Naruto seçiliyken Konoha (turuncu dalgalar), Akatsuki (koyu zemin ve kırmızı bulutlar), Susanoo (mor geometrik desen) veya Chakra (mavi halkalar) seçilebilir. Telefonda ilk açılışta **Görünüm**, kart ekstresi ekledikten sonra **Daha fazla → Görünüm** kullanılır.
-- Telefonda altta, bilgisayarda solda menü: Özet, İşlemler, Aylar, Birikim, Daha fazla.
+- Naruto seçiliyken Konoha (turuncu dalgalar), Akatsuki (koyu zemin ve kırmızı bulutlar), Susanoo (mor geometrik desen) veya Chakra (mavi halkalar) seçilebilir. Telefonda ilk açılışta **Görünüm**, kart ekstresi ekledikten sonra **Ayarlar → Görünüm** kullanılır.
+- Telefonda altta, bilgisayarda solda menü: Özet, İşlemler, Analiz, Birikim, Ayarlar.
 - Simgeli, ince satırlar; uzun listeler parça parça açılır. Kategori değiştirmek için alttan açılan büyük düğmeler; işlemler gün gün.
 
 **Okuma**
@@ -55,11 +57,16 @@ Files are never uploaded anywhere; parsing and calculations run in the browser, 
 **Son eklenenler**
 - Son ödeme günü ve asgari tutar ekstreden okunur, Özet'te görünür; "Ödendi" ile kalkar.
 - "+ Harcama" ile nakit harcama elle eklenir.
-- Birikim'de aylara göre kalan grafiği, gelecek ayların tahmini, birikim dağılımı ve birikim hedefi. Aylık hedef: gelirin istediğiniz yüzdesini biriktirmek için kart sınırı ve tutup tutmadığı.
-- Aylar'da harcama takvimi.
+- Özet, harcama tutarını ve kategorileri gösterir. Grafikler düğmesiyle ayrıntıları açıp kapatabilirsiniz.
+- Analiz → Abonelikler ve tasarruf bölümünde en az üç dönemde benzer tutarla tekrarlanan ödemeler listelenir. Aynı kartların dört ardışık ekstresi varsa önceki üç dönem ortalamasına göre harcaması en çok artan kategoriyi de görebilirsiniz. Vazgeçmek istediğiniz ödemeleri ve bir kategori için azaltma oranını seçebilirsiniz. Hesaplama, seçili ayın tüm kart ve nakit harcamalarını kullanır. Ay seçilmemişse son kayıtlı dönem esas alınır. Yıllık tahmin aynı tutarın 12 ay tekrarlanacağını varsayar. Seçimler abonelikleri iptal etmez.
+- Analiz → Aylık kategori limitleri bölümünde TL cinsinden sınır belirleyebilirsiniz. Tüm kartlar için tek ay seçiliyken %80 kullanımda Özet'te uyarı çıkar. Limitler iadeler öncesi harcamaları izler.
+- Analiz'de harcama takvimi ve biten taksitlerin etkisi.
 - "Yedekle birleştir" iki cihazın kaydını birleştirir; "Excel'e aktar" dosyayı cihazda üretir.
 
 **Birikim ve bütçe** (ayrı sekme)
+- Günlük limit, gelirden sabit giderleri, kayıtlı harcamaları ve aylık birikim hedefi ile fiilen ayrılan tutarın büyük olanını düşer. Kalan tutarı bugün dahil kalan günlere böler. Eksik kart ekstresi saptanırsa kesin limit gösterilmez.
+- Birikim → Kumbaralar → + Kumbara ile ayrı hedefler açabilirsiniz. Başlangıç bakiyesi aylık birikime dahil edilmez. Sonraki girişlerden çekimler düşülür. Eski tek hedefin adı ve tutarı korunur. Hedefe ayırdığınız tutarı kendiniz girin.
+- Kumbara bakiyeleri diğer varlıklara eklenir. Aynı parayı iki yere girmeyin. Net varlık için güncel toplam borcu kartlar dahil elle girin. Kur eksikse kesin toplam gösterilmez.
 - Sabit aylık gelir (maaş) ve sabit giderler (kira, aidat); zam/kira artışı o aydan itibaren geçerli olur, geçmiş aylar değişmez
 - Her ay için gelir − sabit giderler − o ayın ekstresi = kalan; aylara göre tablo, gelecek aylar planlı taksitlerle tahmini; kartla ödenen sabit gider iki kez düşülmez
 - Vadesiz hesap özetinden (PDF, Excel, CSV) düzenli gelir ve giderleri (maaş, kira, aidat) bulma; öneriler onaylanınca eklenir, hesap hareketleri kaydedilmez, kart ödemeleri atlanır, kira artışı tutar değişikliği olarak önerilir; önerilmeyen hareketler de nedeniyle listelenir ve oradan eklenebilir, yön yanlış okunduysa elle çevrilir
