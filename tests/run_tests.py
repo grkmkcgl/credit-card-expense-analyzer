@@ -3386,6 +3386,29 @@ def ozet_grafigine_dokununca_sayfa_kaymaz(b, info):
     eq(a.errors, []); a.close()
 
 
+@test
+def takvimde_taksitler(b, info):
+    """Takvimin altında dönemin taksitleri: toplam, liste ve alındığı gün; günlerin tutarı değişmez."""
+    a = App(b, width=360); a.import_("k_temmuz.pdf"); a.open_fold("calFold")
+    eq(a.text("#calInst").replace("\n", " "), "Taksitler 1 taksit ₺1.000"); eq(a.pg.locator("#cal .calins>div").count(), 0, "liste kapalı")
+    a.pg.click("#calInst"); a.pg.wait_for_timeout(100); t = a.text("#cal"); assert "MEDIAMARKT" in t and "4/6 · alış 15 Mar 2026" in t, t
+    a.ev("()=>{prefs.size='l';applyPrefs();render()}"); eq(a.ev("[...document.querySelectorAll('.calins span>small')].filter(e=>e.getBoundingClientRect().right>e.parentElement.getBoundingClientRect().right+1||e.scrollWidth>e.clientWidth).length"), 0, "büyük yazıda tarih kesilmez")
+    # güne dokununca liste kapanır; kesim gününün tutarına taksit girmez
+    a.pg.click("#cal [data-day='2026-07-26']"); a.pg.wait_for_timeout(100); t = a.text("#cal"); assert "₺300" in t and "MEDIAMARKT" not in t, t
+    # gelecek dönemde tahmini taksit de aynı alışveriş gününü gösterir
+    a.period("2026-08"); a.pg.click("#calInst"); a.pg.wait_for_timeout(100); assert "5/6 · alış 15 Mar 2026" in a.text("#cal"), a.text("#cal")
+    eq(a.ev("document.documentElement.scrollWidth-innerWidth"), 0); eq(a.errors, []); a.close()
+    # banka her ay işlem tarihini basıyorsa alışveriş günü sanılmaz; ilk taksit biliniyorsa onun tarihi kullanılır
+    a = App(b, width=390); S = lambda n, pd: {"id": f"s{n}", "date": f"2026-0{5+n}-26", "stmt": f"2026-0{5+n}-26", "pdate": pd, "desc": "KOLTUK", "amt": 500, "inst": {"n": n, "m": 6, "total": 3000}}
+    a.ev("d=>{applyData(d);openRecord()}", {"history": [S(3, "2026-08-10")]}); a.period("2026-08"); a.open_fold("calFold"); a.pg.click("#calInst"); a.pg.wait_for_timeout(100)
+    t = a.text("#cal"); assert "3/6" in t and "alış" not in t, t
+    a.ev("d=>{applyData(d);openRecord()}", {"history": [S(1, "2026-06-10"), S(3, "2026-08-10")]}); a.period("2026-08"); a.pg.wait_for_timeout(100)
+    if not a.pg.locator("#calInst[aria-expanded=true]").count(): a.pg.click("#calInst"); a.pg.wait_for_timeout(100)
+    assert "3/6 · alış 10 Haz 2026" in a.text("#cal"), a.text("#cal")
+    # toplamdan çıkarılınca satır da kalkar
+    a.ev("()=>{excluded.add('Taksitler');render()}"); eq(a.pg.locator("#calInst").count(), 0); eq(a.errors, []); a.close()
+
+
 def main():
     only = sys.argv[1:]
     print("Sentetik PDF'ler üretiliyor…")

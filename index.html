@@ -1004,7 +1004,7 @@ summary:not(:has(.chev,.q,h2)){list-style-position:inside}#rateMore>summary::mar
 .cday{position:relative;margin:0;padding:0;height:40px;border-radius:var(--r-m);background:color-mix(in srgb,var(--acc) var(--h,0%),var(--field));color:var(--ink);font-weight:600;font-size:var(--fs-s);line-height:1.1}
 .cday small{display:block;font-size:var(--fs-xs);color:inherit;font-weight:500}.cday:disabled{opacity:1;color:var(--muted);font-weight:400}
 .l1{--h:14%}.l2{--h:28%}.l3{--h:42%}.l4{--h:78%}.l5{--h:100%}.cday:is(.l4,.l5){color:var(--accInk)}.cday.today{box-shadow:inset 0 0 0 1.5px var(--muted)}.cday.on{outline:2px solid var(--ink);outline-offset:1px}
-.calsel{margin-top:10px}.calsel p{display:flex;justify-content:space-between;margin:0 0 4px}.calsel>div{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.calsel>div span:not(.cico){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.calsel .cico{width:28px;height:28px}.calsel .cico svg{width:16px;height:16px}
+:is(.calsel,.calins){margin-top:10px}:is(.calsel,.calins) p{display:flex;justify-content:space-between;margin:0 0 4px}:is(.calsel,.calins)>div{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}:is(.calsel,.calins)>div span:not(.cico){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:is(.calsel,.calins) .cico{width:28px;height:28px}:is(.calsel,.calins) .cico svg{width:16px;height:16px}
 }
 @media screen and (max-width:640px){
 .bhero.paint{margin:0 -16px;padding:14px 16px 10px;border-radius:0 0 var(--r-l) var(--r-l)}
@@ -1101,6 +1101,7 @@ body.story-open{overflow:hidden}
 /* 12. adım: dokunulabilir grafikler */
 @media screen{
 .spark,.tbars{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer}
+#calInst{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:8px 0;min-height:44px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);text-align:left}#calInst small{flex:1;color:var(--muted);font-weight:400}#calInst[aria-expanded=true] .chev{transform:rotate(90deg)}.calins div span>small{display:block;white-space:normal;color:var(--muted)}
 html{-webkit-tap-highlight-color:transparent}button:active{opacity:.75}   /* telefon tarayıcısının mavi dokunma kutusu yerine */
 :is(.spark,.tbars,.pbox):focus-visible{outline:3px solid var(--mustard);outline-offset:4px;border-radius:var(--r-s)}
 .spark.live>i{transition:none;box-shadow:0 0 0 7px var(--line)}
@@ -3128,7 +3129,15 @@ const pMonth=k=>{const [y,m]=k.split("-");return new Date(y,m-1).toLocaleDateStr
 /* "Kasım'da", "Aralık'ta", "Eylül'de": ay adına bulunma eki */
 const pMonthDa=k=>pMonth(k)+["'ta","'ta","'ta","'da","'ta","'da","'da","'ta","'de","'de","'da","'ta"][+k.split("-")[1]-1];
 /* Harcama takvimi: seçili dönemin günleri, koyuluk = o günün harcaması (taksit ve iadeler hariç). Güne dokununca o günün işlemleri */
-let calDay="";
+let calDay="";   /* açık gün; CAL_INST = taksit listesi açık */
+const CAL_INST="taksit";
+/* Taksitin satın alındığı gün. Banka her ay işlem tarihini basıyorsa o tarih alışveriş günü değildir: ilk ekstrenin kesiminden
+   (5 gün pay) sonraki tarih kabul edilmez, serinin öbür satırlarına bakılır; tek bir tarih kalmıyorsa boş döner */
+function boughtOn(t){
+  const ok=x=>{if(!x.pdate)return "";const d=toDate(shiftMonth(x.stmt||x.date,1-x.inst.n));d.setDate(d.getDate()+5);return x.pdate<=iso(d)?x.pdate:""};
+  const own=ok(t); if(own)return own;
+  const all=[...new Set(history.filter(x=>x.inst&&sameInst(x,t)).map(ok).filter(Boolean))]; return all.length===1?all[0]:"";
+}
 function calRange(p){
   const st=Object.keys(statements).concat(history.filter(t=>t.stmt&&!t.est).map(t=>t.stmt)).map(stDate).filter(k=>stmtMonth(k)===p).sort().at(-1);
   const day=(d,n)=>{const x=toDate(d);x.setDate(x.getDate()+n);return iso(x)};
@@ -3148,11 +3157,13 @@ function CalHeat({tx,p}){
   tx.forEach(t=>{if(!t.inst&&!t.kind&&t.date>=a&&t.date<=b)(by[t.date]=by[t.date]||[]).push(t)});
   for(const d=toDate(a);iso(d)<=b&&days.length<62;d.setDate(d.getDate()+1))days.push(iso(d));
   const sum=d=>(by[d]||[]).reduce((s,t)=>s+t.amt,0), mx=Math.max(1,...days.map(sum)), today=iso(new Date()), pad=(toDate(a).getDay()+6)%7;
+  const inst=tx.filter(t=>t.inst&&periodKey(t)===p).sort((x,y)=>y.amt-x.amt), iOpen=calDay===CAL_INST;
   const sel=by[calDay]?calDay:"", items=sel?by[sel].slice().sort((x,y)=>y.amt-x.amt):[], full=d=>toDate(d).toLocaleDateString("tr-TR",{day:"numeric",month:"long",weekday:"long"});
   return hx`<div class="cal"><small class="calper">${periodLabel(p).replace(/ \(kesim.*/,"")} · en yoğun gün ${fmt(mx>1?mx:0)}</small>
     <div class="calgrid">${["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"].map(x=>hx`<small key=${x} class="calh">${x}</small>`)}${Array.from({length:pad},(_,i)=>hx`<i key=${"b"+i}></i>`)}
       ${days.map((d,i)=>{const v=sum(d), l=v>0?Math.max(1,Math.ceil(Math.sqrt(v/mx)*5)):0;return hx`<button key=${d} data-day=${d} class=${`cday l${l}${d===sel?" on":""}${d===today?" today":""}`} disabled=${!l} title=${`${full(d)}: ${fmt(v)}`} aria-label=${`${full(d)}: ${fmt(v)}`} aria-pressed=${l?String(d===sel):null} onClick=${()=>{calDay=d===sel?"":d;render()}}>${+d.slice(8)}${i===0||d.slice(8)==="01"?hx`<small>${toDate(d).toLocaleDateString("tr-TR",{month:"short"})}</small>`:null}</button>`})}</div>
-    ${sel?hx`<div class="calsel"><p><b>${full(sel)}</b><b>${fmt(sum(sel))}</b></p>${items.map(t=>hx`<div key=${t.id}><${CatIcon} c=${catOfTx(t)} color=${catColor(catOfTx(t))}/><span>${t.desc}</span><b>${fmt(t.amt)}</b></div>`)}</div>`:null}</div>`;
+    ${sel?hx`<div class="calsel"><p><b>${full(sel)}</b><b>${fmt(sum(sel))}</b></p>${items.map(t=>hx`<div key=${t.id}><${CatIcon} c=${catOfTx(t)} color=${catColor(catOfTx(t))}/><span>${t.desc}</span><b>${fmt(t.amt)}</b></div>`)}</div>`:null}
+    ${inst.length?hx`<div class="calins"><button id="calInst" aria-expanded=${String(iOpen)} onClick=${()=>{calDay=iOpen?"":CAL_INST;render()}}><b>Taksitler</b><small>${inst.length} taksit</small><b>${fmt(inst.reduce((s,t)=>s+t.amt,0))}</b><span class="chev" aria-hidden="true"></span></button>${iOpen?inst.map(t=>{const d=boughtOn(t);return hx`<div key=${t.id}><${CatIcon} c=${categorize(t.desc)} color=${catColor(categorize(t.desc))}/><span>${t.desc}<small>${t.inst.n}/${t.inst.m}${d?` · alış ${toDate(d).toLocaleDateString("tr-TR",{day:"numeric",month:"short",year:"numeric"})}`:""}</small></span><b>${fmt(t.amt)}</b></div>`}):null}</div>`:null}</div>`;
 }
 /* Açılan kategorinin son 6 dönemi; sütuna dokununca o dönem seçilir */
 function CatMini({td,c,color,p}){
