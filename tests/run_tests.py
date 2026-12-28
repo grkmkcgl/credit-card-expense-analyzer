@@ -1179,7 +1179,7 @@ def yedekle_birlestir(b, info):
     birlestir(yedek)
     eq(a.ev("Object.keys(statements).sort()"), ["2026-08-26", "2026-08-26|5678", "2026-09-26"], "eksik ekstre gelir")
     eq(a.ev("Object.keys(statements).map(k=>Math.round(reconDiff(k)*100))"), [0, 0, 0], "hepsi tutar, çift satır yok")
-    eq(a.ev("[overrides[norm('SHELL ORNEK ANKARA TR')],budget.items.length,budget.items[0].amts[0].v,budget.goal.name,notes['E|x']]"), ["Ulaşım", 1, 8000, "Tatil", "#pazar"], "buradaki seçim kazanır")
+    eq(a.ev("[overrides[norm('SHELL ORNEK ANKARA TR')],budget.items.length,budget.items[0].amts[0].v,budget.pots[0].name,notes['E|x']]"), ["Ulaşım", 1, 8000, "Tatil", "#pazar"], "buradaki seçim kazanır")
     assert "işlem eklendi" in a.text("#toast"), a.text("#toast")
     n = a.ev("history.length"); birlestir(yedek); eq(a.ev("history.length"), n); assert "yeni bir şey yok" in a.text("#toast"), a.text("#toast")
     birlestir('{"type":"kategoriler","rules":""}'); assert "okunamadı" in a.text("#msg"); eq(a.ev("history.length"), n)
@@ -1214,17 +1214,17 @@ def birikim_yeni_gorunum(b, info):
         seg = a.ev("[...document.querySelectorAll('.flow i')].map(e=>getComputedStyle(e).backgroundColor)")
         dots = a.ev("['#bFixed small','#bCardKpi small','.bhero h2'].map(q=>getComputedStyle(document.querySelector(q),'::before').backgroundColor)")
         eq(len(set(seg)), 3, f"{th}: parçalar ayrı renk"); eq(dots, seg, f"{th}: noktalar parçalarla aynı renk")
-    a.ev("()=>{prefs.theme='light';applyPrefs()}"); eq(a.pg.locator("#gOpen").count(), 0, "birikim yokken hedef düğmesi yok")
+    a.ev("()=>{prefs.theme='light';applyPrefs()}"); assert a.pg.is_visible("#gOpen"), "sıfırdan hedef açılabilir"
     eq(a.ev("[...document.querySelectorAll('.lchart button')].map(e=>e.dataset.lm)")[-4:], ["2026-09", "2026-10", "2026-11", "2026-12"], "son aylar ve 3 aylık tahmin")
     a.pg.click(".lchart [data-lm='2026-10']"); a.pg.wait_for_timeout(100); eq(a.ev("$('bMonth').value"), "2026-10", "sütun ayı seçer")
     assert "taksit" in a.text("#bStatus") and "₺1.688 harcama" in a.text("#bStatus"), a.text("#bStatus")
     a.pg.click("#bPrev"); a.pg.wait_for_timeout(100); eq(a.text("#bLeft"), "₺27.350", "‹ önceki ay")
     a.ev("()=>{budget.items[0].amts=[{from:'2026-01',v:16000}];render()}"); assert a.pg.locator(".lchart .sel.neg").count() == 1 and "aşıldı" in a.text("#bRate"), "açık veren ay çizginin altında"
     a.ev("()=>{budget.items[0].amts=[{from:'2026-01',v:45000}];budget.assets=[{id:'x',name:'Vadesiz',type:'TRY',qty:60000,upd:''}];render()}")
-    eq(a.text("#gOpen"), "+ Birikim hedefi"); a.pg.click("#gOpen"); a.pg.click("#gSave"); assert "Hedef tutarını" in a.text("#budget"); a.pg.fill("#gName", "Tatil"); a.pg.fill("#gTarget", "150.000"); a.pg.click("#gSave"); a.pg.wait_for_timeout(150)
-    t = a.text("#goalBox"); assert "%40" in t and "₺90.000 kaldı · tahmini" in t and "Ocak 2027" in t, t   # ayda ~28.1 bin → 4 ay
-    a.ev("()=>{const s=snapshot();applyData(JSON.parse(s));render()}"); eq(a.ev("budget.goal"), {"name": "Tatil", "target": 150000}, "saklanır")
-    assert "Tatil" not in a.ev("shareSnapshot()"); a.pg.click("#goalBox button"); a.pg.click("#gDel"); a.pg.wait_for_timeout(100); assert a.pg.is_visible("#gOpen")
+    eq(a.text("#gOpen"), "+ Kumbara"); a.pg.click("#gOpen"); a.pg.click("#gSave"); assert "Hedef tutarını" in a.text("#budget"); a.pg.fill("#gName", "Tatil"); a.pg.fill("#gTarget", "150.000"); a.pg.click("#gSave"); a.pg.wait_for_timeout(150)
+    t = a.text("#goalBox"); assert "%0" in t and "₺150.000 kaldı" in t, t
+    a.ev("()=>{const s=snapshot();applyData(JSON.parse(s));render()}"); eq(a.ev("budget.pots.map(g=>[g.name,g.target])"), [["Tatil",150000]])
+    assert "Tatil" not in a.ev("shareSnapshot()"); a.pg.click("[data-edit-pot]"); a.pg.click("#gDel"); a.pg.wait_for_timeout(100); assert a.pg.is_visible("#gOpen")
     assert not a.errors, a.errors
     a.close()
 
@@ -1242,21 +1242,21 @@ def aylik_biriktirme_hedefi(b, info):
     # Ağustos'tan itibaren %20: 45.000 − 15.000 − 9.000 = 21.000 kart sınırı
     a.pg.select_option("#bMonth", "2026-08"); a.pg.click("#sOpen"); a.pg.click("[data-sp='10']"); W(); eq(a.text("#sAmt"), "ayda ₺4.500"); a.pg.click("[data-sp='20']"); a.pg.click("#sSave"); W()
     eq(a.ev("budget.save"), [{"from": "2026-08", "p": 20}]); eq(a.text("#bLeft"), "₺28.500", "hedef kalanı değiştirmez")
-    eq(a.text("#sRow small"), "₺9.000 · kart sınırı ₺21.000 · ₺19.500 boş"); eq(a.text("#sState"), "✓ Tuttu"); eq(a.text("#sStreak"), "2 ayın 2'si tuttu")
+    eq(a.text("#sRow small"), "₺9.000 · harcama sınırı ₺21.000 · ₺19.500 pay var"); eq(a.text("#sState"), "Bütçe yeterli"); eq(a.text("#sStreak"), "2 ayın 0'ı tuttu")
     assert "sonrası" in a.text("#toast") and "%20'si" in a.text("#toast"), a.text("#toast")
     # Eylül'den itibaren %65: 29.250 hedef, 27.350 kalan → 1.900 eksik; Ağustos eskisi gibi
     a.pg.select_option("#bMonth", "2026-09"); a.pg.click("#sRow"); a.pg.fill("#sPct", "65"); a.pg.press("#sPct", "Enter"); W()
-    eq(a.text("#sState"), "₺1.900 eksik"); eq(a.text("#sRow small"), "₺29.250 · kart sınırı ₺750"); eq(a.text("#sStreak"), "2 ayın 1'i tuttu")
+    eq(a.text("#sState"), "₺1.900 eksik"); eq(a.text("#sRow small"), "₺29.250 · harcama sınırı ₺750"); eq(a.text("#sStreak"), "2 ayın 0'ı tuttu")
     x = a.ev("()=>{const f=document.querySelector('.flow').getBoundingClientRect(),k=document.querySelector('.fmark').getBoundingClientRect();return (k.x+k.width/2-f.x-3)/(f.width-6)}"); assert abs(x - .35) < .01, x
     eq(a.ev("[...document.querySelectorAll('.lchart button')].filter(e=>e.querySelector('em')).map(e=>e.dataset.lm)"), ["2026-08", "2026-09", "2026-10", "2026-11", "2026-12"], "yalnızca hedefli aylar")
     a.pg.select_option("#bMonth", "2026-10"); W(); assert a.text("#sState").startswith("tahmini ₺"), a.text("#sState")
-    a.pg.select_option("#bMonth", "2026-08"); W(); assert "%20" in a.text("#sRow") and a.text("#sState") == "✓ Tuttu", a.text("#sRow")
+    a.pg.select_option("#bMonth", "2026-08"); W(); assert "%20" in a.text("#sRow") and a.text("#sState") == "Bütçe yeterli", a.text("#sRow")
     a.pg.select_option("#bMonth", "2026-07"); W(); assert a.pg.is_visible("#sOpen"), "önceki aylar etkilenmez"
     # sabit gider hedefe yer bırakmıyorsa kart sınırı yazılmaz
     a.ev("()=>{bView.month='2026-09';budget.save[1].p=70;render()}"); eq(a.text("#sRow small"), "₺31.500"); a.ev("()=>{budget.save[1].p=65;render()}")
     # Özet aynı sonucu gösterir
     a.screen("spend"); a.period("2026-09"); assert "₺45.000 gelirden · hedef ₺1.900 eksik" in a.text("#kpiLeft"), a.text("#kpiLeft")
-    a.period("2026-08"); assert "hedef ✓" in a.text("#kpiLeft"), a.text("#kpiLeft")
+    a.period("2026-08"); assert "hedef bütçeye sığıyor" in a.text("#kpiLeft"), a.text("#kpiLeft")
     # saklanır, paylaşımda yok; bozuk değerler ayıklanır, eski dosya açılır
     a.ev("()=>{const s=snapshot();applyData(JSON.parse(s));render()}"); eq(a.ev("budget.save"), [{"from": "2026-08", "p": 20}, {"from": "2026-09", "p": 65}])
     assert '"save"' not in a.ev("shareSnapshot()"); eq(a.ev("normBudget({save:[{from:'x',p:20},{from:'2026-01',p:95},{from:'2026-02',p:'15'},null]}).save"), [{"from": "2026-02", "p": 15}])
@@ -1879,7 +1879,7 @@ def birikim_varliklar_ve_kur(b, info):
     gau = a.ev("budget.assets.find(x=>x.type==='GAU').id")
     a.pg.click(f"[data-asset='{gau}'] [data-del]"); a.pg.wait_for_timeout(100); eq(a.text("#aTotal"), "₺154.250", "vazgeçince kalır")
     a.pg.click(f"[data-asset='{gau}'] [data-del]"); a.pg.wait_for_timeout(120); eq(a.text("#aTotal"), "₺112.250", "silindi")
-    assert "Birikim yeter" in a.text("#bRunway"), "birikim / ortalama gider"
+    assert "Diğer varlıklar yeter" in a.text("#bRunway"), "birikim / ortalama gider"
     # 22 ayar gram altın: ayrı tür, kendi kuru
     a.pg.click("#aOpen"); assert "Gram altın (22 ayar)" in a.text("#aType"), a.text("#aType")
     add("Bilezik 22", "G22", "20")
@@ -3535,6 +3535,35 @@ def plan_gunluk_limit(b, info):
     eq(a.ev("dailyPlan(monthBudget('2026-08'))"), None)
     eq(a.ev("dailyPlan({...monthBudget('2026-09'),partial:true}).limit"), None)
     eq(a.ev("dailyPlan({...monthBudget('2026-09'),left:-1}).limit"), 0)
+    a.close()
+
+@test
+def plan_kumbaralar(b, info):
+    a = App(b, width=375, touch=True)
+    a.screen("budget")
+    for name in ("Acil durum", "Tatil"):
+        a.pg.click("#gOpen")
+        a.pg.fill("#gName", name); a.pg.fill("#gTarget", "30.000")
+        a.pg.fill("#gDue", "2027-02"); a.pg.click("#gSave")
+    def entry(i, value, kind):
+        a.pg.locator("[data-pot-add]").nth(i).click()
+        a.pg.select_option("#potKind", kind); a.pg.fill("#potValue", value); a.pg.click("#potSave")
+        a.pg.wait_for_timeout(120)
+    entry(0,"30.000","initial")
+    assert "Hedefe ulaşıldı" in a.pg.locator(".pot").first.inner_text()
+    assert "₺30.000 kaldı" in a.pg.locator(".pot").last.inner_text()
+    entry(1,"2.100,50","in")
+    entry(1,"100,50","out")
+    eq(a.ev("[savedIn('2026-09'),potTotal()]"), [2000,32000])
+    entry(1,"3.000","out")
+    assert "yetersiz" in a.text("#goalBox")
+    a.pg.wait_for_function("!mem.pending")
+    a.reload(); a.screen("budget")
+    eq(a.ev("[savedIn('2026-09'),potTotal()]"), [2000,32000])
+    a.ev("()=>mergeRecord(JSON.parse(snapshot()))")
+    eq(a.ev("potTotal()"),32000)
+    assert "Tatil" not in a.ev("shareSnapshot()")
+    eq(a.ev("document.body.scrollWidth<=innerWidth"),True)
     a.close()
 
 def main():
