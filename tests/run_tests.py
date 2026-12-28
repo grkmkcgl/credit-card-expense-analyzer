@@ -3615,6 +3615,67 @@ def plan_ornek_ayri(b, info):
     eq(a.ev("[budget.debt,history.length]"),[123,0])
     a.close()
 
+@test
+def plan6_cubuk_ve_liste(b, info):
+    a = App(b, width=375, touch=True)
+    pg=a.pg
+    pg.goto(a.url+"?ornek=1"); a.ready()
+    pg.tap("#demoTests summary"); pg.locator("#demoTests input").first.check()
+    eq(a.text("#testScore"),"1 / 11")
+    pg.tap("#demoTests summary")
+    pg.tap("#chartToggle")
+    for sel in ("#vPie","#vMap","#vBar"):
+        pg.tap(sel)
+        eq(pg.locator("#cats .cbar").count(), 5 if sel=="#vBar" else 0)
+    pg.wait_for_timeout(550)
+    bars=a.ev("[...document.querySelectorAll('#cats .cbar')].map(e=>[e.offsetWidth,e.firstChild.getBoundingClientRect().width/e.getBoundingClientRect().width])")
+    eq(len(set(w for w,_ in bars)),1)
+    for (_,ratio),amount in zip(bars,[4600,3100,1550,1200,350]):
+        assert abs(ratio-amount/10800)<.001
+    a.screen("trend")
+    pg.locator("#months .mrow").nth(2).tap()
+    assert "₺6.990" in a.text("#months .mhead")
+    a.close()
+
+
+@test
+def plan6_kur_tetikleme(b, info):
+    a=App(b,width=375,touch=True)
+    pg=a.pg
+    calls=[]
+    def serve(route):
+        calls.append(1)
+        route.fulfill(status=200, headers=CORS, json=KUR)
+    pg.route(RATE_JSD,serve)
+    a.screen("budget")
+    pg.tap("#rateFold > summary")
+    eq(len(calls),0)
+    assert pg.is_disabled("#rateRefresh")
+    pg.tap("#rateAdd")
+    eq(pg.input_value("#aType"),"USD")
+    pg.fill("#aQty","10"); pg.tap("#aAdd")
+    pg.wait_for_function("rateFetch.state==='ok'")
+    eq(len(calls),1)
+    pg.fill("#rate-USD","40"); pg.press("#rate-USD","Enter")
+    pg.tap("#rateFold > summary"); pg.wait_for_timeout(150)
+    pg.tap("#rateFold > summary"); pg.wait_for_timeout(400)
+    eq(len(calls),2)
+    eq(a.ev("budget.rates.USD.v"),40)
+    eq(a.text("#aTotal"),"₺400")
+    a.close()
+
+
+@test
+def plan6_eski_hedef(b, info):
+    a=App(b,width=390)
+    a.ev("""()=>{applyData({budget:{goal:{name:"Tatil",target:30000},assets:[{type:"TRY",qty:12000}]}});setTab('budget')}""")
+    assert "Eski hedefin aktarıldı" in a.text("#goalBox")
+    a.ev("()=>{applyData(JSON.parse(snapshot()));render()}")
+    eq(a.ev("[budget.pots.length,budget.pots[0].target,potTotal()]"),[1,30000,0])
+    assert "₺12.000" in a.text("#savingSummary")
+    a.close()
+
+
 def main():
     only = sys.argv[1:]
     print("Sentetik PDF'ler üretiliyor…")

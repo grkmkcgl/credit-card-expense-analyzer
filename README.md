@@ -16,7 +16,7 @@ Files are never uploaded anywhere; parsing and calculations run in the browser, 
 
 ## Kullanım / Usage
 
-Canlı adresin sonuna `?ornek=1` ekleyerek dosya yüklemeden deneyebilirsiniz. Örnek mod cihazdaki kaydı okumaz ve değişiklikleri saklamaz. **Çıkış** ile normal kayda dönün. Her önizleme adresinin kaydı ayrıdır.
+Canlı adresin sonuna `?ornek=1` ekleyerek dosya yüklemeden deneyebilirsiniz. En üstteki **Test listesi** bölümünde 11 adımı sırayla işaretleyebilirsiniz. Örnek mod cihazdaki kaydı okumaz ve değişiklikleri saklamaz. **Çıkış** ile normal kayda dönün. Her önizleme adresinin kaydı ayrıdır.
 
 - Canlı sayfayı açın, "Dosya seç" ile ekstrenizi ekleyin. Hepsi bu: harcamalarınız sonraki açılışlarda hazır gelir. Bilgisayarda da telefonda da aynıdır (iOS 16.4+).
 - **Eski sürümden geçiş:** Önceden klasör seçtiyseniz aynı tarayıcıda "Önceki harcamalarınız bulundu" çıkar; "Geri yükle"ye basın. Çıkmazsa "Yedekten geri yükle" ile `harcama-verisi.json` dosyanızı bir kez seçin.
@@ -57,13 +57,14 @@ Canlı adresin sonuna `?ornek=1` ekleyerek dosya yüklemeden deneyebilirsiniz. �
 **Son eklenenler**
 - Son ödeme günü ve asgari tutar ekstreden okunur, Özet'te görünür; "Ödendi" ile kalkar.
 - "+ Harcama" ile nakit harcama elle eklenir.
-- Özet, harcama tutarını ve kategorileri gösterir. Grafikler düğmesiyle ayrıntıları açıp kapatabilirsiniz.
+- Özet, harcama tutarını ve kategorileri gösterir. Grafikler düğmesiyle ayrıntıları açıp kapatabilirsiniz. Çubuk uzunlukları, dahil edilen harcamalar içindeki yüzde payını gösterir. İadeler hesaba katılmaz.
 - Analiz → Abonelikler ve tasarruf bölümünde en az üç dönemde benzer tutarla tekrarlanan ödemeler listelenir. Aynı kartların dört ardışık ekstresi varsa önceki üç dönem ortalamasına göre harcaması en çok artan kategoriyi de görebilirsiniz. Vazgeçmek istediğiniz ödemeleri ve bir kategori için azaltma oranını seçebilirsiniz. Hesaplama, seçili ayın tüm kart ve nakit harcamalarını kullanır. Ay seçilmemişse son kayıtlı dönem esas alınır. Yıllık tahmin aynı tutarın 12 ay tekrarlanacağını varsayar. Seçimler abonelikleri iptal etmez.
 - Analiz → Aylık kategori limitleri bölümünde TL cinsinden sınır belirleyebilirsiniz. Tüm kartlar için tek ay seçiliyken %80 kullanımda Özet'te uyarı çıkar. Limitler iadeler öncesi harcamaları izler.
 - Analiz'de harcama takvimi ve biten taksitlerin etkisi.
 - "Yedekle birleştir" iki cihazın kaydını birleştirir; "Excel'e aktar" dosyayı cihazda üretir.
 
 **Birikim ve bütçe** (ayrı sekme)
+- **Döviz ve altın kurları** toplam birikimin hemen altındadır. Döviz veya altın kaydınız varsa ilk girişte, kur bölümünü yeniden açtığınızda ve Güncelle düğmesine bastığınızda günlük kurlar kontrol edilir. Elle girilen kur korunur. Döviz veya altın kaydınız yoksa kurları elle girebilir ya da aynı bölümden varlık ekleyebilirsiniz.
 - Günlük limit, gelirden sabit giderleri, kayıtlı harcamaları ve aylık birikim hedefi ile fiilen ayrılan tutarın büyük olanını düşer. Kalan tutarı bugün dahil kalan günlere böler. Eksik kart ekstresi saptanırsa kesin limit gösterilmez.
 - Birikim → Kumbaralar → + Kumbara ile ayrı hedefler açabilirsiniz. Başlangıç bakiyesi aylık birikime dahil edilmez. Sonraki girişlerden çekimler düşülür. Eski tek hedefin adı ve tutarı korunur. Hedefe ayırdığınız tutarı kendiniz girin.
 - Kumbara bakiyeleri diğer varlıklara eklenir. Aynı parayı iki yere girmeyin. Net varlık için güncel toplam borcu kartlar dahil elle girin. Kur eksikse kesin toplam gösterilmez.

@@ -1191,6 +1191,16 @@ html[data-size=l] .pnav select{font-size:var(--fs-s);padding-inline:8px}
 body:not(.chartsOpen) :is(#spark,#chartTools,#cats .cbar,#cats .delta){display:none}
 body:not(.chartsOpen) #cats .cat{margin-bottom:2px}
 body:not(.chartsOpen) #cats .row{min-height:48px}
+#barCaption:not([hidden]){display:block;margin:10px 0;color:var(--muted)}
+#cats .row>.cbar{grid-column:1/-1;max-width:none;height:10px;margin:7px 0 3px;background:color-mix(in srgb,var(--c) 14%,var(--paper))}
+#rateFold>summary,#rateFold button{min-height:44px}
+#rateAdd{display:block;margin:10px 0}
+#rateFold button:disabled{opacity:.52;cursor:default}
+#rateFold summary{flex-wrap:wrap}
+#demoTests label{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:var(--fs-s)}
+#demoTests input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--acc)}
+#demoTests summary{cursor:pointer;line-height:44px;font-weight:700}
+#demoTests{margin:0 0 10px}
 #moreDue{min-height:44px;width:100%;color:var(--acc)}
 }
 @media print{#chartToggle,#chartTools{display:none}}
@@ -1264,6 +1274,20 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <b>Bu sayfa şu an çalıştırılamıyor.</b> Dosya bir önizleme penceresinde açılmış (ör. iPhone'daki Dosyalar uygulaması). Sayfayı Safari'de bir web adresinden açın.</div></noscript>
 <main>
 <div id="demoBar" hidden><strong>Örnek veriler</strong> · Kaydedilmez <a class="linkish" href="?">Çıkış</a></div>
+<details id="demoTests" hidden><summary>Test listesi <span id="testScore"></span></summary>
+<small>Her adımdan sonra buraya dönüp işaretle. Yenileyince liste sıfırlanır.</small>
+<label><input type="checkbox"><span>1. Özet’te bu ayın harcaması 10.800 TL olmalı.</span></label>
+<label><input type="checkbox"><span>2. Grafikler → Çubuk. Market çubuğu %42,6, Abonelik %3,2 olmalı.</span></label>
+<label><input type="checkbox"><span>3. Pasta → Blok → Çubuk arasında geç. Market’e dokununca 4.600 TL’lik işlem açılmalı.</span></label>
+<label><input type="checkbox"><span>4. Analiz → Dönemlere göre. Önceki aya dokununca 6.990 TL, bu aya dönünce 10.800 TL görünmeli.</span></label>
+<label><input type="checkbox"><span>5. Analiz → Abonelikler ve tasarruf. Yalnız Netflix’i seçince ayda 250 TL, yılda 3.000 TL görünmeli.</span></label>
+<label><input type="checkbox"><span>6. Birikim → Kumbaralar. Tatil’e 500 TL ekle. Tatil 8.000 TL, Acil durum 30.000 TL olmalı.</span></label>
+<label><input type="checkbox"><span>7. Tatil’den 500 TL çek. Toplam birikim tekrar 37.500 TL olmalı.</span></label>
+<label><input type="checkbox"><span>8. Birikim → Döviz ve altın kurları → Döviz veya altın ekle. Dolar seçip miktara 10 yaz ve Birikim ekle’ye dokun.</span></label>
+<label><input type="checkbox"><span>9. Kurlara dön. Güncelle’ye dokun. İnternette kur tarihi, erişim yoksa uyarı görünmeli.</span></label>
+<label><input type="checkbox"><span>10. Dolar kurunu elle 40 yap. Yeniden güncelle. Elle girilen değer korunmalı ve toplam birikim 37.900 TL olmalı.</span></label>
+<label><input type="checkbox"><span>11. Sayfayı yenile. Örnek kayıtlar ilk haline dönmeli. Çıkış ile normal kaydına dönebilirsin.</span></label>
+</details>
 <header class="head">
 <h1 id="pageTitle">Harcama analizi</h1>
 <span class="hright"><details class="viewopt" id="viewOpt"><summary title="Görünüm: tema ve yazı boyutu"><span aria-hidden="true">Aa</span> Görünüm</summary>
@@ -1350,6 +1374,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))
 <div data-screen="spend" id="recon"></div>
 <div data-screen="spend" class="viewbar"><h2>Kategoriler</h2><div id="chartTools"><button id="storyBtn" class="ghost" title="Dönemin özetini kart kart göster">Hikâye</button><div class="seg" role="group" aria-label="Dağılım görünümü"><button id="vBar" aria-pressed="true">Çubuk</button><button id="vPie" aria-pressed="false">Pasta</button><button id="vMap" aria-pressed="false">Blok</button></div></div></div>
 <div data-screen="spend" class="catview" id="catview">
+<small id="barCaption" hidden></small>
 <div id="pieBox" class="hide"></div>
 <div id="cats"></div>
 </div>
@@ -1776,7 +1801,7 @@ $("clr").addEventListener("click",async()=>{
   if(!confirm("Tüm işlemler silinsin mi? Bu işlem geri alınamaz.\n\nKategoriler, bütçe ve birikimler korunur."))return;
   history=[];statements={};await save();render();$("msg").textContent="İşlemler silindi. Özetleri yeniden yükleyebilirsiniz; kategori seçimleriniz korundu.";
 });
-function openRecord(){rateFetch={state:""};$("msg").textContent="";render()}   /* yeni kayıt: kurlar yeniden denenir */
+function openRecord(){bView.ratesOpen=null;rateFetch={state:""};$("msg").textContent="";render()}   /* yeni kayıt: kurlar yeniden denenir */
 $("openData").addEventListener("change",async e=>{
   const f=e.target.files[0]; if(!f)return;
   await window.bootReady;
@@ -3578,7 +3603,7 @@ document.addEventListener("keydown",e=>{
 /* ---------- Birikim ve bütçe ----------
    Dosyada budget: {items, assets, rates}. Sabit gelir/giderin tutar geçmişi (amts) vardır; zam ya da kira artışı geçmiş ayları
    değiştirmez. Bir ayın kalanı = gelir − kart dışı sabit giderler − o ayın ekstresi (periodKey). Kartla ödenen sabit gider (card)
-   ekstrede zaten olduğu için ayrıca düşülmez. Kurlar elle girilir; internetten hiçbir şey alınmaz. */
+   ekstrede zaten olduğu için ayrıca düşülmez. Kurlar elle girilebilir veya sabit kur hizmetinden alınabilir. */
 let tab="spend";   /* açık sekme (yalnızca bellekte) */
 /* Süzgeçler: yalnızca bellekte, yalnızca gösterilenleri daraltır. Kalem süzgecinin ayı üstteki "Ay" (bView.month);
    hesap özeti süzgecinin kendi dönem listesi var (per), çünkü o kutu "Ay"ın üstünde duruyor */
@@ -3788,8 +3813,8 @@ function FixedList({kind,m,bm}){
   ${msg?hx`<p class="rmsg err">${msg}</p>`:null}</section>`;
 }
 /* ---------- Kurlar: internetten, yoksa kayıt dosyasından ----------
-   Sahibinin kararıyla uygulamanın TEK ağ isteği: Birikim sekmesi açıkken ve döviz/altın birikimi varken, oturumda bir kez (ve
-   "Kurları güncelle" ile) sabit bir dosyadan günlük kurlar okunur: önce jsDelivr, cevap gelmezse yedek adres (aynı servis, aynı
+   Sahibinin kararıyla uygulamanın TEK ağ isteği: Birikim sekmesi açıkken ve döviz/altın birikimi varken, ilk girişte, kur bölümü açıldığında veya
+   "Güncelle" ile) sabit bir dosyadan günlük kurlar okunur: önce jsDelivr, cevap gelmezse yedek adres (aynı servis, aynı
    dosya; pages.dev sahibin ağında zaman aşımına uğradı). İsteğe hiçbir veri eklenmez (sabit adres, çerez/referer yok); CSP
    connect-src yalnızca bu iki tam dosya adresine açıktır. Gram altın ons fiyatından hesaplanır (işçiliksiz, yaklaşık); 22 ayar = 24 ayar × 22/24; çeyrek ≈ 1,6038 gram.
    Ulaşılamazsa kayıt dosyasındaki kurlar kullanılır. Elle girilmiş kur hiç ezilmez (sahibin kararı); özet (RateSum) internetteki
@@ -3829,12 +3854,14 @@ async function rateTry(url){
 }
 async function fetchRates(){
   if(rateFetch.state==="busy")return;
-  rateFetch={state:"busy"}; renderBudget();
+  if(tab!=="budget"||!needRates()){if(rateFetch.state==="queued")rateFetch={state:""};return}
+  const request=rateFetch={state:"busy"}; renderBudget();
   const tries=[];
   try{
     let d=null, url="";
     for(const u of RATE_URLS){
       const res=await rateTry(u);
+      if(rateFetch!==request)return;
       if(res.d){d=res.d;url=u;break}
       tries.push({url:u,why:res.why,detail:res.detail||""});
       console.warn("Kur servisi:",u,res.why,res.detail||"");
@@ -3896,10 +3923,10 @@ function addAsset(){
   if(!(v>0))return bMsg("asset","Sıfırdan büyük bir miktar girin.");
   bView.msg=null; bView.asset={name:"",type,qty:""};
   undoable(`${name} eklendi`,()=>budget.assets.push({id:uid(),name,type,qty:v,upd:iso(new Date())}));
+  if(f.fromRates&&type!=="TRY")$("rateFold").scrollIntoView({block:"start"});
 }
 /* Altı tür ikişer ikişer ayırt edilsin diye ölçülerek seçildi (PAL'in iki yeşili ve hardal–turuncusu yan yana karışıyordu) */
 const ASSET_COL={TRY:PAL[2],USD:PAL[0],EUR:"#7443cc",GAU:PAL[3],G22:"#96501f",CEYREK:"#e0609a"};
-/* Birikim hedefi: kalan süre, son 6 ekstre döneminin ortalama "kalan"ından bulunur (gelir girilmişse) */
 /* Kumbaralar bağımsız TL bakiyeleridir. Başlangıç tutarı aylık tasarrufa yazılmaz. */
 const potSum=g=>g.entries.reduce((n,e)=>n+e.cents,0)/100;
 const potTotal=()=> (budget.pots||[]).reduce((n,g)=>n+potSum(g),0);
@@ -3972,6 +3999,7 @@ function PotCard({g,now}){
   };
   return hx`<article class="pot">
     <div class="potrow"><b>${g.name}</b><button data-edit-pot class="linkish" onClick=${()=>editPot(g)}>Düzenle</button></div>
+    ${g.id==="legacy"&&!g.entries.length?hx`<small>Eski hedefin aktarıldı. Diğer varlıklar burada tekrar sayılmaz.</small>`:null}
     <progress max="100" value=${pct} aria-label=${g.name}></progress>
     <div class="potrow"><b>${bankAmount(sum)} / ${bankAmount(g.target)}</b><small>%${pct}</small></div>
     <small>${!left?"✓ Hedefe ulaşıldı":`${bankAmount(left)} kaldı`}${left&&g.due?months>0?` · ${monthName(g.due)} sonuna kadar ayda ${fmt(Math.ceil(left/months))}`:" · Hedef ayı geçti":""}</small>
@@ -4021,13 +4049,12 @@ function AssetRing({types,total,missing}){
     <span><small>${on?ASSET_TYPES[on[0]].l:missing?"Kısmi toplam":"Toplam"}</small><b id="aTotal">${missing&&!types.length?"—":fmt(on?on[1]:total)}</b></span></div>`;
 }
 function AssetsBox({total,vals,runway,avgOut}){
-  const today=iso(new Date()), f=bView.asset;
-  const used=Object.keys(ASSET_TYPES).filter(t=>t!=="TRY"&&budget.assets.some(a=>a.type===t));
+  const f=bView.asset;
   const missing=[...new Set(vals.filter(x=>x.v==null).map(x=>ASSET_TYPES[x.a.type].l))];
   const byType={}; vals.forEach(x=>{if(x.v>0)byType[x.a.type]=(byType[x.a.type]||0)+x.v});
   const types=Object.entries(byType).sort((a,b)=>b[1]-a[1]);
   const msg=k=>bView.msg&&bView.msg.k===k?hx`<p class="rmsg err">${bView.msg.text}</p>`:null;
-  const ratesOpen=bView.ratesOpen==null?missing.length>0:bView.ratesOpen;
+
   return hx`<div class="assets"><section class="bcard">
     <div class="sechead"><h2>Diğer varlıklar</h2>${f.open?null:hx`<button class="ghost addbtn" id="aOpen" aria-label="Birikim ekle" onClick=${()=>{f.open=true;renderBudget();$("aName").focus()}}>+ Ekle</button>`}</div>
     ${vals.length?hx`<div class="atop"><${AssetRing} types=${types} total=${total} missing=${missing.length>0}/><div class="bleg">${types.map(([t,v])=>hx`<button key=${t} data-ring=${t} aria-pressed=${String(bView.ring===t)} onClick=${()=>{bView.ring=bView.ring===t?"":t;renderBudget()}}><span class="dot" style=${"background:"+ASSET_COL[t]}></span><span>${ASSET_TYPES[t].l}</span><b>%${(v/total*100).toFixed(0)}</b></button>`)}
@@ -4048,20 +4075,37 @@ function AssetsBox({total,vals,runway,avgOut}){
       <button class="ghost" id="aAdd" onClick=${addAsset}>Birikim ekle</button>
     </div>`}
     ${msg("asset")}</section>
-    ${used.length?hx`<details class="rates bcard" id="rateFold" open=${ratesOpen} onToggle=${e=>{bView.ratesOpen=e.currentTarget.open}}><summary><span class="chev" aria-hidden="true"></span><h2>Kurlar</h2><small class=${rateFetch.state==="fail"?"bwarn":""}>${rateFetch.state==="fail"?"güncellenemedi":used.map(t=>budget.rates[t]?`${ASSET_SYM[t].length>1?ASSET_SYM[t]+" ayar":ASSET_SYM[t]} ${fmtNum(budget.rates[t].v)}`:"").filter(Boolean).slice(0,2).join(" · ")}</small></summary>
-      <div class="bankhead"><${Help} t=${hx`<small>Kaynak</small>`}>Günlük kurlar internetten alınır; bu istekte veriniz bulunmaz. İnternet yoksa kayıtlı son kurlar kullanılır. Elle girdiğiniz kur değişmez.<//><button class="ghost" id="rateRefresh" disabled=${rateFetch.state==="busy"} onClick=${fetchRates}>Güncelle</button></div>
+  </div>`;
+}
+function RatePanel(){
+  const today=iso(new Date()), keys=Object.keys(ASSET_TYPES).filter(t=>t!=="TRY");
+  const used=keys.filter(t=>budget.assets.some(a=>a.type===t));
+  if(bView.ratesOpen==null&&used.some(t=>!budget.rates[t]))bView.ratesOpen=true;
+  const toggle=e=>{
+    const opened=e.currentTarget.open, manual=opened&&!bView.ratesOpen;
+    bView.ratesOpen=opened;
+    if(manual&&tab==="budget"&&needRates()&&rateFetch.state!=="queued")fetchRates();
+  };
+  const add=()=>{
+    bView.asset.open=true;bView.asset.fromRates=true;
+    if(bView.asset.type==="TRY"&&!bView.asset.qty)bView.asset.type="USD";
+    renderBudget();$("aType").scrollIntoView({block:"center"});
+  };
+  return hx`<details class="rates bcard" id="rateFold" open=${!!bView.ratesOpen} onToggle=${toggle}><summary><span class="chev" aria-hidden="true"></span><h2>Döviz ve altın kurları</h2><small class=${rateFetch.state==="fail"?"bwarn":""}>${rateFetch.state==="fail"?"güncellenemedi":used.map(t=>budget.rates[t]?`${ASSET_SYM[t].length>1?ASSET_SYM[t]+" ayar":ASSET_SYM[t]} ${fmtNum(budget.rates[t].v)}`:"").filter(Boolean).slice(0,2).join(" · ")}</small></summary>
+      ${!used.length?hx`<div><small>Otomatik güncelleme için döviz veya altın ekle.</small>
+        <button class="ghost" id="rateAdd" onClick=${add}>Döviz veya altın ekle</button></div>`:null}
+      <div class="bankhead"><${Help} t=${hx`<small>Kaynak</small>`}>Günlük kurlar internetten alınır; bu istekte veriniz bulunmaz. İnternet yoksa kayıtlı son kurlar kullanılır. Elle girdiğiniz kur değişmez.<//><button class="ghost" id="rateRefresh" disabled=${!used.length||rateFetch.state==="busy"||rateFetch.state==="queued"} onClick=${fetchRates}>Güncelle</button></div>
       ${rateFetch.state?hx`<div class="bnote" id="rateStatus"><small class=${rateFetch.state==="fail"?"bwarn":""}>${rateFetch.state==="busy"||rateFetch.state==="queued"?"Kurlar güncelleniyor…":rateFetch.state==="ok"?`Güncellendi · ${toDate(rateFetch.date).toLocaleDateString("tr-TR")}${keptRates().length?` · elle girdiğiniz ${keptRates().length} kur korundu`:""}`:`Kurlar güncellenemedi${rateFetch.tries.some(x=>/^internet/.test(x.why))?" (internet bağlantısı yok)":""}. Kayıtlı kurlar kullanılıyor.`}</small>
         ${rateFetch.state==="ok"||rateFetch.state==="fail"?hx`<details id="rateMore"><summary><small>Ayrıntı</small></summary>
           ${rateFetch.state==="ok"?hx`<small class="bseen">Kaynak: ${rateHost(rateFetch.url)}</small>`:null}
           ${rateFetch.tries.map((x,i)=>hx`<small class="bseen" key=${i}>${x.url||"Kur servisi"}: ${x.why}${x.detail?` · ${x.detail}`:""}</small>`)}
           ${rateFetch.state==="fail"?hx`<small class="bseen">Denendi: ${rateFetch.at.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}</small>`:null}</details>`:null}</div>`:null}
       ${rateFetch.state==="ok"?hx`<${RateSum}/>`:null}
-      <div class="grid">${used.map(t=>{const r=budget.rates[t], age=r&&r.date?Math.round((toDate(today)-toDate(r.date))/864e5):0;
+      <div class="grid">${keys.map(t=>{const r=budget.rates[t], age=r&&r.date?Math.round((toDate(today)-toDate(r.date))/864e5):0;
         return hx`<div key=${t}><label for=${"rate-"+t}>${ASSET_TYPES[t].l}</label><input type="text" inputmode="decimal" id=${"rate-"+t} value=${r?fmtNum(r.v):""} placeholder="Kur girin" onChange=${e=>setRate(t,e.target.value)} onKeyDown=${enterBlur}/>
           <small class=${age>7?"bwarn":""}>${r?hx`<span class="pqty">${fmtNum(r.v)} ₺ · </span>${r.auto?(rateFetch.state==="ok"?"internetten":"kayıtlı (internetten alınmıştı)"):"elle girildi"} · ${r.date?toDate(r.date).toLocaleDateString("tr-TR"):""}${age>7?` · ${age} gün önce, güncelleyin`:""}`:"kur yok"}</small>
           ${r&&r.auto&&GOLD.has(t)?hx`<small class="bseen">yaklaşık: ons fiyatından, işçiliksiz</small>`:null}</div>`})}</div>
-      ${msg("rates")}</details>`:null}
-  </div>`;
+      ${bView.msg?.k==="rates"?hx`<p class="rmsg err">${bView.msg.text}</p>`:null}</details>`;
 }
 /* ---------- Vadesiz hesap özetinden sabit gelir/gider bulma ----------
    Hesap hareketleri yalnızca öneri için okunur, dosyaya yazılmaz ve kart geçmişine (history) girmez. Satırlar {date, desc, amt}
@@ -4564,7 +4608,10 @@ function NetWorth({combined,missingRate}){
   </details>`;
 }
 function BudgetTab(){
-  if(!rateFetch.state&&needRates()){rateFetch={state:"queued"};setTimeout(fetchRates,0)}
+  if(!rateFetch.state&&needRates()){
+    const queued=rateFetch={state:"queued"};
+    setTimeout(()=>{if(rateFetch===queued)fetchRates()},0);
+  }
   const now=iso(new Date()).slice(0,7), months=budgetMonths();
   if(!months.includes(bView.month))bView.month=defaultBudgetMonth();
   const coverage=cardCoverage(), m=bView.month, bm=monthBudget(m,coverage), fut=m>now, sg=saveTarget(bm);
@@ -4606,6 +4653,7 @@ function BudgetTab(){
       ${okN>0?hx`<small class="award">★ ${okN} ay birikim hedefine ulaştın</small>`:null}
       <${NetWorth} combined=${combined} missingRate=${missingRate}/>
     </section>
+    <${RatePanel}/>
     <${DailyCard} bm=${bm}/>
     ${bView.kpi?hx`<${KpiItems} kind=${bView.kpi} m=${m}/>`:null}
     ${bm.hasStmt?null:hx`<p class="bnote" id="bStatus"><small>${bm.exp?`Ekstre henüz yok; tahmin: ${plan?`${fmt(plan)} taksit + `:""}${fmt(bm.exp)} harcama`:plan?`Ekstre henüz yok; planlanan taksitler (${fmt(plan)}) sayıldı`:"Bu ay için ekstre yok"}</small></p>`}
@@ -4959,7 +5007,9 @@ function render(){
   renderKpis({p,isRange,rf,rt,tx,total,upcoming,posCats,gross,cmp,byCat});
   const catNames=[...new Set(rules.map(r=>r.cat))];
   const catOpts=[...new Set([...catNames,"Diğer"])];
-  const maxCat=Math.max(1,...posCats.map(([,v])=>v));
+  const bars=chartsOpen&&viewMode==="bar";
+  $("barCaption").hidden=!bars;
+  $("barCaption").textContent=posCats.length?"Harcama payı · İadeler hariç":"Gösterilecek harcama yok.";
   const pastTx=spend.filter(t=>!isUpcoming(t,today)), td=trendData(pastTx,isRange?"":p);
   flipList($("cats"),()=>preact.render(cats.map(([c,v])=>{
     const open=openCats.has(c);
@@ -4972,7 +5022,7 @@ function render(){
     }
     return hx`<div class="cat" key=${c} data-k=${c} style=${`--c:${col[c]}`}>
       <div class=${"catrow"+(off?" off":"")}>
-        <button class="row" data-cat=${c} aria-expanded=${String(open)} onClick=${()=>{openCats.has(c)?openCats.delete(c):openCats.add(c);render()}}><${CatIcon} c=${c} color=${col[c]}/><span class="nm"><span class="cn">${c}</span> <small>(${allTx.filter(t=>t.cat===c).length})</small>${cmp&&!off?hx` <${Delta} now=${v} prev=${cmp.prev[c]||0} p=${cmp.prevP}/>`:null}${v>0&&!off?hx`<span class="cbar"><i style=${`width:${v/maxCat*100}%`}></i></span>`:null}</span><span class="pct">${v>0&&!off?`%${(v/gross*100).toFixed(1)}`:off?"çıkarıldı":""}</span><b class="amt">${fmt(v)}</b><span class="chev" aria-hidden="true"></span></button>
+        <button class="row" data-cat=${c} aria-expanded=${String(open)} onClick=${()=>{openCats.has(c)?openCats.delete(c):openCats.add(c);render()}}><${CatIcon} c=${c} color=${col[c]}/><span class="nm"><span class="cn">${c}</span> <small>(${allTx.filter(t=>t.cat===c).length})</small>${cmp&&!off?hx` <${Delta} now=${v} prev=${cmp.prev[c]||0} p=${cmp.prevP}/>`:null}</span><span class="pct">${v>0&&!off?`%${(v/gross*100).toFixed(1)}`:off?"çıkarıldı":""}</span><b class="amt">${fmt(v)}</b><span class="chev" aria-hidden="true"></span>${bars&&v>0&&!off?hx`<span class="cbar"><i style=${`width:${v/gross*100}%`}></i></span>`:null}</button>
       </div>
       ${open?hx`<div class="catlist"><div class="incrow"><label class="inc" title=${off?"Toplama dahil et":"Toplamdan çıkar"}><input type="checkbox" data-inc=${c} checked=${!off} aria-label=${c+" toplama dahil"} onChange=${e=>{const on=e.target.checked;undoable(on?`${c} toplama dahil edildi`:`${c} toplamdan çıkarıldı`,()=>on?excluded.delete(c):excluded.add(c))}}/><span>Toplama dahil</span></label>${off?null:hx`<button class="linkish inlist" data-list=${c} onClick=${()=>showInList(c)}>Listede ara ›</button>`}</div><${CatMini} td=${td} c=${c} color=${col[c]} p=${isRange?"":p}/>${subs}<table class=${c==="Diğer"?"unk":null}>${c==="Diğer"?groupByDesc(items).map(d=>hx`<${UnkRow} key=${norm(d.desc)} d=${d} catNames=${catNames}/>`)
         :items.map((t,n)=>hx`<${TxRow} key=${t.id||n} t=${t} catOpts=${c==="İadeler ve indirimler"?null:catOpts}/>`)}</table></div>`:null}
@@ -4988,7 +5038,10 @@ function render(){
   const byM={}; spend.forEach(t=>{const k=periodKey(t);if(!k||excluded.has(catOf(t)))return;byM[k]=(byM[k]||0)+t.amt});
   $("monthsNote").textContent=excluded.size?`${[...excluded].join(", ")} dahil değil`:"";
   const curM=iso(new Date()).slice(0,7);
-  const past=Object.entries(byM).sort().filter(([k])=>k<=curM).slice(-12), fut=Object.entries(byM).sort().filter(([k])=>k>curM);
+  const periods=Object.entries(byM).sort().filter(([k])=>k<=curM);
+  const idx=periods.findIndex(([k])=>k===p);
+  const start=Math.max(0,Math.min(idx<0?periods.length:idx,periods.length-12));
+  const past=periods.slice(start,start+12), fut=Object.entries(byM).sort().filter(([k])=>k>curM);
   const pk=Object.keys(byM).filter(k=>k<=curM).sort();
   sparkAt=null; sparkData={pts:sparkKeys(pk,p).map(k=>[k,byM[k]]),sel:p}; if(chartsOpen)renderSpark();else preact.render(null,$("spark"));
   const realP=new Set(spend.filter(t=>!t.est).map(periodKey)); storyKey=isRange?"":p?(realP.has(p)?p:""):pk.filter(k=>realP.has(k)).at(-1)||""; $("storyBtn").classList.toggle("hide",!(byM[storyKey]>0));
@@ -5001,7 +5054,7 @@ function render(){
   $("monthsCount").textContent=ms.length?`(${ms.length} dönem)`:"";
   const avgM=past.length?past.reduce((s,m)=>s+m[1],0)/past.length:0, selM=p&&byM[p]!=null?p:(past.at(-1)||[])[0];
   preact.render(ms.length?hx`<div class="mhead"><small>${selM?periodLabel(selM):""}${selM&&selM>curM?" (planlanan taksitler)":""}</small><b>${selM?fmt(byM[selM]):""}</b><small>Ortalama ${fmt(avgM)}</small></div>
-    <div class="mchart" role="list" ref=${initChart} onScroll=${e=>edgeHint(e.currentTarget)}>${avgM?hx`<div class="mavg" style=${`bottom:calc(34px + (100% - 42px) * ${avgM/mx})`} aria-hidden="true"></div>`:null}${ms.map(([k,v])=>hx`<button class=${"mrow"+(k===selM?" sel":"")+(k>curM?" fut":"")} key=${k} role="listitem" title=${`${periodLabel(k)}: ${fmt(v)}`} aria-pressed=${String(k===p)} onClick=${()=>{$("period").value=k;render()}}><span class="mcol"><i style=${`height:${Math.max(2,v/mx*100)}%`}></i></span><span class="ml">${pMonth(k).slice(0,3)}<small>${k.slice(2,4)}</small></span><b class="vh">${fmt(v)}</b></button>`)}</div>`:hx`<small>Tarih sütunu okunamadı.</small>`,$("months"));
+    <div class="mchart" role="list" ref=${initChart} onScroll=${e=>edgeHint(e.currentTarget)}>${avgM?hx`<div class="mavg" style=${`bottom:calc(34px + (100% - 42px) * ${avgM/mx})`} aria-hidden="true"></div>`:null}${ms.map(([k,v])=>hx`<button class=${"mrow"+(k===selM?" sel":"")+(k>curM?" fut":"")} key=${k} role="listitem" title=${`${periodLabel(k)}: ${fmt(v)}`} aria-pressed=${String(k===selM)} onClick=${()=>{$("period").value=k;render()}}><span class="mcol"><i style=${`height:${Math.max(2,v/mx*100)}%`}></i></span><span class="ml">${pMonth(k).slice(0,3)}<small>${k.slice(2,4)}</small></span><b class="vh">${fmt(v)}</b></button>`)}</div>`:hx`<small>Tarih sütunu okunamadı.</small>`,$("months"));
 
   const mch=document.querySelector("#months .mchart"); if(mch&&mch._k!==selM){mch._k=selM;showSel(mch)}
   $("months").classList.toggle("hide",paceOn); $("pace").classList.toggle("hide",!paceOn); $("mSeg").classList.toggle("hide",!ms.length);
@@ -5173,6 +5226,10 @@ window.bootReady=(async()=>{
   if(demoMode){
     try{await window.libsReady}finally{document.body.classList.remove("booting")}
     $("demoBar").hidden=false;
+    const tests=$("demoTests"), checks=[...tests.querySelectorAll("input")];
+    tests.hidden=false;
+    const score=()=>$("testScore").textContent=checks.filter(c=>c.checked).length+" / "+checks.length;
+    tests.addEventListener("change",score);score();
     applyData(exampleRecord());appReady=true;
     fillPeriods();$("period").value=iso(new Date()).slice(0,7);openRecord();return;
   }
