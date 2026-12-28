@@ -1101,7 +1101,8 @@ body.story-open{overflow:hidden}
 /* 12. adım: dokunulabilir grafikler */
 @media screen{
 .spark,.tbars{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer}
-:is(.spark,.tbars,.pbox){-webkit-tap-highlight-color:transparent}:is(.spark,.tbars,.pbox):focus-visible{outline:3px solid var(--mustard);outline-offset:4px;border-radius:var(--r-s)}
+html{-webkit-tap-highlight-color:transparent}button:active{opacity:.75}   /* telefon tarayıcısının mavi dokunma kutusu yerine */
+:is(.spark,.tbars,.pbox):focus-visible{outline:3px solid var(--mustard);outline-offset:4px;border-radius:var(--r-s)}
 .spark.live>i{transition:none;box-shadow:0 0 0 7px var(--line)}
 .hero:has(.live) :is(#totalCmp,#range){visibility:hidden}:root[data-theme=naruto] .counting::after{color:var(--acc)}
 .incrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -2548,12 +2549,13 @@ function renderPie(posCats,col,ranked,gross,total,allTx){
   const sum=slices.reduce((s,x)=>s+x.v,0);
   if(!sum){preact.render(hx`<p class="pienote">Bu dönemde gösterilecek harcama yok.</p>`,$("pieBox"));return}
   const refund=allTx.filter(t=>t.amt<0&&!excluded.has(t.cat)).reduce((s,t)=>s+t.amt,0);
-  const pick=i=>showCats(slices[i].cats,true);
+  const pick=(i,on)=>showCats(on?slices[i].cats:[],true);
   preact.render(hx`<${donutClass()} slices=${slices} sum=${sum} total=${total} refund=${refund} exclNow=${excluded.size>0} onPick=${pick}/>`,$("pieBox"));
 }
-/* Kategorilerin satırlarını açar ve ilkine kaydırır. stay: Özet'teki grafiklerden gelince sayfa yerinde kalır */
+/* Kategorilerin satırlarını açar ve ilkine kaydırır. stay: Özet'teki grafiklerden gelince sayfa yerinde kalır ve
+   yalnızca dokunulan açık olur (cs boşsa hepsi kapanır) */
 function showCats(cs,stay){
-  cs.forEach(k=>openCats.add(k)); render(); if(stay)return;
+  if(stay)openCats.clear(); cs.forEach(k=>openCats.add(k)); render(); if(stay)return;
   const el=document.querySelector(`#cats .row[data-cat="${CSS.escape(cs[0])}"]`); if(el)el.scrollIntoView({behavior:"smooth",block:"center"});
 }
 /* İşlemler ekranını yalnızca bu kategoriyle açar (aynı dönem) */
@@ -2629,7 +2631,7 @@ const donutClass=()=>DonutC||(DonutC=class Donut extends preact.Component{
     const C=120,R1=112,R0=84, e=1-Math.pow(1-this.p,3), disp={};
     let a=0;
     const si=slices.findIndex(x=>x.label===sel), cur=hov!=null?hov:si>=0?si:null;
-    const pick=i=>{this.setState({sel:sel===slices[i].label?null:slices[i].label});onPick(i)};
+    const pick=i=>{const on=sel!==slices[i].label;this.setState({sel:on?slices[i].label:null});onPick(i,on)};
     const paths=slices.map((sl,i)=>{
       const t0=a, t1=a+sl.v/sum*Math.PI*2; a=t1;
       const fr=this.from&&this.from[sl.label]||[t0,t0];

@@ -3371,7 +3371,10 @@ def ozet_grafigine_dokununca_sayfa_kaymaz(b, info):
     for i in (0, 1):
         ad = a.ev(f"document.querySelector('#donut path[data-i=\"{i}\"]').getAttribute('aria-label').split(':')[0]")
         a.ev(f"document.querySelector('#donut path[data-i=\"{i}\"]').dispatchEvent(new MouseEvent('click',{{bubbles:true}}))"); a.pg.wait_for_timeout(700)
-        eq([a.ev("scrollY"), a.text("#dName")], [y, ad]); assert a.ev("openCats.size") > i, "kategori listede açılır"
+        eq([a.ev("scrollY"), a.text("#dName")], [y, ad]); eq(a.ev("[...document.querySelectorAll('#cats .row[aria-expanded=true]')].map(e=>e.dataset.cat)"), [ad], "listede yalnızca dokunulan kategori açık")
+    a.ev("document.querySelector('#donut path[data-i=\"1\"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))"); a.pg.wait_for_timeout(300)
+    eq([a.pg.locator("#cats .row[aria-expanded=true]").count(), a.ev("scrollY")], [0, y], "aynı dilime ikinci dokunuş kapatır")
+    eq(a.ev("['#donut path','#cats .row','#tabs button'].map(s=>getComputedStyle(document.querySelector(s)).webkitTapHighlightColor)"), ["rgba(0, 0, 0, 0)"] * 3, "mavi dokunma kutusu yok")
     # blok: kategoriye girmek ve yere dokunmak da kaydırmaz
     a.pg.click("#vMap"); a.ev("$('pieBox').scrollIntoView({block:'center'})"); a.pg.wait_for_timeout(500); y = a.ev("scrollY")
     a.pg.click("#tmap [data-tile=Market]"); a.pg.wait_for_timeout(700); eq([a.ev("scrollY"), a.text(".tcrumb span")], [y, "Market"])
