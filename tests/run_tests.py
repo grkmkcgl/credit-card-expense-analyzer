@@ -494,7 +494,7 @@ def kategori_cikarma_ve_tarih_araligi(b, info):
 @test
 def pasta_grafik(b, info):
     a = App(b); a.import_("wp_ayri.pdf"); a.period("2026-08")
-    a.pg.click("#vPie"); a.include("Taksitler", False); a.pg.wait_for_timeout(150)
+    a.pg.click("#chartToggle"); a.pg.click("#vPie"); a.include("Taksitler", False); a.pg.wait_for_timeout(150)
     labels = a.ev("[...document.querySelectorAll('#donut path')].map(p=>p.getAttribute('aria-label').split(':')[0])")
     assert "Taksitler" not in labels and "Akaryakıt" in labels, labels
     bb = a.pg.locator("#donut svg").bounding_box(); s = bb["width"] / 240
@@ -533,6 +533,7 @@ def harcama_analizi_kapsamlar(b, info):
 @test
 def harcama_analizi_listelerden_acilir(b, info):
     a = App(b); a.ev("h=>{applyData({history:h});render()}", _pide_history()); a.period("2026-08")
+    a.pg.click("#chartToggle")
     for view in ["#vBar", "#vPie"]:
         a.pg.click(view); a.pg.fill("#q", ""); a.pg.dispatch_event("#q", "input")
         row = a.pg.locator("#cats button.row").filter(has_text="Kafe").first
@@ -701,7 +702,7 @@ def ekstre_kontrolu_kapali_kalir(b, info):
 
 @test
 def pasta_grafik_yerinde_guncellenir(b, info):
-    a = App(b); a.import_("arti.pdf"); a.pg.click("#vPie"); a.pg.wait_for_timeout(700)
+    a = App(b); a.import_("arti.pdf"); a.pg.click("#chartToggle"); a.pg.click("#vPie"); a.pg.wait_for_timeout(700)
     n0 = a.ev("document.querySelectorAll('#donut path').length")
     a.ev("document.querySelector('#donut path').dataset.isaret='1'")
     total0 = a.text("#dVal")
@@ -729,7 +730,7 @@ def pasta_grafik_hareket_azaltilinca_animasyonsuz(b, info):
     pg.evaluate("['drop','hist'].forEach(i=>document.getElementById(i).classList.remove('hide'))")
     pg.set_input_files("#file", f("arti.pdf"))
     pg.wait_for_function("!document.getElementById('setup').classList.contains('hide')", timeout=20000)
-    pg.click("#run"); pg.wait_for_timeout(150); pg.click("#vPie"); pg.wait_for_timeout(50)
+    pg.click("#run"); pg.wait_for_timeout(150); pg.click("#chartToggle"); pg.click("#vPie"); pg.wait_for_timeout(50)
     eq(pg.evaluate("getComputedStyle(document.querySelector('#donut path')).animationName"), "none", "animasyon kapalı olmalı")
     pg.click("#cats .row[data-cat='Ulaşım']"); pg.uncheck("input[data-inc='Ulaşım']"); pg.wait_for_timeout(50)
     eq(pg.evaluate("document.querySelectorAll('#donut path').length"), 3, "hemen son durumda olmalı")
@@ -1999,6 +2000,7 @@ def canli_gorunum(b, info):
     a.ev("h=>{applyData({history:h});openRecord()}", H); a.screen("spend"); a.period("2026-07")
     kutu = a.ev("(()=>{const r=$('band').getBoundingClientRect();return [r.left,r.top+scrollY,r.width]})()"); eq(kutu, [0, 0, 360], "renkli alan ekranın üstüne ve kenarlarına yapışık")
     assert "gradient" in a.ev("getComputedStyle($('band')).backgroundImage")
+    a.pg.click("#chartToggle")
     eq(a.ev("[document.querySelectorAll('.spark .shit').length,document.querySelector('.spark>i').style.left.slice(0,4)]"), [4, "66.6"], "4 dönem, nokta seçili dönemde")
     # sayaç: gerçek rakam hemen yerinde, sayan rakam üstte; sonunda temizlenir ve aynı rakamda biter
     a.pg.wait_for_timeout(800)
@@ -3257,7 +3259,7 @@ AGU = "₺10.250"
 
 @test
 def blok_gorunumu(b, info):
-    a = App(b, width=390); gorsel_kayit(a); a.pg.click("#vMap"); a.pg.wait_for_timeout(500)
+    a = App(b, width=390); gorsel_kayit(a); a.pg.click("#chartToggle"); a.pg.click("#vMap"); a.pg.wait_for_timeout(500)
     KUTU = "[...document.querySelectorAll('#tmap .tile')].map(e=>{const r=e.getBoundingClientRect(),m=$('tmap').getBoundingClientRect();return {k:e.dataset.tile,x:r.left-m.left,y:r.top-m.top,w:r.width,h:r.height,W:m.width,H:m.height}})"
     k = a.ev(KUTU); assert k[0]["k"] == "Market", k
     alan = {x["k"]: x["w"] * x["h"] / (x["W"] * x["H"]) for x in k}
@@ -3314,6 +3316,7 @@ def para_akisi(b, info):
 @test
 def hikaye(b, info):
     a = App(b, width=360); a.pg.set_viewport_size({"width": 360, "height": 640}); gorsel_kayit(a, budget={"items": [{"id": "g", "kind": "income", "name": "Maaş", "amts": [{"from": "2026-01", "v": 30000}]}], "assets": [], "rates": {}})
+    a.pg.click("#chartToggle")
     once = a.ev("()=>{const d=JSON.parse(snapshot());delete d.updated;return JSON.stringify(d)}"); a.pg.click("#storyBtn"); kart = lambda: a.pg.get_attribute(".scard", "data-card")
     gor = {}
     while True:
@@ -3396,6 +3399,7 @@ def diger_icindeki_secici_kesilmez(b, info):
 @test
 def ozet_cizgisi_parmakla(b, info):
     a = App(b, width=390, touch=True); a.pg.set_viewport_size({"width": 390, "height": 700}); gorsel_kayit(a); a.pg.wait_for_timeout(700)
+    a.pg.click("#chartToggle"); a.pg.wait_for_timeout(500)
     GOR = "()=>[getComputedStyle($('total'),'::after').content.replaceAll('\"',''),$('totalTitle').textContent,$('period').value]"
     birak = a.finger(".spark", [1, .8, .6, .34], lift=False); eq(a.ev(GOR), ["₺8.600", "Haziran 2026 ekstresi", "2026-08"], "gezerken büyük rakam o dönem, seçim değişmez")
     eq(a.total(), AGU, "gerçek metin bozulmaz"); birak(); a.pg.wait_for_timeout(100)
@@ -3473,7 +3477,7 @@ def secicide_adlar_bolunmez(b, info):
 @test
 def ozet_grafigine_dokununca_sayfa_kaymaz(b, info):
     a = App(b, width=390, touch=True); a.pg.set_viewport_size({"width": 390, "height": 700}); gorsel_kayit(a)
-    a.pg.click("#vPie"); a.ev("$('pieBox').scrollIntoView({block:'center'})"); a.pg.wait_for_timeout(500); y = a.ev("scrollY"); assert y > 50, y
+    a.pg.click("#chartToggle"); a.pg.click("#vPie"); a.ev("$('pieBox').scrollIntoView({block:'center'})"); a.pg.wait_for_timeout(500); y = a.ev("scrollY"); assert y > 50, y
     # pasta: dilimin adı ve tutarı ortada, kategorisi listede açık, sayfa yerinde
     for i in (0, 1):
         ad = a.ev(f"document.querySelector('#donut path[data-i=\"{i}\"]').getAttribute('aria-label').split(':')[0]")
@@ -3503,6 +3507,19 @@ def plan_eksik_kart_nakit_kur(b, info):
     a.ev("()=>{history.push({id:'x',manual:true,date:'2026-09-10',desc:'Nakit',amt:500});render()}")
     assert "₺12.000" in a.text("#bCardKpi") and "₺500" in a.text("#cashLine")
     eq(a.text("#bLeft"), "₺27.500")
+    a.close()
+
+@test
+def plan_sade_ozet(b, info):
+    a = App(b, width=375)
+    assert a.pg.is_visible("#startBank")
+    gorsel_kayit(a)
+    assert a.pg.is_visible("#cats") and not a.pg.is_visible("#spark") and not a.pg.is_visible("#vPie")
+    a.pg.click("#chartToggle"); a.pg.click("#vPie")
+    assert a.pg.is_visible("#donut")
+    a.pg.click("#chartToggle")
+    assert not a.pg.is_visible("#pieBox")
+    eq(a.text("#tabTrend"), "Analiz")
     a.close()
 
 def main():
