@@ -3522,6 +3522,21 @@ def plan_sade_ozet(b, info):
     eq(a.text("#tabTrend"), "Analiz")
     a.close()
 
+@test
+def plan_gunluk_limit(b, info):
+    a = _butce_app(b)
+    a.screen("budget")
+    a.ev("()=>{budget.save=[{from:'2026-09',p:20}];renderBudget()}")
+    eq(a.ev("dailyPlan(monthBudget('2026-09')).limit"), 6116.66, "bugün dahil 3 güne aşağı yuvarla")
+    a.pg.click("#daily summary")
+    a.pg.click("#dailyCash"); a.pg.fill("#mAmt", "300"); a.pg.press("#mAmt", "Enter")
+    a.pg.wait_for_timeout(200)
+    eq(a.ev("dailyPlan(monthBudget('2026-09')).limit"), 6016.66)
+    eq(a.ev("dailyPlan(monthBudget('2026-08'))"), None)
+    eq(a.ev("dailyPlan({...monthBudget('2026-09'),partial:true}).limit"), None)
+    eq(a.ev("dailyPlan({...monthBudget('2026-09'),left:-1}).limit"), 0)
+    a.close()
+
 def main():
     only = sys.argv[1:]
     print("Sentetik PDF'ler üretiliyor…")

@@ -1196,6 +1196,10 @@ body:not(.chartsOpen) #cats .row{min-height:48px}
 #moreDue{min-height:44px;width:100%;color:var(--acc)}
 }
 @media print{#chartToggle,#chartTools{display:none}}
+.daily summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;font-weight:700;flex-wrap:wrap}
+.daily summary span:first-child{flex:1 1 8em}.daily small{display:block;font-weight:400;line-height:1.45}.daily summary b{color:var(--acc)}
+.daily>small{margin-top:10px}.daily[open] .chev::before{transform:rotate(45deg)}
+@media print{.daily,#todayLimit{display:none}}
 </style>
 <script>
 /* Kütüphaneler dosyanın içinde sıkıştırılmış olarak durur; internetten hiçbir şey indirilmez. */
@@ -2816,6 +2820,11 @@ function renderQuery(){
 function renderKpis({p,isRange,rf,rt,tx,total,upcoming,posCats,gross,cmp,byCat}){
   const cards=[];
   const card=(label,value,sub,cls="",extra={})=>cards.push({label,value,sub,cls,...extra});
+  const now=iso(new Date()).slice(0,7);
+  if((!p||p===now)&&!cardSel){
+    const d=dailyPlan(monthBudget(now));
+    if(d)card("Günlük limit",d.limit==null?"Ekstre eksik":fmt2(d.limit),`${monthName(now)} · bugün dahil ${d.days} gün`,"",{id:"todayLimit",onClick:()=>{bView.month=now;setTab("budget");$("daily").open=true;$("daily").scrollIntoView({block:"center"})}});
+  }
   if(isRange){
     const days=Math.max(1,Math.round((toDate(rt)-toDate(rf))/864e5)+1);
     card("Günlük ortalama",fmt(total/days),`${days} gün`);
@@ -3502,6 +3511,28 @@ function saveTarget(bm){
   return {p,target,miss,ok:miss<.5,limit,free:limit-bm.card,known:!bm.partial&&(bm.hasStmt||bm.m>=iso(new Date()).slice(0,7))};
 }
 const saveText=(x,bm)=>`${bm.hasStmt?"":"tahmini "}${x.ok?"✓":`${fmt(x.miss)} eksik`}`;
+/* Bugün dahil takvim ayı sonuna kadar. Tahmini alışverişi düşmek, günlük
+   harcamaları hem öngörü hem de bütçe olarak iki kez sayardı. */
+function dailyPlan(bm,today=new Date()){
+  if(bm.m!==iso(today).slice(0,7)||bm.income<=0)return null;
+  const days=new Date(today.getFullYear(),today.getMonth()+1,0).getDate()-today.getDate()+1;
+  const target=saveTarget(bm)?.target||0;
+  const reserved=bm.hasStmt?0:bm.cardPaid;
+  const available=Math.round((bm.left+bm.exp-target-reserved)*100)/100;
+  return {days,target,reserved,available,limit:bm.partial?null:Math.floor(Math.max(0,Math.round(available*100))/days)/100};
+}
+function DailyCard({bm}){
+  const d=dailyPlan(bm);
+  if(!d)return null;
+  return hx`<details class="bcard daily" id="daily"><summary>
+    <span>Günlük limit<small>Bugün dahil ${d.days} gün · ${monthName(bm.m)}</small></span>
+    <b>${d.limit==null?"Ekstre eksik":fmt2(d.limit)}</b><span class="chev"></span>
+  </summary>
+  <small>${bm.partial?"Eksik kart ekstresini ekleyince limit hesaplanacak.":`${fmt2(bm.income)} gelirden ${fmt2(bm.fixed+d.reserved)} sabit gider, ${fmt2(bm.card-bm.exp)} kayıtlı harcama ve taksit, ${fmt2(d.target)} birikim hedefi düşüldü. ${d.available<0?`${fmt2(-d.available)} açık var.`:`${fmt2(d.available)} harcanabilir.`}`}</small>
+  <small>Ekstre dönemindeki kayıtlara göre ay sonuna kalan günlere bölünür. Henüz girmediğin alışverişleri ve tahmini harcamaları içermez.</small>
+  <button class="ghost" id="dailyCash" onClick=${openManual}>+ Nakit harcama</button>
+  </details>`;
+}
 function budgetMonths(){
   const now=iso(new Date()).slice(0,7), set=new Set([now]);
   history.forEach(t=>{if(t.kind!=="payment"){const k=periodKey(t);if(k)set.add(k)}});
@@ -4278,6 +4309,7 @@ function BudgetTab(){
       <${SaveRow} bm=${bm} sg=${sg}/>
       <div class="b3">${cards.map(c=>hx`<${KpiCard} key=${c.label} ...${c}/>`)}</div>
       ${bm.cash?hx`<div id="cashLine">Nakit harcama <b>${fmt(bm.cash)}</b></div>`:null}</div></div>
+    <${DailyCard} bm=${bm}/>
     ${bView.kpi?hx`<${KpiItems} kind=${bView.kpi} m=${m}/>`:null}
     ${bm.hasStmt?null:hx`<p class="bnote" id="bStatus"><small>${bm.exp?`Ekstre henüz yok; tahmin: ${plan?`${fmt(plan)} taksit + `:""}${fmt(bm.exp)} harcama`:plan?`Ekstre henüz yok; planlanan taksitler (${fmt(plan)}) sayıldı`:"Bu ay için ekstre yok"}</small></p>`}
     ${exNow.length?hx`<p class="bnote"><small class="bwarn">${exNow.join(", ")} dahil değil</small></p>`:null}
