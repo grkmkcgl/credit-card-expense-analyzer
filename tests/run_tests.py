@@ -1131,14 +1131,14 @@ def kalan_taksit_her_ekranda_ayni(b, info):
 
 @test
 def son_odeme_gunu(b, info):
-    """Son ödeme günü ve asgari tutar ekstreden okunur; "Ödendi" ile kalkar, günü geçen gösterilmez."""
+    """Son ödeme günü ve asgari tutar ekstreden okunur; "Ödendi" ile kalkar, günü geçen uyarılır."""
     a = App(b, width=360); a.import_("vade_eylul.pdf"); a.screen("spend")
     eq(a.ev("[statements['2026-09-26'].pay,statements['2026-09-26'].min]"), ["2026-10-05", 180])
     t = a.text("#payBox"); assert "₺900,00" in t and "7 gün sonra" in t and "Asgari ₺180" in t and "•1234" in t, t
     a.pg.click("#payBox [data-paid]"); a.pg.wait_for_timeout(150); eq(a.text("#payBox"), "", "ödenince kalkar")
     a.pg.click("#undoBtn"); a.pg.wait_for_timeout(150); assert "₺900,00" in a.text("#payBox"), "geri al"
     a.pg.click("#payBox [data-paid]"); a.pg.wait_for_timeout(100); a.import_("vade_eylul.pdf"); eq(a.text("#payBox"), "", "yeniden yükleyince ödendi kalır")
-    a.import_("gun_a.pdf"); eq(a.ev("statements['2026-08-26'].pay"), "2026-09-05"); eq(a.text("#payBox"), "", "günü geçmiş ekstre")
+    a.import_("gun_a.pdf"); eq(a.ev("statements['2026-08-26'].pay"), "2026-09-05"); assert "23 gün önce" in a.text("#payBox"), "günü geçmiş ekstre"
     # kesimden önceki ya da çok sonraki tarih ve borçtan büyük asgari tutar yazılmaz
     eq(a.ev("()=>{pdfSummary={pays:['2026-08-20','2027-01-01'],min:10,due:100};return payInfo('2026-08-26')}"), {})
     eq(a.ev("()=>{pdfSummary={pays:['2026-09-05'],min:500,due:100};return payInfo('2026-08-26')}"), {"pay": "2026-09-05"})
@@ -3492,6 +3492,18 @@ def ozet_grafigine_dokununca_sayfa_kaymaz(b, info):
     a.ev("scrollTo(0,0)"); a.pg.click("#kpiCat"); a.pg.wait_for_timeout(700); assert a.ev("scrollY") > 0
     eq(a.errors, []); a.close()
 
+
+@test
+def plan_eksik_kart_nakit_kur(b, info):
+    a = App(b, width=390)
+    a.ev("""()=>{history=[['1234','08',1800],['5678','08',2000],['1234','09',12000]].map(([card,m,amt],id)=>({id:String(id),desc:'MARKET',date:'2026-'+m+'-10',stmt:'2026-'+m+'-22',card,amt}));
+      budget=normBudget({items:[{name:'Maaş',kind:'income',amts:[{from:'2026-08',v:40000}]}],save:[{from:'2026-08',p:25}],assets:[{name:'USD',type:'USD',qty:1}]});setTab('budget')}""")
+    assert "5678" in a.text("#missingCards") and not a.pg.is_visible("#sState")
+    eq(a.text("#aTotal"), "—")
+    a.ev("()=>{history.push({id:'x',manual:true,date:'2026-09-10',desc:'Nakit',amt:500});render()}")
+    assert "₺12.000" in a.text("#bCardKpi") and "₺500" in a.text("#cashLine")
+    eq(a.text("#bLeft"), "₺27.500")
+    a.close()
 
 def main():
     only = sys.argv[1:]
