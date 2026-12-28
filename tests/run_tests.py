@@ -3363,6 +3363,26 @@ def secicide_adlar_bolunmez(b, info):
         eq(a.ev("(()=>{const i=document.querySelector('[data-qty]');return [i.value,i.scrollWidth>i.clientWidth]})()"), ["1.250.000", False]); eq(a.errors, []); a.close()
 
 
+@test
+def ozet_grafigine_dokununca_sayfa_kaymaz(b, info):
+    a = App(b, width=390, touch=True); a.pg.set_viewport_size({"width": 390, "height": 700}); gorsel_kayit(a)
+    a.pg.click("#vPie"); a.ev("$('pieBox').scrollIntoView({block:'center'})"); a.pg.wait_for_timeout(500); y = a.ev("scrollY"); assert y > 50, y
+    # pasta: dilimin adı ve tutarı ortada, kategorisi listede açık, sayfa yerinde
+    for i in (0, 1):
+        ad = a.ev(f"document.querySelector('#donut path[data-i=\"{i}\"]').getAttribute('aria-label').split(':')[0]")
+        a.ev(f"document.querySelector('#donut path[data-i=\"{i}\"]').dispatchEvent(new MouseEvent('click',{{bubbles:true}}))"); a.pg.wait_for_timeout(700)
+        eq([a.ev("scrollY"), a.text("#dName")], [y, ad]); assert a.ev("openCats.size") > i, "kategori listede açılır"
+    # blok: kategoriye girmek ve yere dokunmak da kaydırmaz
+    a.pg.click("#vMap"); a.ev("$('pieBox').scrollIntoView({block:'center'})"); a.pg.wait_for_timeout(500); y = a.ev("scrollY")
+    a.pg.click("#tmap [data-tile=Market]"); a.pg.wait_for_timeout(700); eq([a.ev("scrollY"), a.text(".tcrumb span")], [y, "Market"])
+    top = a.text(".tcrumb b"); a.pg.click("#tmap [data-tile=MIGROS]"); a.pg.wait_for_timeout(700)
+    eq([a.ev("scrollY"), a.text(".tcrumb span"), a.ev("$('q').value"), a.ev("document.querySelector('#tmap .on').dataset.tile")], [y, "MIGROS", "migros", "MIGROS"]); assert a.text(".tcrumb b") != top, "dokunulan yerin tutarı"
+    a.pg.click("#tmap [data-tile=MIGROS]"); a.pg.wait_for_timeout(200); eq([a.text(".tcrumb span"), a.text(".tcrumb b")], ["Market", top], "ikinci dokunuş kategoriye döner")
+    # gösterge grafik değildir: kategoriye götürmeye devam eder
+    a.ev("scrollTo(0,0)"); a.pg.click("#kpiCat"); a.pg.wait_for_timeout(700); assert a.ev("scrollY") > 0
+    eq(a.errors, []); a.close()
+
+
 def main():
     only = sys.argv[1:]
     print("Sentetik PDF'ler üretiliyor…")

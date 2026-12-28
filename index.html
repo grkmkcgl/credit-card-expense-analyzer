@@ -1119,6 +1119,7 @@ html[data-size=l] .pnav select{font-size:var(--fs-s);padding-inline:8px}
 #sheet .pk{position:relative;padding-right:8px}#sheet .pk span:not(.cico){overflow-wrap:break-word}#sheet .pk .ck{position:absolute;top:2px;right:9px;font-size:var(--fs-s)}
 @media (max-width:640px){html[data-size=l] #sheet .pk{font-size:var(--fs-s);gap:8px}}
 #yearSum .kpi{grid-template-columns:minmax(0,1fr) auto}#yearSum .kpi b{white-space:nowrap}
+.tile.dim{opacity:.45}
 .tile .tn{text-overflow:ellipsis}.tile.sm>span{inset:6px 5px}
 }
 @media print{#story,.storybtn,.inlist,#mSeg,.bvseg,.cmini,.tcrumb,.sankey,#pace,#pieBox:has(.tmap){display:none!important}#months{display:block!important}}
@@ -2547,12 +2548,12 @@ function renderPie(posCats,col,ranked,gross,total,allTx){
   const sum=slices.reduce((s,x)=>s+x.v,0);
   if(!sum){preact.render(hx`<p class="pienote">Bu dönemde gösterilecek harcama yok.</p>`,$("pieBox"));return}
   const refund=allTx.filter(t=>t.amt<0&&!excluded.has(t.cat)).reduce((s,t)=>s+t.amt,0);
-  const pick=i=>showCats(slices[i].cats);
+  const pick=i=>showCats(slices[i].cats,true);
   preact.render(hx`<${donutClass()} slices=${slices} sum=${sum} total=${total} refund=${refund} exclNow=${excluded.size>0} onPick=${pick}/>`,$("pieBox"));
 }
-/* Kategorilerin satırlarını açar ve ilkine kaydırır (pasta, blok ve akış paylaşır) */
-function showCats(cs){
-  cs.forEach(k=>openCats.add(k)); render();
+/* Kategorilerin satırlarını açar ve ilkine kaydırır. stay: Özet'teki grafiklerden gelince sayfa yerinde kalır */
+function showCats(cs,stay){
+  cs.forEach(k=>openCats.add(k)); render(); if(stay)return;
   const el=document.querySelector(`#cats .row[data-cat="${CSS.escape(cs[0])}"]`); if(el)el.scrollIntoView({behavior:"smooth",block:"center"});
 }
 /* İşlemler ekranını yalnızca bu kategoriyle açar (aynı dönem) */
@@ -2564,6 +2565,7 @@ function placesOf(buys){
 }
 /* Blok görünümü: alan = tutar. Kategoriye dokununca o kategorideki yerler açılır; yere dokununca harcama analizi.
    Yerleşim "squarified treemap": her satırda blokların kareye en yakın olduğu sayıda öğe */
+let mapSel="";   /* kategorinin içinde dokunulan yer; adı ve tutarı üst satırda görünür */
 let mapCat="";   /* içine girilen kategori; REST = küçük kategoriler (yalnızca bellekte) */
 const REST="\u0000";
 function squarify(items,W,H){
@@ -2580,7 +2582,7 @@ function squarify(items,W,H){
 }
 function TreeMap({posCats,col,tx}){
   const em=parseFloat(getComputedStyle(document.documentElement).fontSize)/18, W=$("catview").clientWidth||340, H=Math.round((W>=640?360:300)*Math.max(1,em*.95));
-  const go=c=>()=>{mapCat=c;render()};
+  const go=c=>()=>{mapCat=c;mapSel="";render()}, sel=(k,f)=>()=>{mapSel=mapSel===k?"":k;if(mapSel)f();render()};
   if(mapCat&&mapCat!==REST&&!posCats.some(([c])=>c===mapCat))mapCat="";
   const all=posCats.reduce((s,[,v])=>s+v,0); if(!all)return hx`<p class="pienote">Bu dönemde gösterilecek harcama yok.</p>`;
   /* parmakla basılamayacak kadar küçük olanlar tek blokta toplanır */
@@ -2593,14 +2595,14 @@ function TreeMap({posCats,col,tx}){
   else if(mapCat===REST){items=small;title=`${small.length} kategori`}
   else{
     title=mapCat; back=small.some(x=>x.k===mapCat)?REST:"";
-    const pl=placesOf(tx.filter(t=>t.cat===mapCat&&t.amt>0)).map(p=>({k:"p|"+p.key,name:p.desc,v:p.sum,c:mapCat,color:col[mapCat],n:p.n,on:()=>openAnalysis(p.desc)}));
-    const [m,r]=fold(pl,pl.reduce((s,x)=>s+x.v,0)); items=r.length?[...m,{k:"p|"+REST,name:`${r.length} yer daha`,v:r.reduce((s,x)=>s+x.v,0),c:mapCat,color:GRAY,on:()=>showCats([mapCat])}]:m;
+    const pl=placesOf(tx.filter(t=>t.cat===mapCat&&t.amt>0)).map(p=>({k:"p|"+p.key,name:p.desc,v:p.sum,c:mapCat,color:col[mapCat],n:p.n,on:sel("p|"+p.key,()=>openAnalysis(p.desc,true))}));
+    const [m,r]=fold(pl,pl.reduce((s,x)=>s+x.v,0)); items=r.length?[...m,{k:"p|"+REST,name:`${r.length} yer daha`,v:r.reduce((s,x)=>s+x.v,0),c:mapCat,color:GRAY,on:sel("p|"+REST,()=>showCats([mapCat],true))}]:m;
   }
-  const sum=items.reduce((s,x)=>s+x.v,0);
-  return hx`${mapCat?hx`<div class="tcrumb"><button class="ghost" id="mapBack" onClick=${go(back)}>‹ Geri</button><span>${title}</span><b>${fmt(sum)}</b></div>`:null}
+  const sum=items.reduce((s,x)=>s+x.v,0), cur=mapCat&&items.find(x=>x.k===mapSel);
+  return hx`${mapCat?hx`<div class="tcrumb"><button class="ghost" id="mapBack" onClick=${go(back)}>‹ Geri</button><span>${cur?cur.name:title}</span><b>${fmt(cur?cur.v:sum)}</b></div>`:null}
     <div class="tmap" id="tmap" style=${`height:${H}px`}>${squarify(items.slice().sort((a,b)=>b.v-a.v),W,H).map(t=>{
       const w=t.w/em,h=t.h/em, txt=w>=62&&h>=40, val=txt&&h>=58, ico=w>=70&&h>=112, tall=!txt&&w>=24&&h>=90, pct=`%${(t.v/sum*100).toFixed(1)}`, tip=`${t.name}: ${fmt(t.v)}, ${pct}${t.n?`, ${t.n} işlem`:""}`;
-      return hx`<button key=${t.k} data-tile=${t.k===REST?"rest":t.name} class=${"tile"+(w>=140&&h>=112?" big":w<100?" sm":"")} style=${`left:${t.x/W*100}%;top:${t.y/H*100}%;width:${t.w/W*100}%;height:${t.h/H*100}%;--c:${t.color}`} title=${tip} aria-label=${tip} onClick=${t.on}>${txt?hx`<span><span class="tn" style=${val&&h>=76?null:"-webkit-line-clamp:1"}>${t.name}</span>${val?hx`<b>${fmt(t.v)}</b>`:null}${ico&&!mapCat?hx`<${CatIcon} c=${t.c} color="none"/>`:null}</span>`:tall?hx`<span class="tv">${t.name}</span>`:w>=26&&h>=26&&!(mapCat&&mapCat!==REST)?hx`<span class="cico only" aria-hidden="true"><svg viewBox="0 0 24 24">${iconOf(t.c).map(d=>hx`<path key=${d} d=${d}/>`)}</svg></span>`:null}</button>`})}</div>`;
+      return hx`<button key=${t.k} data-tile=${t.k===REST?"rest":t.name} class=${"tile"+(w>=140&&h>=112?" big":w<100?" sm":"")+(cur?cur===items.find(x=>x.k===t.k)?" on":" dim":"")} style=${`left:${t.x/W*100}%;top:${t.y/H*100}%;width:${t.w/W*100}%;height:${t.h/H*100}%;--c:${t.color}`} title=${tip} aria-label=${tip} onClick=${t.on}>${txt?hx`<span><span class="tn" style=${val&&h>=76?null:"-webkit-line-clamp:1"}>${t.name}</span>${val?hx`<b>${fmt(t.v)}</b>`:null}${ico&&!mapCat?hx`<${CatIcon} c=${t.c} color="none"/>`:null}</span>`:tall?hx`<span class="tv">${t.name}</span>`:w>=26&&h>=26&&!(mapCat&&mapCat!==REST)?hx`<span class="cico only" aria-hidden="true"><svg viewBox="0 0 24 24">${iconOf(t.c).map(d=>hx`<path key=${d} d=${d}/>`)}</svg></span>`:null}</button>`})}</div>`;
 }
 /* Pasta grafik: üzerine gelme/odak durumu state'te, veri değişince dilim açıları 200 ms'de yumuşakça geçer */
 /* Preact kütüphaneyle birlikte yüklendiği için sınıf ilk kullanımda tanımlanır */
@@ -2655,7 +2657,7 @@ function merchantKey(desc){
   let k=""; for(const x of w){k=k?k+" "+x:x; if(k.replace(/ /g,"").length>=6||k.split(" ").length>=2)break}
   return k.toLowerCase();   /* norm() Türkçe harfleri sadeleştirdi; "PIDE" -> "pide" */
 }
-function openAnalysis(desc){if(tab!=="spend"){tab="spend";render()}$("q").value=merchantKey(desc);renderQuery();$("q").scrollIntoView({behavior:"smooth",block:"start"})}
+function openAnalysis(desc,stay){if(tab!=="spend"){tab="spend";render()}$("q").value=merchantKey(desc);renderQuery();if(!stay)$("q").scrollIntoView({behavior:"smooth",block:"start"})}
 /* Dönem seçiminin kapsamı: tüm zamanlar / tek ekstre dönemi / tarih aralığı */
 function scopeInfo(){
   const p=$("period").value, today=iso(new Date());
