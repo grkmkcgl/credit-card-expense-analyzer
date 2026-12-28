@@ -29,7 +29,8 @@ Files are never uploaded anywhere; parsing and calculations run in the browser, 
 ## Özellikler / Features
 
 **Görünüm**
-- Açık tema (varsayılan), koyu, "Oto" (telefonun ayarına uyar) ve turuncu-lacivert "Naruto" teması; küçük / normal / büyük yazı. Seçiminiz hatırlanır.
+- Açık tema (varsayılan), koyu, "Oto" (telefonun ayarına uyar) ve dört renk seçeneğiyle "Naruto" teması; küçük / normal / büyük yazı. Seçiminiz hatırlanır.
+- Naruto seçiliyken Konoha (turuncu dalgalar), Akatsuki (koyu zemin ve kırmızı bulutlar), Susanoo (mor geometrik desen) veya Chakra (mavi halkalar) seçilebilir. Telefonda ilk açılışta **Görünüm**, kart ekstresi ekledikten sonra **Daha fazla → Görünüm** kullanılır.
 - Telefonda altta, bilgisayarda solda menü: Özet, İşlemler, Aylar, Birikim, Daha fazla.
 - Simgeli, ince satırlar; uzun listeler parça parça açılır. Kategori değiştirmek için alttan açılan büyük düğmeler; işlemler gün gün.
 
@@ -62,6 +63,7 @@ Files are never uploaded anywhere; parsing and calculations run in the browser, 
 - Sabit aylık gelir (maaş) ve sabit giderler (kira, aidat); zam/kira artışı o aydan itibaren geçerli olur, geçmiş aylar değişmez
 - Her ay için gelir − sabit giderler − o ayın ekstresi = kalan; aylara göre tablo, gelecek aylar planlı taksitlerle tahmini; kartla ödenen sabit gider iki kez düşülmez
 - Vadesiz hesap özetinden (PDF, Excel, CSV) düzenli gelir ve giderleri (maaş, kira, aidat) bulma; öneriler onaylanınca eklenir, hesap hareketleri kaydedilmez, kart ödemeleri atlanır, kira artışı tutar değişikliği olarak önerilir; önerilmeyen hareketler de nedeniyle listelenir ve oradan eklenebilir, yön yanlış okunduysa elle çevrilir
+- Hesap özeti tablolarında işlem tarihi gün/ay/yıl veya YYYY-MM-DD biçiminde olabilir. Ayrı Borç ve Alacak sütunları veya Tutar ile B/A (B = borç, A = alacak) desteklenir. Yönü belirlenemeyen satırlar önizlemede ayrı listelenir ve bütçeye alınmaz. Önerileri eklemeden önce kontrol edin.
 - Süzgeç: gelir/gider, dönem, tutar aralığı ve türe göre (kartla ödenen, hesap özetinden eklenen, tek seferlik, kart ödemesi…) listeleri daraltma; özet rakamlar değişmez
 - TL, dolar, euro, gram (24/22 ayar)/çeyrek altın birikimleri; kurlar internetten okunur ya da elle girilir (yukarıdaki istisna), toplam TL karşılığı ve birikimin kaç aylık gidere yettiği
 

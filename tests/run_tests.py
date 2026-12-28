@@ -2045,6 +2045,113 @@ def _bank(a, name):
 
 
 @test
+def naruto_telefonda_ekstresiz_ve_kayitli(b, info):
+    a = App(b, width=320, touch=True)
+    a.pg.set_viewport_size({"width": 320, "height": 640})
+    a.pg.click("#viewOpt summary")
+    a.pg.click("#viewOpt [data-theme-set=naruto]")
+    a.pg.click("#viewOpt [data-size-set=l]")
+    for palette in ["susanoo", "chakra", "konoha", "akatsuki"]:
+        sel = f"#viewOpt [data-palette-set={palette}]"
+        a.pg.tap(sel)
+        eq(a.pg.get_attribute(sel, "aria-pressed"), "true")
+        eq(a.ev("document.documentElement.dataset.palette"), palette)
+        eq(a.ev("document.documentElement.scrollWidth<=innerWidth"), True)
+        eq(a.ev("[...document.querySelectorAll('#viewOpt button')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)"), [])
+    a.pg.wait_for_function("!mem.pending")
+    a.reload()
+    eq(a.ev("prefs.palette"), "akatsuki")
+    gorsel_kayit(a)
+    a.screen("more")
+    a.pg.click(".morecard [data-palette-set=chakra]")
+    eq(a.ev("JSON.parse(snapshot()).prefs.palette"), "chakra")
+    a.pg.click(".morecard [data-theme-set=light]")
+    assert not a.pg.is_visible(".morecard .palettePicker")
+    a.close()
+
+
+@test
+def hesap_ozeti_belirsiz_hareket_ve_kurus(b, info):
+    a = App(b, width=390)
+    a.screen("budget")
+    csv = "Tarih;Açıklama;Tutar;Bakiye\n01.09.2026;Devreden;0;1.000,00\n02.09.2026;Deneme;100,00;899,99"
+    a.pg.set_input_files("#bankFile", {"name": "ornek.csv", "mimeType": "text/csv", "buffer": csv.encode()})
+    a.pg.click("#bankUnknown summary", timeout=5000)
+    assert "Deneme" in a.text("#bankUnknown") and "100,00" in a.text("#bankUnknown")
+    eq(a.ev("[bView.bank.n,bView.bank.unk]"), [0, 1])
+    a.pg.click("#bankCancel")
+    assert "Deneme" not in a.ev("snapshot()")
+    a.close()
+
+
+@test
+def hesap_ozeti_excel_ve_ortusen_csv(b, info):
+    """Excel seri tarihi, sayısal hücreler ve CSV ile çakışan dönem tek sayılır."""
+    a = App(b, width=390, touch=True)
+    a.screen("budget")
+    a.ev("""async()=>{
+      const wb=XLSX.utils.book_new();
+      const serial=(m,d)=>Date.UTC(2026,m-1,d)/86400000+25569;
+      const data=[["İşlem Tarihi","Açıklama","Tutar"],
+        [serial(7,1),"Maaş",40000.5],[serial(7,22),"Kira",-15000],
+        [serial(8,1),"Maaş",40000.5],[serial(8,22),"Kira",-15000]];
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),"Hesap");
+      const xlsx=new File([XLSX.write(wb,{type:"array",bookType:"xlsx"})],"deneme.xlsx");
+      const csv=new File(["Tarih;Açıklama;Tutar\\n01.08.2026;Maaş;40.000,50\\n22.08.2026;Kira;-15.000"],"deneme.csv");
+      await readBankFiles([xlsx,csv])
+    }""")
+    eq(a.ev("[bView.bank.n,bView.bank.unk,bView.bank.errs]"), [4, 0, []])
+    a.pg.click("#bankApply")
+    eq(a.ev("monthBudget('2026-08').left"), 25000.5)
+    eq(a.ev("budget.bankLast"), "2026-08-22")
+    a.close()
+
+
+@test
+def hesap_ozeti_csv_tarih_yon_ve_tutar(b, info):
+    """İşlem tipi açıklama değildir. ISO tarihler, ayrı B/A ve Türkçe binlik ayırıcı."""
+    a = App(b, width=375, touch=True)
+    a.pg.click("#tabBudget")
+    csv = """İşlem Tarihi;İşlem Tipi;Açıklama;Tutar;B/A
+2026-07-22;EFT;Kira;15.000;B
+2026-08-22;EFT;Kira;15.000;B
+2026-07-01;EFT;Maaş;40.000,50;A
+2026-08-01;EFT;Maaş;40.000,50;A"""
+    a.pg.set_input_files("#bankFile", {"name": "deneme.csv", "mimeType": "text/csv", "buffer": csv.encode()})
+    a.pg.wait_for_function("bView.bank&&!bView.bank.busy")
+    eq(a.ev("[bView.bank.n,bView.bank.unk,bView.bank.last]"), [4, 0, "2026-08-22"])
+    eq(a.ev("bView.bank.sugs.map(s=>[s.kind,s.desc,s.per])"), [
+        ["income", "Maaş", {"2026-07": 40000.5, "2026-08": 40000.5}],
+        ["expense", "Kira", {"2026-07": 15000, "2026-08": 15000}]])
+    assert "40.000,50" in a.text("#bankPrev"), "aylık tutar kuruşuyla gösterilir"
+    amt = a.pg.locator("#bankBox [data-amt]").first
+    amt.fill("0")
+    a.pg.click("#bankApply")
+    eq(a.ev("budget.items.length"), 0, "geçersiz tutar otomatik olarak eski tutarla kaydedilmez")
+    amt.fill("42.000,25")
+    a.pg.click("#bankApply")
+    eq(a.ev("budget.items.map(i=>i.amts[0].v)"), [42000.25, 15000])
+    eq(a.errors, [])
+    a.close()
+
+
+@test
+def hesap_ozeti_sutunlar_ve_ters_sira(b, info):
+    a = App(b)
+    parse = "tab=>signFromBalance(bankRowsFromTable(tab))"
+    result = a.ev(parse, [["İşlem Tarihi Aralığı", "Temmuz"], ["Tarih", "Açıklama", "Borç Tutarı", "Alacak Tutarı"],
+                          ["01.07.2026", "Kira", "-12.500", ""], ["02.07.2026", "Maaş", "", "38.000,01"]])
+    eq([r["amt"] for r in result["rows"]], [-12500, 38000.01])
+    result = a.ev(parse, [["Tarih", "Açıklama", "Tutar", "Bakiye"],
+                          ["03.07.2026", "Kira", "500", "1.000"], ["02.07.2026", "Kira", "500", "1.500"],
+                          ["01.07.2026", "Kira", "−500", "2.000"]])
+    eq([r["amt"] for r in result["rows"]], [-500, -500, -500], "eşit tutarlar, yeni tarihten eskiye")
+    eq(a.ev("parseDate('31.02.2026')"), None, "geçersiz tarih Mart'a taşınmaz")
+    eq(a.errors, [])
+    a.close()
+
+
+@test
 def hesap_ozeti_duzenli_kalemleri_onerir(b, info):
     a = _butce_app(b, budget=False)
     a.pg.click("#tabBudget"); a.pg.wait_for_timeout(100)
